@@ -89,7 +89,7 @@ class Game:
         aa = data / "StreamingAssets" / "aa" / "StandaloneWindows64"
         names = {p.name: p for p in aa.glob("*.bundle")}
         pick = lambda part: next(p for n, p in names.items() if part in n)
-        self.env = UnityPy.load(str(pick("_monoscripts_")), str(pick("onstartup_assets_all")))
+        self.env = UnityPy.load(str(pick("_monoscripts")), str(pick("onstartup_assets_all")))
         self.objs = {(o.assets_file.name, o.path_id): o for o in self.env.objects}
         self._cls = {}
         self.by_class = {}
