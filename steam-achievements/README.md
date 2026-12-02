@@ -141,6 +141,7 @@ window.GUIDE = {
 
 ## Used by
 
+- `..\atlyss-tracker` - ATLYSS (tips from the ATLYSS Wiki and its patch notes, Last Word on Gaming and GamerBlurb).
 - `..\avatar-tracker` - Avatar: Frontiers of Pandora (tips from PowerPyx, Steam community guides and the Avatar Wiki).
 - `..\bg3-tracker` - Baldur's Gate 3 (tips from bg3.wiki and Steam community guides).
 - `..\dawnwalker-tracker` - The Blood of Dawnwalker (tips from the IGN wiki).
@@ -152,7 +153,9 @@ window.GUIDE = {
 - `..\necropolis-tracker` - NECROPOLIS: BRUTAL EDITION (tips from Steam community guides, GamePressure, GameSkinny and TrueAchievements).
 - `..\outlaws-tracker` - Star Wars Outlaws (tips from PowerPyx, Game8, Insider Gaming, VULKK and Exophase).
 - `..\queensdomain-tracker` - Queen's Domain (tips from Whisper of the House, GAMES.GG, Steam community guides and patch notes).
+- `..\roboquest-tracker` - Roboquest (tips from the Roboquest wiki, Steam patch notes, Steam community guides, PSTHC and GamesFuze).
 - `..\ror2-tracker` - Risk of Rain 2 (tips from the Risk of Rain 2 wiki and patch notes).
+- `..\schedule1-tracker` - Schedule I (tips from the Schedule I wiki, patch notes, Steam community guides, Sportskeeda and 3DJuegos).
 - `..\scritchy-tracker` - Scritchy Scratchy (tips from Steam community guides, discussions and patch notes).
 - `..\shadowofwar-tracker` - Middle-earth: Shadow of War (tips from PowerPyx, Steam community guides, GamePressure and the Shadow of War wiki).
 - `..\sulfur-tracker` - SULFUR (tips from the SULFUR wiki, Steam community guides and patch notes).

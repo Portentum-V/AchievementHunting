@@ -16,6 +16,7 @@ game details included.
 
 | Folder | Game | Guide source |
 | --- | --- | --- |
+| `atlyss-tracker` | ATLYSS | ATLYSS Wiki and patch notes, Last Word on Gaming, GamerBlurb |
 | `avatar-tracker` | Avatar: Frontiers of Pandora | PowerPyx, Steam community guides, Avatar Wiki |
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
@@ -27,7 +28,9 @@ game details included.
 | `necropolis-tracker` | NECROPOLIS: BRUTAL EDITION | Steam community guides, GamePressure, GameSkinny, TrueAchievements |
 | `outlaws-tracker` | Star Wars Outlaws | PowerPyx, Game8, Insider Gaming, VULKK, Exophase |
 | `queensdomain-tracker` | Queen's Domain | Whisper of the House, GAMES.GG, Steam community guides and patch notes |
+| `roboquest-tracker` | Roboquest | Roboquest wiki, Steam patch notes, Steam community guides, PSTHC, GamesFuze |
 | `ror2-tracker` | Risk of Rain 2 | Risk of Rain 2 wiki, Hallowed Concepts patch notes |
+| `schedule1-tracker` | Schedule I | Schedule I wiki, patch notes, Steam community guides, Sportskeeda, 3DJuegos |
 | `scritchy-tracker` | Scritchy Scratchy | Steam community guides, discussions and patch notes |
 | `shadowofwar-tracker` | Middle-earth: Shadow of War | PowerPyx, Steam community guides, GamePressure, Shadow of War wiki |
 | `sulfur-tracker` | SULFUR | SULFUR wiki, Steam community guides and patch notes |
