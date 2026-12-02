@@ -145,7 +145,10 @@ window.GUIDE = {
 - `..\bg3-tracker` - Baldur's Gate 3 (tips from bg3.wiki and Steam community guides).
 - `..\dawnwalker-tracker` - The Blood of Dawnwalker (tips from the IGN wiki).
 - `..\dragonwilds-tracker` - RuneScape: Dragonwilds (tips from the RuneScape: Dragonwilds wiki).
+- `..\hzd-tracker` - Horizon Zero Dawn Complete Edition (tips from PowerPyx, the Horizon Wiki, Fextralife and Steam discussions).
 - `..\megabonk-tracker` - Megabonk (tips from Steam community guides).
+- `..\necropolis-tracker` - NECROPOLIS: BRUTAL EDITION (tips from Steam community guides, GamePressure, GameSkinny and TrueAchievements).
+- `..\outlaws-tracker` - Star Wars Outlaws (tips from PowerPyx, Game8, Insider Gaming, VULKK and Exophase).
 - `..\queensdomain-tracker` - Queen's Domain (tips from Whisper of the House, GAMES.GG, Steam community guides and patch notes).
 - `..\ror2-tracker` - Risk of Rain 2 (tips from the Risk of Rain 2 wiki and patch notes).
 - `..\scritchy-tracker` - Scritchy Scratchy (tips from Steam community guides, discussions and patch notes).

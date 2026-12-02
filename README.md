@@ -20,7 +20,10 @@ game details included.
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
 | `dragonwilds-tracker` | RuneScape: Dragonwilds | RuneScape: Dragonwilds wiki |
+| `hzd-tracker` | Horizon Zero Dawn Complete Edition | PowerPyx, Horizon Wiki, Fextralife, Steam discussions |
 | `megabonk-tracker` | Megabonk | Steam community guides |
+| `necropolis-tracker` | NECROPOLIS: BRUTAL EDITION | Steam community guides, GamePressure, GameSkinny, TrueAchievements |
+| `outlaws-tracker` | Star Wars Outlaws | PowerPyx, Game8, Insider Gaming, VULKK, Exophase |
 | `queensdomain-tracker` | Queen's Domain | Whisper of the House, GAMES.GG, Steam community guides and patch notes |
 | `ror2-tracker` | Risk of Rain 2 | Risk of Rain 2 wiki, Hallowed Concepts patch notes |
 | `scritchy-tracker` | Scritchy Scratchy | Steam community guides, discussions and patch notes |
