@@ -134,6 +134,10 @@ to add the queued games:
     edits from step 9. Ask before you commit.
 
 11. **When the user asks, commit and push.**
+   - Make one commit per batch, and a separate commit for skill edits. When
+     the READMEs mix rows from two batches, stage one batch's rows at a
+     time. Write that version with `git hash-object -w --path`, then stage
+     it with `git update-index --cacheinfo`.
    - Stage by path: the new `guide.js`, the READMEs and any code fixes. Do
      not run `git add -A`; the tree often holds unrelated uncommitted work.
      Run `git status --short` and `git diff --cached --stat` to confirm.

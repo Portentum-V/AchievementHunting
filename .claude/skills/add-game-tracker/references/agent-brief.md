@@ -49,8 +49,10 @@ user agent. Save each download in a new, empty folder in the scratchpad
 Never invent a detail. For a mature-rated game, Steam pages may return only
 an age gate. Do not send age cookies to get past it, because the permission
 system blocks that. Try each guide's own `filedetails` URL, and if the gate
-stays, use other sources. A Steam guide may show a "removed" banner. Back its
-claims with a second source, or hedge the tip.
+stays, use other sources. Every Steam guide page holds a hidden "removed"
+banner template. That text alone proves nothing about the guide. A
+Steam 429 returns an empty shell page. Back a single guide's claims with a
+second source, or hedge the tip.
 
 Collect the practical catches, not only the rules. A player who follows a
 tip must not fail on something the tip left out. For each remaining
@@ -118,7 +120,9 @@ its output.
 - When a major update reworked the game, check names, costs and missables
   against a source from after that update. Older lists may name items that
   no longer exist, and a patch may have removed a lockout.
-- Never put the user's SteamID, username or unlock data in the file.
+- Never put the user's SteamID, username or unlock data in the file. The
+  brief may give account facts, such as another launcher's unlock count or
+  a save's year. Use them to plan, but keep them out of the file.
 
 Report back with these items:
 - the file path, the categories with counts, and the flags;
