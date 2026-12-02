@@ -20,13 +20,16 @@ game details included.
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
 | `dragonwilds-tracker` | RuneScape: Dragonwilds | RuneScape: Dragonwilds wiki |
+| `homefront-tracker` | Homefront | DualShockers, Stratege.ru, hXcHector, TrueAchievements, Steam community guides |
 | `hzd-tracker` | Horizon Zero Dawn Complete Edition | PowerPyx, Horizon Wiki, Fextralife, Steam discussions |
 | `megabonk-tracker` | Megabonk | Steam community guides |
+| `mordor-tracker` | Middle-earth: Shadow of Mordor | PowerPyx, PlayStation LifeStyle, TrueAchievements, Steam community guides |
 | `necropolis-tracker` | NECROPOLIS: BRUTAL EDITION | Steam community guides, GamePressure, GameSkinny, TrueAchievements |
 | `outlaws-tracker` | Star Wars Outlaws | PowerPyx, Game8, Insider Gaming, VULKK, Exophase |
 | `queensdomain-tracker` | Queen's Domain | Whisper of the House, GAMES.GG, Steam community guides and patch notes |
 | `ror2-tracker` | Risk of Rain 2 | Risk of Rain 2 wiki, Hallowed Concepts patch notes |
 | `scritchy-tracker` | Scritchy Scratchy | Steam community guides, discussions and patch notes |
+| `shadowofwar-tracker` | Middle-earth: Shadow of War | PowerPyx, Steam community guides, GamePressure, Shadow of War wiki |
 | `sulfur-tracker` | SULFUR | SULFUR wiki, Steam community guides and patch notes |
 | `valheim-tracker` | Valheim | Steam community guide and its tracking sheet |
 
