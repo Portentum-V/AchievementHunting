@@ -18,6 +18,7 @@ game details included.
 | --- | --- | --- |
 | `atlyss-tracker` | ATLYSS | ATLYSS Wiki and patch notes, Last Word on Gaming, GamerBlurb |
 | `avatar-tracker` | Avatar: Frontiers of Pandora | PowerPyx, Steam community guides, Avatar Wiki |
+| `barony-tracker` | Barony | Barony source code, Steam community guides, Barony wikis, V5.0 patch notes |
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
 | `dragonwilds-tracker` | RuneScape: Dragonwilds | RuneScape: Dragonwilds wiki |
@@ -26,6 +27,7 @@ game details included.
 | `megabonk-tracker` | Megabonk | Steam community guides |
 | `mordor-tracker` | Middle-earth: Shadow of Mordor | PowerPyx, PlayStation LifeStyle, TrueAchievements, Steam community guides |
 | `necropolis-tracker` | NECROPOLIS: BRUTAL EDITION | Steam community guides, GamePressure, GameSkinny, TrueAchievements |
+| `odyssey-tracker` | Assassin's Creed Odyssey | PowerPyx, Assassin's Creed Wiki, Gamepressure, ConsolePulse, Ubisoft |
 | `outlaws-tracker` | Star Wars Outlaws | PowerPyx, Game8, Insider Gaming, VULKK, Exophase |
 | `queensdomain-tracker` | Queen's Domain | Whisper of the House, GAMES.GG, Steam community guides and patch notes |
 | `roboquest-tracker` | Roboquest | Roboquest wiki, Steam patch notes, Steam community guides, PSTHC, GamesFuze |
@@ -35,6 +37,7 @@ game details included.
 | `shadowofwar-tracker` | Middle-earth: Shadow of War | PowerPyx, Steam community guides, GamePressure, Shadow of War wiki |
 | `sulfur-tracker` | SULFUR | SULFUR wiki, Steam community guides and patch notes |
 | `valheim-tracker` | Valheim | Steam community guide and its tracking sheet |
+| `watchdogs-tracker` | Watch_Dogs | Steam community guides, PlayStation LifeStyle, PowerPyx, PS4 Trophies Gaming, Watch Dogs Wiki |
 
 ## Run
 

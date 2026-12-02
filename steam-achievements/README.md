@@ -143,6 +143,7 @@ window.GUIDE = {
 
 - `..\atlyss-tracker` - ATLYSS (tips from the ATLYSS Wiki and its patch notes, Last Word on Gaming and GamerBlurb).
 - `..\avatar-tracker` - Avatar: Frontiers of Pandora (tips from PowerPyx, Steam community guides and the Avatar Wiki).
+- `..\barony-tracker` - Barony (tips from the Barony source code, Steam community guides, the Barony wikis and the V5.0 patch notes).
 - `..\bg3-tracker` - Baldur's Gate 3 (tips from bg3.wiki and Steam community guides).
 - `..\dawnwalker-tracker` - The Blood of Dawnwalker (tips from the IGN wiki).
 - `..\dragonwilds-tracker` - RuneScape: Dragonwilds (tips from the RuneScape: Dragonwilds wiki).
@@ -151,6 +152,7 @@ window.GUIDE = {
 - `..\megabonk-tracker` - Megabonk (tips from Steam community guides).
 - `..\mordor-tracker` - Middle-earth: Shadow of Mordor (tips from PowerPyx, PlayStation LifeStyle, TrueAchievements and Steam community guides).
 - `..\necropolis-tracker` - NECROPOLIS: BRUTAL EDITION (tips from Steam community guides, GamePressure, GameSkinny and TrueAchievements).
+- `..\odyssey-tracker` - Assassin's Creed Odyssey (tips from PowerPyx, the Assassin's Creed Wiki, Gamepressure, ConsolePulse and Ubisoft).
 - `..\outlaws-tracker` - Star Wars Outlaws (tips from PowerPyx, Game8, Insider Gaming, VULKK and Exophase).
 - `..\queensdomain-tracker` - Queen's Domain (tips from Whisper of the House, GAMES.GG, Steam community guides and patch notes).
 - `..\roboquest-tracker` - Roboquest (tips from the Roboquest wiki, Steam patch notes, Steam community guides, PSTHC and GamesFuze).
@@ -160,3 +162,4 @@ window.GUIDE = {
 - `..\shadowofwar-tracker` - Middle-earth: Shadow of War (tips from PowerPyx, Steam community guides, GamePressure and the Shadow of War wiki).
 - `..\sulfur-tracker` - SULFUR (tips from the SULFUR wiki, Steam community guides and patch notes).
 - `..\valheim-tracker` - Valheim (tips from a Steam community guide and its tracking sheet).
+- `..\watchdogs-tracker` - Watch_Dogs (tips from Steam community guides, PlayStation LifeStyle, PowerPyx, PS4 Trophies Gaming and the Watch Dogs Wiki).
