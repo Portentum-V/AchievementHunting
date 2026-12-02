@@ -33,3 +33,6 @@ dist/
 .env
 *.env
 .env.*
+
+# GameHub's queue of games to add. It reflects your library, so it stays local.
+tracker_queue.json
