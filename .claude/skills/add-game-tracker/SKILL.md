@@ -25,8 +25,8 @@ to add the queued games:
   (`steam` or `humble`), `owned` and `status`. Take the entries whose status
   is `queued`, in file order, and run the steps below for each one. Step 1
   then takes the entry's `appid`.
-- Each game costs two agents. When the queue holds more than 3 entries, ask the
-  user how many to run before you start.
+- Each game costs two agents. Run the queue in batches of 3 games, as the
+  user asked. Report after each batch and wait for the go-ahead.
 - When an entry says `owned: false`, the user has not redeemed the game on
   Steam yet. The pull shows no playtime, so use the unstarted-game line in
   the brief.
@@ -152,7 +152,9 @@ to add the queued games:
   `sys.stdout.reconfigure(encoding="utf-8")` in the script instead.
 - **Fetching sources:** Steam guides return 429 to WebFetch, and several
   wikis return 401, 402 or 403. Fetch them with `curl` and a browser user
-  agent, into an empty scratch folder.
+  agent, into an empty scratch folder. TrueAchievements blocks both behind
+  Cloudflare. Only Playwright gets through. The agents may not use it,
+  so the main session fetches those pages after the screenshots.
 - **Titles with apostrophes:** a title like "Baldur's Gate 3" once broke the
   hub title and the page heading. Commit `68df944` fixed both. A new failure of that
   kind belongs in `steam_achievements/tracker`, not in the guide.

@@ -54,6 +54,9 @@ to defend them.
 
 ## Rules
 - Do not edit any file. Report only.
+- Do not use Playwright. The main session shares its browser to check the
+  tracker page, and Playwright writes logs into the repo. Fetch pages with
+  WebFetch or `curl`.
 - Judge only what a source says. Do not use your own memory of the game as
   proof.
 

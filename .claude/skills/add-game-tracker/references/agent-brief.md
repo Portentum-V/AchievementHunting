@@ -46,7 +46,10 @@ and discussions, and patch notes, through WebSearch and WebFetch. When
 WebFetch returns 429, 403 or a JavaScript-only page, use `curl` with a browser
 user agent. Save each download in a new, empty folder in the scratchpad
 (`<SCRATCHPAD>`). Where sources disagree or are thin, say so in the tip.
-Never invent a detail. A Steam guide may show a "removed" banner. Back its
+Never invent a detail. For a mature-rated game, Steam pages may return only
+an age gate. Do not send age cookies to get past it, because the permission
+system blocks that. Try each guide's own `filedetails` URL, and if the gate
+stays, use other sources. A Steam guide may show a "removed" banner. Back its
 claims with a second source, or hedge the tip.
 
 Collect the practical catches, not only the rules. A player who follows a
@@ -110,6 +113,11 @@ its output.
   State facts plainly, and mark uncertain ones as uncertain.
 - Before you report, reread every unhedged claim. Hedge or cut any claim that
   no source you read states.
+- Before you write "no source says", read each cited page to the end. A
+  trophy roadmap often puts its DLC section far down the page.
+- When a major update reworked the game, check names, costs and missables
+  against a source from after that update. Older lists may name items that
+  no longer exist, and a patch may have removed a lockout.
 - Never put the user's SteamID, username or unlock data in the file.
 
 Report back with these items:
