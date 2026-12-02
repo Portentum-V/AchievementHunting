@@ -9,7 +9,7 @@ private. This library logs in as you, so it reads the real data.
 ## Install
 
 ```
-py -m pip install -e %USERPROFILE%\OneDrive\Documents\Gaming\Achievement_Hunting\steam-achievements
+py -m pip install -e %USERPROFILE%\Projects\Achievement_Hunting\steam-achievements
 ```
 
 Login uses the `WebAuth` class of
@@ -148,5 +148,6 @@ window.GUIDE = {
 - `..\megabonk-tracker` - Megabonk (tips from Steam community guides).
 - `..\queensdomain-tracker` - Queen's Domain (tips from Whisper of the House, GAMES.GG, Steam community guides and patch notes).
 - `..\ror2-tracker` - Risk of Rain 2 (tips from the Risk of Rain 2 wiki and patch notes).
+- `..\scritchy-tracker` - Scritchy Scratchy (tips from Steam community guides, discussions and patch notes).
 - `..\sulfur-tracker` - SULFUR (tips from the SULFUR wiki, Steam community guides and patch notes).
 - `..\valheim-tracker` - Valheim (tips from a Steam community guide and its tracking sheet).
