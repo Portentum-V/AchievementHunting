@@ -6,7 +6,7 @@ description: Add a Steam game to the Achievement_Hunting trackers. When the user
 # Add a game tracker
 
 The repo is the folder that holds this skill's `.claude` folder. Normally it
-is `%USERPROFILE%\OneDrive\Documents\Gaming\Achievement_Hunting`, a public
+is `%USERPROFILE%\Projects\Achievement_Hunting`, a public
 GitHub repo; a test copy works the same way. Each game needs only `<slug>-tracker/guide.js`; the
 tracker generates everything else in the folder. `steam-achievements/README.md`
 documents the `guide.js` fields.
@@ -14,6 +14,26 @@ documents the `guide.js` fields.
 `SKILL` below means this skill's folder:
 `<repo>\.claude\skills\add-game-tracker`. `SCRATCH` means the session
 scratchpad.
+
+## Queued games
+
+GameHub (`%USERPROFILE%\Projects\GameHub`) keeps a queue of games in
+`<repo>\tracker_queue.json`, which `.gitignore` excludes. When the user asks
+to add the queued games:
+
+- Read the file. Each entry under `games` holds `appid`, `title`, `source`
+  (`steam` or `humble`), `owned` and `status`. Take the entries whose status
+  is `queued`, in file order, and run the steps below for each one. Step 1
+  then takes the entry's `appid`.
+- Each game costs two agents. When the queue holds more than 3 entries, ask the
+  user how many to run before you start.
+- When an entry says `owned: false`, the user has not redeemed the game on
+  Steam yet. The pull shows no playtime, so use the unstarted-game line in
+  the brief.
+- When a guide prints PASS in step 5, set the entry's `status` to `done` and
+  add `"slug": "<slug>"`. When only the user can solve a game's problem, set
+  `status` to `failed` and add a short `note`.
+- Make each change with the Edit tool. The file must stay valid JSON.
 
 ## Steps
 

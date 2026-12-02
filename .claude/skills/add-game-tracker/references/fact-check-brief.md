@@ -17,7 +17,9 @@ to defend them.
   `sys.stdout.reconfigure(encoding="utf-8")`.
 
 ## Task
-1. Pick 10 locked achievements that have a tip. Weight the
+1. Pick 10 locked achievements that have a tip. When the user has fewer
+   than 10 left, sample 10 concrete claims from their tips and checklists
+   instead. Weight the
    sample toward the riskiest claims: exact numbers, locations, required
    conditions, missables, codes, and content newer than a year. Include at
    least two claims the guide states as certain, that is, with no hedge

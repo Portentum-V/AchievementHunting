@@ -73,7 +73,8 @@ Create `<REPO>\<slug>-tracker\guide.js`:
 - `categories` grouped by how you unlock them. `flags` mark planning concerns
   such as single-run conditions, endings, difficulty, DLC or co-op.
   A card holds one flag. When one flag makes the most useful third stat card,
-  add a `highlight` for it.
+  add a `highlight` for it. The card counts the flagged achievements still
+  locked, so end its label with "left", such as "Challenges left".
 - Audit every achievement for missability. An achievement is missable when
   the wrong order, choice or skipped prerequisite loses it on that save.
   Getting it back then takes a reload, a replay or a new game. Free roam,
