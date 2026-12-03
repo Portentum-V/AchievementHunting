@@ -34,6 +34,8 @@ to add the queued games:
   add `"slug": "<slug>"`. When only the user can solve a game's problem, set
   `status` to `failed` and add a short `note`.
 - Make each change with the Edit tool. The file must stay valid JSON.
+  GameHub can rewrite the file during a run, so read it again before you
+  edit it.
 
 ## Steps
 

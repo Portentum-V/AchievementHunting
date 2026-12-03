@@ -42,7 +42,9 @@ by lower-case Steam API name.
   announced major update.>
 
 Use the game's wiki, Steam community guides (steamcommunity.com/sharedfiles)
-and discussions, and patch notes, through WebSearch and WebFetch. When
+and discussions, and patch notes, through WebSearch and WebFetch. For a
+small studio, search the discussions for the developer's own answers. They
+settle rules that guides only guess at. When
 WebFetch returns 429, 403 or a JavaScript-only page, use `curl` with a browser
 user agent. Save each download in a new, empty folder in the scratchpad
 (`<SCRATCHPAD>`). Where sources disagree or are thin, say so in the tip.
@@ -100,6 +102,8 @@ Create `<REPO>\<slug>-tracker\guide.js`:
   or a checklist on the most relevant card.
   - Check each plan step against the item locations. No step may need an
     item from an area a later step opens.
+  - Check each step against every condition of the achievements it names.
+    A step that pairs two of them must meet both, such as a mode setting.
 
 ## Validate
 Run `node <SKILL>\scripts\validate_guide.js <guide.js> <LIST.json>`. Fix the
