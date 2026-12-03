@@ -22,8 +22,11 @@ game details included.
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
 | `dragonwilds-tracker` | RuneScape: Dragonwilds | RuneScape: Dragonwilds wiki |
+| `dwarves-tracker` | Dwarves: Glory, Death and Loot | Developer patch notes and forum answers, Steam community guides, Dwarves Companion App |
+| `expedition33-tracker` | Clair Obscur: Expedition 33 | PowerPyx, Push Square, Game8, Fextralife, SeekingTech, patch notes |
 | `homefront-tracker` | Homefront | DualShockers, Stratege.ru, hXcHector, TrueAchievements, Steam community guides |
 | `hzd-tracker` | Horizon Zero Dawn Complete Edition | PowerPyx, Horizon Wiki, Fextralife, Steam discussions |
+| `intravenous2-tracker` | Intravenous 2 | Steam community guides and discussions, Intravenous Wiki, patch notes |
 | `megabonk-tracker` | Megabonk | Steam community guides |
 | `mordor-tracker` | Middle-earth: Shadow of Mordor | PowerPyx, PlayStation LifeStyle, TrueAchievements, Steam community guides |
 | `necropolis-tracker` | NECROPOLIS: BRUTAL EDITION | Steam community guides, GamePressure, GameSkinny, TrueAchievements |

@@ -147,8 +147,11 @@ window.GUIDE = {
 - `..\bg3-tracker` - Baldur's Gate 3 (tips from bg3.wiki and Steam community guides).
 - `..\dawnwalker-tracker` - The Blood of Dawnwalker (tips from the IGN wiki).
 - `..\dragonwilds-tracker` - RuneScape: Dragonwilds (tips from the RuneScape: Dragonwilds wiki).
+- `..\dwarves-tracker` - Dwarves: Glory, Death and Loot (tips from the developer's patch notes and forum answers, Steam community guides and the Dwarves Companion App).
+- `..\expedition33-tracker` - Clair Obscur: Expedition 33 (tips from PowerPyx, Push Square, Game8, the Fextralife wiki, SeekingTech and the patch notes).
 - `..\homefront-tracker` - Homefront (tips from DualShockers, Stratege.ru, hXcHector, TrueAchievements and Steam community guides).
 - `..\hzd-tracker` - Horizon Zero Dawn Complete Edition (tips from PowerPyx, the Horizon Wiki, Fextralife and Steam discussions).
+- `..\intravenous2-tracker` - Intravenous 2 (tips from Steam community guides and discussions, the Intravenous Wiki and the patch notes).
 - `..\megabonk-tracker` - Megabonk (tips from Steam community guides).
 - `..\mordor-tracker` - Middle-earth: Shadow of Mordor (tips from PowerPyx, PlayStation LifeStyle, TrueAchievements and Steam community guides).
 - `..\necropolis-tracker` - NECROPOLIS: BRUTAL EDITION (tips from Steam community guides, GamePressure, GameSkinny and TrueAchievements).
