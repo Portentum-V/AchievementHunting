@@ -34,6 +34,7 @@
   .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
   .btn { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; }
   .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .6; cursor: default; border-color: var(--line); }
   .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 22px; }
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
   .stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
@@ -73,7 +74,10 @@
       <h1>Achievement <span>Hunting</span></h1>
       <p class="sub">Every game with a tracker, synced from Steam</p>
     </div>
-    <button class="btn" id="theme" title="Toggle light or dark">Theme</button>
+    <div>
+      <button class="btn" id="refresh" title="Sync every game from Steam, one at a time">Refresh</button>
+      <button class="btn" id="theme" title="Toggle light or dark">Theme</button>
+    </div>
   </div>
 
   <div class="totals">
@@ -130,15 +134,19 @@
             <span class="count">${g.unlocked}<small> / ${g.total}</small></span></div>
           <div class="bar"><i style="width:${share}%"></i></div>
           <div class="meta">${next}</div>
-          <div class="meta ${g.error ? "err" : ""}">${g.error ? esc(g.error) : ago(g.fetchedAt)}</div>
+          <div class="meta ${g.error ? "err" : ""}">${g.syncing ? "Syncing..." : g.error ? esc(g.error) : ago(g.fetchedAt)}</div>
         </div></a>`;
     }).join("");
   }
 
-  async function load() {
+  async function load(refresh) {
     try {
-      const r = await fetch("api/games", { cache: "no-store" });
-      render(await r.json());
+      const r = await fetch("api/games" + (refresh ? "?refresh=1" : ""), { cache: "no-store" });
+      const games = await r.json();
+      render(games);
+      const busy = games.filter(g => g.syncing).length;
+      $("#refresh").disabled = busy > 0;
+      $("#refresh").textContent = busy ? `Syncing (${busy} left)` : "Refresh";
     } catch (e) {
       console.warn("Could not load games:", e);
     }
@@ -151,8 +159,11 @@
     try { localStorage.setItem(LS + ":theme", dark ? "light" : "dark"); } catch {}
   });
 
+  $("#refresh").addEventListener("click", () => load(true));
+
+  // Polling reads the server's snapshots and never contacts Steam. Only Refresh syncs.
   load();
-  setInterval(load, 15000);  // the server refreshes stale games in the background
+  setInterval(() => load(), 5000);
 })();
 </script>
 </body>

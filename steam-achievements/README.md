@@ -79,8 +79,8 @@ purpose, for other players' public profiles.
 
 ## Offline tracker pages
 
-`steam_achievements.tracker` serves checklist pages that sync with Steam every
-60 seconds. Start it from the `Achievement_Hunting` folder:
+`steam_achievements.tracker` serves checklist pages that sync with Steam. Start
+it from the `Achievement_Hunting` folder:
 
 ```
 py -m steam_achievements.tracker          # hub of every game here, opens the browser
@@ -92,6 +92,14 @@ With no folder argument, the tracker uses the current directory. A folder
 whose subfolders hold `guide.js` files becomes a hub: the start page lists
 each game with its progress, and each game opens at `/<subfolder>/`. A folder
 that holds a `guide.js` itself serves that one game.
+
+The tracker syncs every game once at startup, one game at a time. After that:
+
+- An open game page syncs its game every 60 seconds while its tab is visible.
+- The hub shows the last snapshots and never contacts Steam on its own. Its
+  Refresh button syncs every game, one at a time.
+- Web API calls wait at least 1 second apart. After a timeout, a 429 or a 5xx,
+  a call retries twice.
 
 Each game folder needs only a `guide.js`. The tracker copies the page template
 into the folder. It also caches icons, the store header image, and the last

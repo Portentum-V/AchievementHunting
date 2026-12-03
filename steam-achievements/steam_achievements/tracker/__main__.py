@@ -20,6 +20,7 @@ import errno
 import functools
 import http.server
 import json
+import queue
 import re
 import shutil
 import socket
@@ -39,7 +40,6 @@ HEADER_URL = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps
 APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
 PORT = 8765
 CACHE_SECONDS = 30
-HUB_STALE_SECONDS = 300  # the hub page refreshes a game in the background after this long
 
 
 class Tracker:
@@ -133,19 +133,12 @@ class Tracker:
         except (OSError, ValueError):
             return None
 
-    def refresh_in_background(self):
-        if self._refreshing or time.time() - self._at < HUB_STALE_SECONDS:
+    def queue_refresh(self):
+        """Sync this game from Steam on the shared worker, unless it is already queued."""
+        if self._refreshing:
             return
         self._refreshing = True
-
-        def run():
-            try:
-                self.status()
-            except Exception:
-                pass  # the game page reports sync errors itself
-            finally:
-                self._refreshing = False
-        threading.Thread(target=run, daemon=True).start()
+        _refresh_queue.put(self)
 
     def summary(self) -> dict:
         snap = self.snapshot() or {}
@@ -159,6 +152,21 @@ class Tracker:
             "fetchedAt": snap.get("fetchedAt"), "error": snap.get("error"),
             "rarest": {"name": left[0]["name"], "pct": left[0]["pct"]} if left else None,
         }
+
+
+_refresh_queue: queue.Queue[Tracker] = queue.Queue()
+
+
+def _refresh_worker():
+    """Sync queued games one at a time, so a hub refresh never sends every game to Steam at once."""
+    while True:
+        tracker = _refresh_queue.get()
+        try:
+            tracker.status(force=True)
+        except Exception:
+            pass  # the game page reports sync errors itself
+        finally:
+            tracker._refreshing = False
 
 
 def discover(root: Path) -> tuple[list[Tracker], bool]:
@@ -180,10 +188,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.hub and path in ("/", "/index.html"):
             return self._send(200, HUB_TEMPLATE.read_bytes(), "text/html; charset=utf-8")
         if self.hub and path == "/api/games":
+            # Reads snapshots only. The hub's Refresh button sends ?refresh=1 to sync every game.
             games = list(self.trackers.values())
-            for t in games:
-                t.refresh_in_background()
-            return self._json(200, [t.summary() for t in games])
+            if "refresh=1" in self.path:
+                for t in games:
+                    t.queue_refresh()
+            return self._json(200, [t.summary() | {"syncing": t._refreshing} for t in games])
         m = re.fullmatch(r"/(?:([^/]+)/)?api/steam", path)
         if m:
             tracker = self.trackers.get(m.group(1) or "")
@@ -249,6 +259,7 @@ def serve(root: Path, trackers: list[Tracker], hub: bool, port: int, open_browse
         webbrowser.open(url)
     # Sync in the background so the page opens at once. A page's first poll waits on the same lock.
     threading.Thread(target=lambda: [initial_sync(t) for t in trackers], daemon=True).start()
+    threading.Thread(target=_refresh_worker, daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

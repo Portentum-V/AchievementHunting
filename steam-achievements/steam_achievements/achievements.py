@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 import os
 import re
+import threading
 import time
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
@@ -74,8 +75,36 @@ class GameAchievements:
         return asdict(self)
 
 
+API_GAP = 1.0  # seconds between Web API calls from this process
+RETRY_WAITS = (5, 20)  # back off after a timeout, a dropped connection, 429 or 5xx
+_api_lock = threading.Lock()
+_api_last = 0.0
+
+
+def _throttle():
+    """Space Web API calls API_GAP apart across all threads, so a burst does not trip Steam's limit."""
+    global _api_last
+    with _api_lock:
+        wait = _api_last + API_GAP - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        _api_last = time.monotonic()
+
+
 def _api(method: str, params: dict) -> dict:
-    r = requests.get(API.format(method), params=params, timeout=30)
+    for wait in (*RETRY_WAITS, None):
+        _throttle()
+        try:
+            r = requests.get(API.format(method), params=params, timeout=(10, 30))
+        except (requests.ConnectionError, requests.Timeout):
+            if wait is None:
+                raise
+            time.sleep(wait)
+            continue
+        if (r.status_code == 429 or r.status_code >= 500) and wait is not None:
+            time.sleep(wait)
+            continue
+        break
     if r.status_code in (401, 403):
         raise auth.NotLoggedIn("Steam rejected the access token. Run: py -m steam_achievements login")
     r.raise_for_status()

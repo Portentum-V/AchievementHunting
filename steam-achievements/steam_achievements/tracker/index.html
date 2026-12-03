@@ -459,7 +459,10 @@
 
   render();
   describeSync();
-  if (live) { poll(); setInterval(poll, POLL_MS); }
+  // Poll Steam only while this tab is in view. Coming back after a minute syncs at once.
+  let lastPoll = 0;
+  const tick = () => { if (!document.hidden && Date.now() - lastPoll >= POLL_MS) { lastPoll = Date.now(); poll(); } };
+  if (live) { tick(); setInterval(tick, 5000); document.addEventListener("visibilitychange", tick); }
   setInterval(() => { if (steam) describeSync(); }, 30000);
 })();
 </script>
