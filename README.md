@@ -39,6 +39,7 @@ game details included.
 | `scritchy-tracker` | Scritchy Scratchy | Steam community guides, discussions and patch notes |
 | `shadowofwar-tracker` | Middle-earth: Shadow of War | PowerPyx, Steam community guides, GamePressure, Shadow of War wiki |
 | `sulfur-tracker` | SULFUR | SULFUR wiki, Steam community guides and patch notes |
+| `timberborn-tracker` | Timberborn | Timberborn Wiki, developer patch notes and forum answers, Steam community guides |
 | `valheim-tracker` | Valheim | Steam community guide and its tracking sheet |
 | `watchdogs-tracker` | Watch_Dogs | Steam community guides, PlayStation LifeStyle, PowerPyx, PS4 Trophies Gaming, Watch Dogs Wiki |
 

@@ -164,5 +164,6 @@ window.GUIDE = {
 - `..\scritchy-tracker` - Scritchy Scratchy (tips from Steam community guides, discussions and patch notes).
 - `..\shadowofwar-tracker` - Middle-earth: Shadow of War (tips from PowerPyx, Steam community guides, GamePressure and the Shadow of War wiki).
 - `..\sulfur-tracker` - SULFUR (tips from the SULFUR wiki, Steam community guides and patch notes).
+- `..\timberborn-tracker` - Timberborn (tips from the Timberborn Wiki, the developer's patch notes and forum answers, and Steam community guides).
 - `..\valheim-tracker` - Valheim (tips from a Steam community guide and its tracking sheet).
 - `..\watchdogs-tracker` - Watch_Dogs (tips from Steam community guides, PlayStation LifeStyle, PowerPyx, PS4 Trophies Gaming and the Watch Dogs Wiki).
