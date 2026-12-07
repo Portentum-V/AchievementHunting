@@ -104,6 +104,9 @@ Create `<REPO>\<slug>-tracker\guide.js`:
     item from an area a later step opens.
   - Check each step against every condition of the achievements it names.
     A step that pairs two of them must meet both, such as a mode setting.
+  - Find each step that starts a new rule. Example: after a faction mark,
+    any lost reputation fails its quest line. Move that step as late as
+    the plan allows, and name the rule in the plan.
 
 ## Validate
 Run `node <SKILL>\scripts\validate_guide.js <guide.js> <LIST.json>`. Fix the

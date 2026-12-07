@@ -103,6 +103,8 @@ to add the queued games:
      its sync ends, `steam_status.js` returns 404; ignore that. The endpoint
      returns a JSON list with one object per game, keyed by `appid`.
    - Open `/<slug>-tracker/` with Playwright and take a viewport screenshot.
+     The first navigate of a session can fail with "Target page, context or
+     browser has been closed". Retry it once.
      A full-page shot of a long guide shrinks too far to read. Check the
      heading, the counts against `pull_game.py`, the highlight card, and a
      checklist. Pass a relative filename such as
