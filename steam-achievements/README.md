@@ -157,6 +157,7 @@ window.GUIDE = {
 - `..\dragonwilds-tracker` - RuneScape: Dragonwilds (tips from the RuneScape: Dragonwilds wiki).
 - `..\dwarves-tracker` - Dwarves: Glory, Death and Loot (tips from the developer's patch notes and forum answers, Steam community guides and the Dwarves Companion App).
 - `..\expedition33-tracker` - Clair Obscur: Expedition 33 (tips from PowerPyx, Push Square, Game8, the Fextralife wiki, SeekingTech and the patch notes).
+- `..\fnv-tracker` - Fallout: New Vegas (tips from the Fallout Wiki and Steam community guides and discussions).
 - `..\homefront-tracker` - Homefront (tips from DualShockers, Stratege.ru, hXcHector, TrueAchievements and Steam community guides).
 - `..\hzd-tracker` - Horizon Zero Dawn Complete Edition (tips from PowerPyx, the Horizon Wiki, Fextralife and Steam discussions).
 - `..\intravenous2-tracker` - Intravenous 2 (tips from Steam community guides and discussions, the Intravenous Wiki and the patch notes).
