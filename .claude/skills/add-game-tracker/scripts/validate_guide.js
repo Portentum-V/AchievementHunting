@@ -84,11 +84,54 @@ if (!g.colors) warn.push("no colors: the page uses the template defaults");
 else for (const mode of ["light", "dark"])
   if (!g.colors[mode]?.accent || !g.colors[mode]?.accent2) errors.push(`colors.${mode} needs accent and accent2`);
 
+// plans: routes of stages. A stage holds steps, a save checkpoint (before / avoid) or branches.
+// Every achievement a plan names must exist, and checklist keys must be unique per plan.
+if (g.plans !== undefined && !Array.isArray(g.plans)) errors.push("plans is not an array");
+const planIds = new Set();
+for (const [pi, p] of (Array.isArray(g.plans) ? g.plans : []).entries()) {
+  const where = `plans[${p?.id || pi}]`;
+  if (!p?.id || !p.label) errors.push(`${where}: needs id and label`);
+  if (planIds.has(p?.id)) errors.push(`${where}: duplicate id`);
+  planIds.add(p?.id);
+  if (!Array.isArray(p?.stages) || !p.stages.length) { errors.push(`${where}: needs stages`); continue; }
+  const seen = new Set();
+  const refs = (apis, ctx) => { for (const k of apis || []) if (!(k in (g.achievements || {}))) errors.push(`${where} ${ctx}: unknown achievement ${k}`); };
+  const stepList = (list, prefix, ctx) => {
+    if (list !== undefined && !Array.isArray(list)) return errors.push(`${where} ${ctx}: steps must be an array`);
+    for (const s of list || []) {
+      const text = typeof s === "string" ? s : s?.text;
+      if (!text) { errors.push(`${where} ${ctx}: step needs text`); continue; }
+      if (seen.has(prefix + "|" + text)) errors.push(`${where} ${ctx}: duplicate step "${text}"`);
+      seen.add(prefix + "|" + text);
+      if (typeof s === "object") refs(s.ach, ctx);
+    }
+  };
+  for (const [si, st] of p.stages.entries()) {
+    const name = st.save || st.title;
+    const ctx = `stage ${si + 1}`;
+    if (!name) errors.push(`${where} ${ctx}: needs title or save`);
+    const kinds = ["steps", "save", "branches"].filter(f => st[f] !== undefined);
+    if (kinds.length !== 1) errors.push(`${where} ${ctx}: needs exactly one of steps, save, branches`);
+    refs(st.ach, ctx);
+    if (st.save) {
+      stepList(st.before, name, ctx);
+      for (const v of st.avoid || []) if (typeof v === "object") refs(v.locks, ctx);
+    } else if (st.branches) {
+      for (const b of st.branches) {
+        if (!b.title) errors.push(`${where} ${ctx}: branch needs title`);
+        refs(b.ach, ctx);
+        stepList(b.steps, `${name}/${b.title}`, ctx);
+      }
+    } else stepList(st.steps, name, ctx);
+  }
+}
+
 const remaining = list.achievements.filter(a => !a.unlocked).length;
 const checklists = Object.values(g.achievements || {}).filter(a => a.steps).length;
 console.log(`${g.title}: ${keys.length}/${list.achievements.length} keys, ${remaining} remaining, ${checklists} checklists`);
 console.log("categories:", (g.categories || []).map(c => `${c[1]} (${perCat[c[0]] || 0})`).join(", "));
 console.log("flags:", [...flags].join(", ") || "none", "| highlight:", g.highlight?.flag || "default (rarest remaining)");
+if (Array.isArray(g.plans)) console.log("plans:", g.plans.map(p => `${p.id} (${(p.stages || []).length} stages)`).join(", "));
 const missKeys = Object.entries(g.achievements || {}).filter(([, a]) => a.missable).map(([k]) => k);
 console.log(`missables (${missKeys.length}):`, missKeys.join(", ") || "none");
 warn.forEach(w => console.log("WARN", w));

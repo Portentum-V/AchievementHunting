@@ -137,6 +137,15 @@ window.GUIDE = {
   utilities: [{ label, href, description }], // optional links under the stats;
                                     // href is relative to the game folder, or https
   pointsLabel, pointsNote, pointsSuffix, // second stat card when entries have `g`
+  plans: [{ id: "single", label: "One save", note: "...",  // a playthrough plan panel;
+    stages: [                       // several plans show as tabs
+      { title: "Act 1", run: "Run 1", note: "...",           // run: optional group heading
+        steps: ["text", { text: "...", ach: ["a_hatcrown"] }] },
+      { save: "Hub save", note: "...",                       // a save checkpoint
+        before: ["prerequisite", ...],                       // checklist
+        avoid: [{ text: "Kill the king", locks: ["a_end1"] }] }, // what not to do, and its cost
+      { title: "Branches", branches: [{ title: "Ending A", ach: [...], steps: [...] }] },
+    ] }],
   categories: [["hats", "Hats"], ...],
   achievements: {
     a_hatcrown: { cat: "hats", flag: "run", wide: true,
