@@ -38,7 +38,9 @@ to defend them.
    - **unverifiable**: no source supports or contradicts the claim. Note
      whether the tip already says it is uncertain.
 4. Check every run plan or playthrough plan in the guide, in addition to the
-   10. A plan is a checklist or tip that stacks several achievements in one
+   10. The top-level `plans` field holds the main ones. For a `save` stage,
+   check that each `avoid` item locks the achievements it names, and that
+   `before` misses nothing. A plan is a checklist or tip that stacks several achievements in one
    run. Walk it step by step, and look for an order the game does not allow.
    Examples: a portal that leads elsewhere, a choice that ends the run
    early, a step that locks a later one. In an earlier test, a plan failed this way, and

@@ -98,8 +98,17 @@ Create `<REPO>\<slug>-tracker\guide.js`:
 - Every Steam API name appears exactly once as a lower-cased key, with no
   extra keys. Use `steps` for "do all of X" achievements and for routes.
   Mark entries with long checklists `wide: true`.
-- When several achievements stack in one run, write a plan. Put it in a tip
-  or a checklist on the most relevant card.
+- When several achievements stack in one run, write a plan. For a short
+  one, use a tip or a checklist on the most relevant card. For a route
+  through the whole game, use the top-level `plans` field. The page shows
+  it as a timeline above the list. `fnv-tracker/guide.js` is the model.
+  - Give each step an `ach` list: the achievements it earns.
+  - When the route needs a save to reload, such as one save before
+    exclusive endings, add a `save` stage. List the prerequisites in
+    `before`. List the actions to avoid in `avoid`, each with the
+    achievements it `locks`. Put the endings after it in `branches`.
+  - When separate runs are safer, such as a mode-locked run, add a second
+    plan. Group its stages with `run`.
   - Check each plan step against the item locations. No step may need an
     item from an area a later step opens.
   - Check each step against every condition of the achievements it names.

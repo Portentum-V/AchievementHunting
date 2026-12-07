@@ -107,7 +107,7 @@ to add the queued games:
      browser has been closed". Retry it once.
      A full-page shot of a long guide shrinks too far to read. Check the
      heading, the counts against `pull_game.py`, the highlight card, and a
-     checklist. Pass a relative filename such as
+     checklist. When the guide has `plans`, check the plan panel too. Pass a relative filename such as
      `.playwright-mcp\<slug>.png`. Playwright accepts only paths in the repo,
      and `.gitignore` excludes `.playwright-mcp/`.
    - Stop the server by PID only. Find the PID with `netstat -ano` on port
