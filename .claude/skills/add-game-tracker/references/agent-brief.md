@@ -100,8 +100,9 @@ Create `<REPO>\<slug>-tracker\guide.js`:
   Mark entries with long checklists `wide: true`.
 - When several achievements stack in one run, write a plan. For a short
   one, use a tip or a checklist on the most relevant card. For a route
-  through the whole game, use the top-level `plans` field. The page shows
-  it as a timeline above the list. `fnv-tracker/guide.js` is the model.
+  through the whole game, use the top-level `plans` field. The tracker
+  shows it on a separate playthrough page, as a timeline.
+  `fnv-tracker/guide.js` is the model.
   - Give each step an `ach` list: the achievements it earns.
   - When the route needs a save to reload, such as one save before
     exclusive endings, add a `save` stage. List the prerequisites in

@@ -107,7 +107,7 @@ to add the queued games:
      browser has been closed". Retry it once.
      A full-page shot of a long guide shrinks too far to read. Check the
      heading, the counts against `pull_game.py`, the highlight card, and a
-     checklist. When the guide has `plans`, check the plan panel too. Pass a relative filename such as
+     checklist. When the guide has `plans`, also open `/<slug>-tracker/playthrough/`. Pass a relative filename such as
      `.playwright-mcp\<slug>.png`. Playwright accepts only paths in the repo,
      and `.gitignore` excludes `.playwright-mcp/`.
    - Stop the server by PID only. Find the PID with `netstat -ano` on port
@@ -168,5 +168,8 @@ to add the queued games:
   kind belongs in `steam_achievements/tracker`, not in the guide.
 - **Template changes:** the tracker copies the template into each game folder
   at startup. Restart the server after editing `tracker/index.html`.
+- **Utility page folders:** `.gitignore` excludes every `build/` and `dist/`
+  folder. Never name a utility folder `build`; git ignores it without a
+  warning. The FNV planner lives in `planner/` for that reason.
 - **Moving files:** never chain `rm -rf` after a move whose result you have
   not checked. An earlier session lost the library source that way.
