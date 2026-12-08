@@ -23,4 +23,4 @@ steam-achievements = "steam_achievements.__main__:main"
 packages = ["steam_achievements", "steam_achievements.tracker"]
 
 [tool.setuptools.package-data]
-"steam_achievements.tracker" = ["index.html", "hub.html"]
+"steam_achievements.tracker" = ["index.html", "hub.html", "plans.html"]

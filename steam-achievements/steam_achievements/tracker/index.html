@@ -122,55 +122,7 @@
   .util:hover { border-color: var(--accent); }
   .util b { color: var(--accent); font-weight: 650; }
   .util span { display: block; color: var(--muted); font-size: 13px; }
-  /* Playthrough plan: stages on a rail, a save checkpoint, and branch lanes after it. */
-  .plan { margin: 0 0 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    box-shadow: var(--shadow); padding: 0; }
-  .plan > summary { list-style: none; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; color: var(--ink); }
-  .plan > summary::-webkit-details-marker { display: none; }
-  .plan > summary .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .plan > summary .now { font-weight: 600; }
-  .plan > summary .tw { margin-left: auto; font-size: 12px; color: var(--muted); }
-  .plan[open] > summary .tw::after { content: "Hide"; }
-  .plan:not([open]) > summary .tw::after { content: "Show"; }
-  .plan .body { padding: 0 16px 16px; border-top: 1px solid var(--line); }
-  .plan .seg { margin: 12px 0 4px; }
-  .plan .pnote { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
-  .run { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 650; }
-  .tl { position: relative; padding-left: 30px; margin-top: 12px; }
-  .tl::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
-  .stage { position: relative; margin: 0 0 14px; }
-  .stage .mk { position: absolute; left: -30px; top: 2px; width: 20px; height: 20px; border-radius: 50%;
-    border: 2px solid var(--line); background: var(--panel); }
-  .stage.done .mk { background: var(--ok); border-color: var(--ok); }
-  .stage.cur .mk { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-  .stage h3 { margin: 0; font-size: 15px; font-weight: 650; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-  .stage h3 small { font-weight: 500; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .stage .here { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; }
-  .stage.done h3 { color: var(--muted); }
-  .stage .snote { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
-  .stage ul.steps li { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
-  .acs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-  .ac { border: 0; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: var(--accent-2-soft); color: var(--accent-2); }
-  .ac.done { background: var(--ok-soft); color: var(--ok); text-decoration: line-through; }
-  .ac.lock { background: var(--warn-soft); color: var(--warn); }
-  .ac.lock.done { background: var(--panel-2); color: var(--muted); }
-  .ac:hover { outline: 1px solid currentColor; }
-  .stage.save .mk { border-radius: 4px; transform: rotate(45deg) scale(.9); background: var(--accent-2); border-color: var(--accent-2); }
-  .savebox { margin-top: 6px; border: 2px solid var(--accent-2); background: var(--accent-2-soft); border-radius: 10px; padding: 10px 14px; }
-  .savebox .sh { font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); font-size: 14px; }
-  .savebox .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
-  .savebox .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
-  ul.avoid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 5px; }
-  ul.avoid li { font-size: 13.5px; padding-left: 20px; position: relative; }
-  ul.avoid li::before { content: "x"; position: absolute; left: 2px; top: -1px; font-weight: 800; color: var(--warn); }
-  ul.avoid .acs { margin-left: 4px; }
-  .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
-  .lane { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); min-width: 0; }
-  .lane.done { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
-  .lane b { font-size: 14px; }
-  .lane .acs { margin: 4px 0 2px; }
   .card.flash { outline: 3px solid var(--accent); outline-offset: 2px; transition: outline-color 1.2s; }
-  @media (max-width: 640px) { .savebox .cols2 { grid-template-columns: 1fr; } }
   .empty { color: var(--muted); padding: 30px 0; text-align: center; }
   .foot { color: var(--muted); font-size: 12.5px; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
   .foot code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
@@ -209,7 +161,6 @@
 
   <nav class="utils" id="utils" aria-label="Utilities" hidden></nav>
   <div class="missbar" id="missbar" hidden></div>
-  <details class="plan" id="plan" hidden></details>
 
   <div class="controls">
     <input class="search" id="q" type="search" placeholder="Search name, description, or tip">
@@ -248,9 +199,16 @@
   const FLAGS = G.flags || {};
   const cats = (G.categories || []).slice();
 
-  let store = { steps: {}, manual: {}, plan: {}, planTab: null, planOpen: true, theme: null, status: G.defaultStatus || "all", sort: "guide" };
+  let store = { steps: {}, manual: {}, theme: null, status: G.defaultStatus || "all", sort: "guide" };
   try { Object.assign(store, JSON.parse(localStorage.getItem(LS)) || {}); } catch {}
-  const save = () => { try { localStorage.setItem(LS, JSON.stringify(store)); } catch {} };
+  // The playthrough page shares this store and owns `plan` and `planTab`: keep its latest values.
+  const save = () => {
+    try {
+      const fresh = JSON.parse(localStorage.getItem(LS)) || {};
+      for (const f of ["plan", "planTab"]) if (f in fresh) store[f] = fresh[f];
+      localStorage.setItem(LS, JSON.stringify(store));
+    } catch {}
+  };
 
   if (store.theme) document.documentElement.dataset.theme = store.theme;
   let steam = window.STEAM || null;
@@ -271,7 +229,10 @@
   $("#subtitle").textContent = G.subtitle || "Achievement tracker, synced from Steam";
   $("#credit").textContent = G.credit ? G.credit + " " : "";
   // Utilities: links to game tools, relative to the game folder (or https).
-  const utils = (G.utilities || []).filter(u => u && u.label && /^(?![a-z][a-z0-9+.-]*:)|^https:/i.test(u.href || ""));
+  // A guide with `plans` gets the playthrough page, which the tracker installs at playthrough/.
+  const planLink = Array.isArray(G.plans) && G.plans.length && !(G.utilities || []).some(u => /^playthrough\//.test(u?.href || ""))
+    ? [{ label: "Playthrough", href: "playthrough/index.html", description: "Routes that stack the achievements, with save checkpoints and branches." }] : [];
+  const utils = planLink.concat(G.utilities || []).filter(u => u && u.label && /^(?![a-z][a-z0-9+.-]*:)|^https:/i.test(u.href || ""));
   if (utils.length) {
     $("#utils").innerHTML = `<div class="k">Utilities</div><div class="row">` + utils.map(u =>
       `<a class="util" href="${esc(u.href)}"${/^https:/i.test(u.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(u.label)}</b>` +
@@ -349,98 +310,7 @@
     }
   }
 
-  // Playthrough plans: guide.plans holds one or more routes, shown as tabs. A route is a list of
-  // stages. A stage holds steps, or a `save` checkpoint (before / avoid lists), or `branches`
-  // played from that save. A step is text, or { text, ach: [api, ...] } naming what it earns.
-  const PLANS = (G.plans || []).filter(p => p && p.id && Array.isArray(p.stages) && p.stages.length);
-  const curPlan = () => PLANS.find(p => p.id === store.planTab) || PLANS[0];
-  const asStep = s => typeof s === "string" ? { text: s, ach: [] } : { text: s?.text || "", ach: s?.ach || [] };
-  const asAvoid = s => typeof s === "string" ? { text: s, locks: [] } : { text: s?.text || "", locks: s?.locks || [] };
-
-  function renderPlan(all) {
-    if (!PLANS.length) return;
-    const el = $("#plan");
-    const byApi = Object.fromEntries(all.map(a => [a.api, a]));
-    const plan = curPlan();
-    const checked = store.plan[plan.id] || {};
-    const chips = (apis, cls = "") => {
-      const known = apis.filter(k => byApi[k]);
-      return known.length ? `<span class="acs">${known.map(k => `<button class="ac ${cls} ${byApi[k].done ? "done" : ""}" data-goto="${esc(k)}" title="${esc(byApi[k].desc || "Show this achievement")}">${esc(byApi[k].name)}</button>`).join("")}</span>` : "";
-    };
-    // A step is done when checked, or when every achievement it names is unlocked.
-    const stepDone = (key, s) => !!checked[key] || (s.ach.length > 0 && s.ach.every(k => byApi[k]?.done));
-    const li = (key, s) => `<li><label><input type="checkbox" data-pstep="${esc(key)}" ${stepDone(key, s) ? "checked" : ""}><span>${esc(s.text)}</span></label>${chips(s.ach)}</li>`;
-    // A stage or lane is done when every step is done, or every achievement it names is unlocked.
-    const isDone = (achs, keys, steps) => (keys.length > 0 && keys.every((k, i) => stepDone(k, steps[i])))
-      || (achs.length > 0 && achs.every(k => byApi[k]?.done));
-
-    const info = plan.stages.map(st => {
-      const name = st.save || st.title || "";
-      if (st.branches) {
-        const lanes = st.branches.map(b => {
-          const steps = (b.steps || []).map(asStep);
-          const keys = steps.map(s => `${name}/${b.title}|${s.text}`);
-          const achs = [...new Set((b.ach || []).concat(...steps.map(s => s.ach)))].filter(k => byApi[k]);
-          return { b, steps, keys, achs, done: isDone(achs, keys, steps) };
-        });
-        const achs = [...new Set([].concat(...lanes.map(l => l.achs)))];
-        return { st, name, lanes, achs, done: lanes.every(l => l.done) };
-      }
-      const steps = (st.save ? st.before || [] : st.steps || []).map(asStep);
-      const keys = steps.map(s => `${name}|${s.text}`);
-      const achs = st.save ? [] : [...new Set((st.ach || []).concat(...steps.map(s => s.ach)))].filter(k => byApi[k]);
-      return { st, name, steps, keys, achs, done: isDone(achs, keys, steps) };
-    });
-    const cur = info.find(x => !x.done);
-
-    let html = "", run = null;
-    info.forEach((x, i) => {
-      if (i === 0 || x.st.run !== run) {
-        if (i) html += `</div>`;
-        run = x.st.run;
-        html += (run ? `<div class="run">${esc(run)}</div>` : "") + `<div class="tl">`;
-      }
-      const cls = `stage ${x.done ? "done" : ""} ${x === cur ? "cur" : ""} ${x.st.save ? "save" : ""}`;
-      const here = x === cur ? `<span class="here">Next</span>` : "";
-      const count = x.achs.length ? `<small>${x.achs.filter(k => byApi[k].done).length}/${x.achs.length} achievements</small>` : "";
-      const note = x.st.note ? `<p class="snote">${esc(x.st.note)}</p>` : "";
-      if (x.st.save) {
-        const avoid = (x.st.avoid || []).map(asAvoid);
-        html += `<div class="${cls}"><span class="mk"></span><div class="savebox">
-          <div class="sh">${esc(x.st.save)} ${here}</div>${note}
-          <div class="cols2">
-            <div><div class="k">Before you save <b>${x.keys.filter(k => checked[k]).length}/${x.keys.length}</b></div>
-              <ul class="steps">${x.steps.map((s, j) => li(x.keys[j], s)).join("")}</ul></div>
-            <div><div class="k">Do not do before it</div>
-              <ul class="avoid">${avoid.map(v => `<li>${esc(v.text)}${v.locks.length ? ` <span title="What it would cost">${chips(v.locks, "lock")}</span>` : ""}</li>`).join("")}</ul></div>
-          </div></div></div>`;
-      } else if (x.lanes) {
-        html += `<div class="${cls}"><span class="mk"></span><h3>${esc(x.name)} ${count} ${here}</h3>${note}
-          <div class="lanes">${x.lanes.map(l => `<div class="lane ${l.done ? "done" : ""}"><b>${esc(l.b.title)}</b>
-            ${chips(l.achs)}${l.b.note ? `<p class="snote">${esc(l.b.note)}</p>` : ""}
-            ${l.steps.length ? `<ul class="steps">${l.steps.map((s, j) => `<li><label><input type="checkbox" data-pstep="${esc(l.keys[j])}" ${stepDone(l.keys[j], s) ? "checked" : ""}><span>${esc(s.text)}</span></label></li>`).join("")}</ul>` : ""}
-          </div>`).join("")}</div></div>`;
-      } else {
-        html += `<div class="${cls}"><span class="mk"></span><h3>${esc(x.name)} ${count} ${here}</h3>${note}
-          <ul class="steps">${x.steps.map((s, j) => li(x.keys[j], s)).join("")}</ul></div>`;
-      }
-    });
-    html += `</div>`;
-
-    const doneN = info.filter(x => x.done).length;
-    el.innerHTML = `<summary><span class="k">${esc(G.planLabel || "Playthrough plan")}</span>
-        <span class="now">${cur ? "Next: " + esc(cur.name) : "Plan complete"}</span>
-        <small class="sub" style="margin:0">${doneN} of ${info.length} stages done</small><span class="tw"></span></summary>
-      <div class="body">
-        ${PLANS.length > 1 ? `<div class="seg">${PLANS.map(p => `<button data-plan="${esc(p.id)}" aria-pressed="${p === plan}">${esc(p.label || p.id)}</button>`).join("")}</div>` : ""}
-        ${plan.note ? `<p class="pnote">${esc(plan.note)}</p>` : ""}
-        ${html}
-      </div>`;
-    el.open = store.planOpen !== false;
-    el.hidden = false;
-  }
-
-  // Jump from a plan chip to its card, clearing filters that hide it.
+  // Jump to a card, clearing filters that hide it. Other pages link here as #a-<api>.
   function goTo(api) {
     let el = document.getElementById("a-" + api);
     if (!el) {
@@ -458,7 +328,6 @@
     const all = model();
     const got = all.filter(a => a.done);
     renderStats(all, got);
-    renderPlan(all);
     document.querySelectorAll("#statusSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === store.status));
     $("#sort").value = store.sort;
 
@@ -598,22 +467,6 @@
     save();
     const y = scrollY; render(); scrollTo(0, y);
   });
-  $("#plan").addEventListener("click", e => {
-    const go = e.target.closest("[data-goto]");
-    if (go) { e.preventDefault(); return goTo(go.dataset.goto); }
-    const tab = e.target.closest("[data-plan]");
-    if (tab) { store.planTab = tab.dataset.plan; save(); render(); }
-  });
-  $("#plan").addEventListener("change", e => {
-    const key = e.target.dataset.pstep; if (key === undefined) return;
-    const m = store.plan[curPlan().id] ||= {};
-    if (e.target.checked) m[key] = true; else delete m[key];
-    save();
-    const y = scrollY; render(); scrollTo(0, y);
-  });
-  $("#plan").addEventListener("toggle", () => {
-    if (store.planOpen !== $("#plan").open) { store.planOpen = $("#plan").open; save(); }
-  });
   $("#refresh").addEventListener("click", () => {
     if (live) { setSync("", "Syncing"); poll(true); }
     else toast("Offline mode. Run the tracker with --once, then reload this page.");
@@ -631,6 +484,10 @@
 
   render();
   describeSync();
+  // A link such as ../#a-a10 from the playthrough or a utility page lands on that card.
+  const jump = () => { if (/^#a-/.test(location.hash)) goTo(decodeURIComponent(location.hash.slice(3))); };
+  jump();
+  addEventListener("hashchange", jump);
   // Poll Steam only while this tab is in view. Coming back after a minute syncs at once.
   let lastPoll = 0;
   const tick = () => { if (!document.hidden && Date.now() - lastPoll >= POLL_MS) { lastPoll = Date.now(); poll(); } };

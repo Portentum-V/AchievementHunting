@@ -1,0 +1,287 @@
+<!doctype html>
+<!-- Generic playthrough page. The tracker copies it to <game>/playthrough/index.html
+     when the game's guide.js has `plans`; edit the copy in the library. It reads
+     ../guide.js and the Steam snapshot, and polls the tracker for unlocks. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playthrough</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='8' cy='7' r='3.5' fill='%23b86b12'/%3E%3Ccircle cx='24' cy='25' r='3.5' fill='%23b86b12'/%3E%3Cpath d='M8 10v6c0 3 2 4 5 4h6c3 0 5 1 5 3' stroke='%23b86b12' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #9b1c24; --accent-soft: #9b1c2418; --accent-2: #b86b12; --accent-2-soft: #b86b1220;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c; --warn: #b42318; --warn-soft: #b423181a;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #e0404b; --accent-soft: #e0404b22; --accent-2: #f0a64a; --accent-2-soft: #f0a64a22;
+      --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #e0404b; --accent-soft: #e0404b22; --accent-2: #f0a64a; --accent-2-soft: #f0a64a22;
+    --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .pill.live .dot { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); min-width: 0; }
+  .stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .bar { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); flex-wrap: wrap; }
+  .seg button { border: 0; background: none; color: var(--muted); padding: 7px 12px; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 4px 16px 16px; margin-top: 12px; }
+  .pnote { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+
+  /* Stages on a rail, a save checkpoint, and branch lanes after it. */
+  .run { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 650; }
+  .tl { position: relative; padding-left: 30px; margin-top: 12px; }
+  .tl::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .stage { position: relative; margin: 0 0 16px; }
+  .stage .mk { position: absolute; left: -30px; top: 2px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel); }
+  .stage.done .mk { background: var(--ok); border-color: var(--ok); }
+  .stage.cur .mk { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .stage h3 { margin: 0; font-size: 15.5px; font-weight: 650; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .stage h3 small { font-weight: 500; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .here { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 6px; letter-spacing: 0; text-transform: none; }
+  .stage.done h3 { color: var(--muted); }
+  .snote { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  ul.steps { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
+  ul.steps li { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+  ul.steps label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+  ul.steps input { margin-top: 3px; flex: none; accent-color: var(--accent); width: 15px; height: 15px; }
+  ul.steps input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .acs { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .ac { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: var(--accent-2-soft); color: var(--accent-2); text-decoration: none; }
+  .ac.done { background: var(--ok-soft); color: var(--ok); text-decoration: line-through; }
+  .ac.lock { background: var(--warn-soft); color: var(--warn); }
+  .ac.lock.done { background: var(--panel-2); color: var(--muted); }
+  .ac:hover { outline: 1px solid currentColor; }
+  .stage.save .mk { border-radius: 4px; transform: rotate(45deg) scale(.9); background: var(--accent-2); border-color: var(--accent-2); }
+  .savebox { margin-top: 6px; border: 2px solid var(--accent-2); background: var(--accent-2-soft); border-radius: 10px; padding: 10px 14px; }
+  .savebox .sh { font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); font-size: 14px; }
+  .savebox .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .savebox .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  ul.avoid { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 5px; }
+  ul.avoid li { font-size: 13.5px; padding-left: 20px; position: relative; }
+  ul.avoid li::before { content: "x"; position: absolute; left: 2px; top: -1px; font-weight: 800; color: var(--warn); }
+  .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+  .lane { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); min-width: 0; }
+  .lane.done { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+  .lane b { font-size: 14px; }
+  .lane .acs { margin: 4px 0 2px; }
+  .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } .savebox .cols2 { grid-template-columns: 1fr; } h1 { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">Playthrough</h1>
+      <p class="sub">Routes that stack the achievements into as few runs as possible</p>
+    </div>
+    <div class="nav" id="nav"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="tabs"></div>
+  <div class="panel" id="plan"></div>
+  <div class="foot">Achievement tags link to their cards on the achievement page. Checklists save in this browser,
+    shared with the achievement page. A step ticks itself when every achievement it names unlocks.</div>
+</div>
+
+<script src="../guide.js"></script>
+<script src="../steam_status.js"></script>
+<script>
+(() => {
+  const G = window.GUIDE || { achievements: {} };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const live = location.protocol.startsWith("http");
+
+  // One browser store with the achievement page: theme, manual marks, and plan checklists.
+  const LS = G.storageKey || "tracker-" + (G.appid || "game");
+  const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+  let store = Object.assign({ plan: {}, planTab: null, manual: {} }, load());
+  // Re-read before each write, so a change on the achievement page in another tab survives.
+  const save = fields => { const fresh = load(); for (const f of fields) fresh[f] = store[f]; try { localStorage.setItem(LS, JSON.stringify(fresh)); } catch {} };
+  if (store.theme) document.documentElement.dataset.theme = store.theme;
+  let steam = window.STEAM || null;
+
+  if (G.title) {
+    const at = G.titleAccent ? G.title.indexOf(G.titleAccent) : -1;
+    $("#title").innerHTML = (at < 0 ? esc(G.title)
+      : esc(G.title.slice(0, at)) + `<span>${esc(G.titleAccent)}</span>` + esc(G.title.slice(at + G.titleAccent.length))) + " Playthrough";
+    document.title = G.title + " Playthrough";
+  }
+  if (G.colors) {
+    const v = c => `--accent:${c.accent};--accent-soft:${c.accent}22;--accent-2:${c.accent2};--accent-2-soft:${c.accent2}22;`;
+    const st = document.createElement("style");
+    st.textContent = (G.colors.light ? `:root{${v(G.colors.light)}}` : "") + (G.colors.dark ?
+      `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${v(G.colors.dark)}}} :root[data-theme="dark"]{${v(G.colors.dark)}}` : "");
+    document.head.appendChild(st);
+  }
+  // Navigation: the achievement page, then the guide's utility pages (their hrefs are relative to the game folder).
+  const utils = (G.utilities || []).filter(u => u && u.label && /^(?![a-z][a-z0-9+.-]*:)/i.test(u.href || "") && !/^playthrough\//.test(u.href));
+  $("#nav").innerHTML = `<span class="pill" id="sync"><span class="dot"></span><span id="syncText">Snapshot</span></span>
+    <a class="btn" href="../">Achievements</a>` + utils.map(u => `<a class="btn" href="../${esc(u.href)}">${esc(u.label)}</a>`).join("") +
+    `<button class="btn" id="theme">Theme</button>`;
+
+  const PLANS = (G.plans || []).filter(p => p && p.id && Array.isArray(p.stages) && p.stages.length);
+  const curPlan = () => PLANS.find(p => p.id === store.planTab) || PLANS[0];
+  const asStep = s => typeof s === "string" ? { text: s, ach: [] } : { text: s?.text || "", ach: s?.ach || [] };
+  const asAvoid = s => typeof s === "string" ? { text: s, locks: [] } : { text: s?.text || "", locks: s?.locks || [] };
+
+  // Achievement state: Steam unlocks, or a manual mark from the achievement page.
+  function achMap() {
+    const byApi = {};
+    for (const k of Object.keys(G.achievements || {})) byApi[k] = { name: k, desc: "", done: !!store.manual[k] };
+    for (const a of steam?.achievements || [])
+      byApi[a.api] = { name: a.name || a.api, desc: a.desc || "", done: !!a.unlocked || !!store.manual[a.api] };
+    return byApi;
+  }
+
+  function render() {
+    if (!PLANS.length) { $("#plan").innerHTML = `<p class="empty">This guide has no playthrough plans.</p>`; return; }
+    const byApi = achMap();
+    const plan = curPlan();
+    const checked = store.plan[plan.id] || {};
+    const chips = (apis, cls = "") => {
+      const known = (apis || []).filter(k => byApi[k]);
+      return known.length ? `<span class="acs">${known.map(k => `<a class="ac ${cls} ${byApi[k].done ? "done" : ""}" href="../#a-${esc(k)}" title="${esc(byApi[k].desc || "Show this achievement")}">${esc(byApi[k].name)}</a>`).join("")}</span>` : "";
+    };
+    // A step is done when checked, or when every achievement it names is unlocked.
+    const stepDone = (key, s) => !!checked[key] || (s.ach.length > 0 && s.ach.every(k => byApi[k]?.done));
+    const box = (key, s) => `<label><input type="checkbox" data-pstep="${esc(key)}" ${stepDone(key, s) ? "checked" : ""}><span>${esc(s.text)}</span></label>`;
+    // A stage or lane is done when every step is done, or every achievement it names is unlocked.
+    const isDone = (achs, keys, steps) => (keys.length > 0 && keys.every((k, i) => stepDone(k, steps[i])))
+      || (achs.length > 0 && achs.every(k => byApi[k]?.done));
+
+    const info = plan.stages.map(st => {
+      const name = st.save || st.title || "";
+      if (st.branches) {
+        const lanes = st.branches.map(b => {
+          const steps = (b.steps || []).map(asStep);
+          const keys = steps.map(s => `${name}/${b.title}|${s.text}`);
+          const achs = [...new Set((b.ach || []).concat(...steps.map(s => s.ach)))].filter(k => byApi[k]);
+          return { b, steps, keys, achs, done: isDone(achs, keys, steps) };
+        });
+        return { st, name, lanes, achs: [...new Set([].concat(...lanes.map(l => l.achs)))], done: lanes.every(l => l.done) };
+      }
+      const steps = (st.save ? st.before || [] : st.steps || []).map(asStep);
+      const keys = steps.map(s => `${name}|${s.text}`);
+      const achs = st.save ? [] : [...new Set((st.ach || []).concat(...steps.map(s => s.ach)))].filter(k => byApi[k]);
+      return { st, name, steps, keys, achs, done: isDone(achs, keys, steps) };
+    });
+    const cur = info.find(x => !x.done);
+
+    let html = "", run;
+    info.forEach((x, i) => {
+      if (i === 0 || x.st.run !== run) {
+        if (i) html += `</div>`;
+        run = x.st.run;
+        html += (run ? `<div class="run">${esc(run)}</div>` : "") + `<div class="tl">`;
+      }
+      const cls = `stage ${x.done ? "done" : ""} ${x === cur ? "cur" : ""} ${x.st.save ? "save" : ""}`;
+      const here = x === cur ? `<span class="here">Next</span>` : "";
+      const count = x.achs.length ? `<small>${x.achs.filter(k => byApi[k].done).length}/${x.achs.length} achievements</small>` : "";
+      const note = x.st.note ? `<p class="snote">${esc(x.st.note)}</p>` : "";
+      if (x.st.save) {
+        html += `<div class="${cls}"><span class="mk"></span><div class="savebox">
+          <div class="sh">${esc(x.st.save)} ${here}</div>${note}
+          <div class="cols2">
+            <div><div class="k">Before you save <b>${x.keys.filter(k => checked[k]).length}/${x.keys.length}</b></div>
+              <ul class="steps">${x.steps.map((s, j) => `<li>${box(x.keys[j], s)}</li>`).join("")}</ul></div>
+            <div><div class="k">Do not do before it</div>
+              <ul class="avoid">${(x.st.avoid || []).map(asAvoid).map(v => `<li>${esc(v.text)} ${chips(v.locks, "lock")}</li>`).join("")}</ul></div>
+          </div></div></div>`;
+      } else if (x.lanes) {
+        html += `<div class="${cls}"><span class="mk"></span><h3>${esc(x.name)} ${count} ${here}</h3>${note}
+          <div class="lanes">${x.lanes.map(l => `<div class="lane ${l.done ? "done" : ""}"><b>${esc(l.b.title)}</b>
+            ${chips(l.achs)}${l.b.note ? `<p class="snote">${esc(l.b.note)}</p>` : ""}
+            ${l.steps.length ? `<ul class="steps">${l.steps.map((s, j) => `<li>${box(l.keys[j], s)}</li>`).join("")}</ul>` : ""}
+          </div>`).join("")}</div></div>`;
+      } else {
+        html += `<div class="${cls}"><span class="mk"></span><h3>${esc(x.name)} ${count} ${here}</h3>${note}
+          <ul class="steps">${x.steps.map((s, j) => `<li>${box(x.keys[j], s)}${chips(s.ach)}</li>`).join("")}</ul></div>`;
+      }
+    });
+    html += `</div>`;
+
+    const covered = [...new Set([].concat(...info.map(x => x.achs)))];
+    const got = covered.filter(k => byApi[k].done).length;
+    const doneN = info.filter(x => x.done).length;
+    $("#stats").innerHTML = `
+      <div class="stat"><div class="k">Next</div><div class="v" style="font-size:19px">${cur ? esc(cur.name) : "Plan complete"}</div><div class="sub">${esc(plan.label || plan.id)}</div></div>
+      <div class="stat"><div class="k">Stages done</div><div class="v">${doneN}<small> / ${info.length}</small></div><div class="bar"><i style="width:${100 * doneN / info.length}%"></i></div></div>
+      <div class="stat"><div class="k">Plan achievements</div><div class="v">${got}<small> / ${covered.length}</small></div><div class="bar"><i style="width:${covered.length ? 100 * got / covered.length : 0}%"></i></div></div>`;
+    $("#tabs").innerHTML = PLANS.length > 1 ? `<div class="seg">${PLANS.map(p => `<button data-plan="${esc(p.id)}" aria-pressed="${p === plan}">${esc(p.label || p.id)}</button>`).join("")}</div>` : "";
+    $("#plan").innerHTML = (plan.note ? `<p class="pnote">${esc(plan.note)}</p>` : "") + html;
+  }
+
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-plan]"); if (!b) return;
+    store.planTab = b.dataset.plan; save(["planTab"]); render();
+  });
+  $("#plan").addEventListener("change", e => {
+    const key = e.target.dataset.pstep; if (key === undefined) return;
+    store.plan = load().plan || store.plan;
+    const m = store.plan[curPlan().id] ||= {};
+    if (e.target.checked) m[key] = true; else delete m[key];
+    save(["plan"]);
+    const y = scrollY; render(); scrollTo(0, y);
+  });
+  $("#nav").addEventListener("click", e => {
+    if (e.target.id !== "theme") return;
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    store.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = store.theme; save(["theme"]);
+  });
+  // Coming back from the achievement page picks up manual marks made there.
+  addEventListener("pageshow", () => { Object.assign(store, { manual: load().manual || {} }); render(); });
+
+  // Poll the tracker for unlocks while the tab is in view, as the achievement page does.
+  async function poll() {
+    if (!live) return;
+    try {
+      const r = await fetch("../api/steam", { cache: "no-store" });
+      const data = await r.json();
+      if (!r.ok || !data.achievements) throw new Error(data.error || r.status);
+      steam = data; render();
+      $("#sync").className = "pill live"; $("#syncText").textContent = "Live";
+    } catch { $("#sync").className = "pill"; $("#syncText").textContent = "Snapshot"; }
+  }
+  render();
+  let last = 0;
+  const tick = () => { if (!document.hidden && Date.now() - last >= 60000) { last = Date.now(); poll(); } };
+  if (live) { tick(); setInterval(tick, 5000); document.addEventListener("visibilitychange", tick); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!doctype html>
+<!-- Fallout: New Vegas items. The data comes from items-data.js, which build_items.py
+     generates from the installed game; icons/ stays local. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: New Vegas Items</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='9' width='22' height='16' rx='3' fill='%23a0522d'/%3E%3Cpath d='M12 9V6h8v3' stroke='%23a0522d' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #a0522d; --accent-soft: #a0522d1c; --accent-2: #2f6b8f; --accent-2-soft: #2f6b8f1c;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c; --warn: #b42318; --warn-soft: #b423181a;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+      --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+    --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, select, input { font: inherit; }
+  button { cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+  .search { flex: 1 1 240px; max-width: 360px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .search:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .chip b { font-weight: 600; margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  select.f { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .meta { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+  .tbl { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--panel-2); position: sticky; top: 0; cursor: pointer; white-space: nowrap; user-select: none; }
+  th[aria-sort="ascending"]::after { content: " ^"; color: var(--accent); }
+  th[aria-sort="descending"]::after { content: " v"; color: var(--accent); }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.ic { width: 52px; padding: 4px 6px; }
+  .icon { width: 44px; height: 44px; object-fit: contain; background: #1d241c; border-radius: 6px; padding: 2px; display: block; }
+  .noicon { width: 44px; height: 44px; background: var(--panel-2); border-radius: 6px; }
+  .nm { font-weight: 650; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: var(--panel-2); color: var(--muted); margin: 1px 3px 1px 0; }
+  .tag.u { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .eff { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 6px; margin: 1px 3px 1px 0; white-space: nowrap; background: var(--accent-2-soft); color: var(--accent-2); }
+  .eff.sp { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .eff.neg { background: var(--warn-soft); color: var(--warn); }
+  .where { font-size: 12.5px; color: var(--muted); max-width: 380px; }
+  .where b { color: var(--ink); font-weight: 600; }
+  .more { margin: 10px auto; display: block; }
+  .more[hidden] { display: none; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .foot code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+  /* Backpack and Equipped panels */
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 12px; margin: 12px 0 8px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+  .phead { display: flex; width: 100%; gap: 8px; align-items: baseline; border: 0; background: var(--panel-2); color: var(--ink); padding: 8px 12px; border-radius: 12px; text-align: left; }
+  .panel.open .phead { border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
+  .ph { margin: 0; font-size: inherit; font-weight: inherit; }
+  .phead .ttl { font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 600; }
+  .phead .sum { color: var(--muted); font-size: 13px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .phead .sum.over { color: var(--warn); font-weight: 600; }
+  .phead::before { content: "+"; color: var(--accent); font-weight: 700; width: 12px; }
+  .panel.open .phead::before { content: "-"; }
+  .pbody { padding: 10px 12px; }
+  .pbody h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
+  .pbody h3:first-child { margin-top: 0; }
+  .carry { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; }
+  .carry label { display: inline-flex; gap: 4px; align-items: center; }
+  .carry input[type=number] { width: 52px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .meter { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin: 8px 0 2px; border: 1px solid var(--line); }
+  .meter > div { height: 100%; background: var(--ok); }
+  .meter.over > div { background: var(--warn); }
+  .wline { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .wline.over { color: var(--warn); font-weight: 650; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 2px 0; }
+  .note.warn { color: var(--warn); }
+  .plist { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; }
+  .plist table { font-size: 13px; }
+  .plist th { cursor: default; }
+  .plist tfoot td { font-weight: 650; background: var(--panel-2); position: sticky; bottom: 0; }
+  .ib { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 1px 8px; border-radius: 6px; font-size: 12.5px; line-height: 1.5; }
+  .ib:hover, .ib:focus-visible { border-color: var(--accent); }
+  .ib.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .qty { display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
+  .qty input { width: 58px; padding: 1px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-align: right; }
+  td.act { white-space: nowrap; width: 1%; }
+  td.act .tag { display: block; width: max-content; margin-top: 3px; }
+  .tag.eq { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .slots { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+  .slot { font-size: 12px; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+  .slot.used { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .stats b { font-size: 18px; }
+  .msg { font-size: 13px; color: var(--accent-2); margin: 6px 0 0; min-height: 1em; }
+  .prow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fallout: New Vegas <span>Items</span></h1>
+      <p class="sub" id="sub">Every weapon, piece of apparel, aid item, ammo, book, key and misc item, read from the game files.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="../">Achievements</a>
+      <a class="btn" href="../playthrough/index.html">Playthrough</a>
+      <a class="btn" href="../planner/index.html">Build</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="q" type="search" placeholder="Search name, effect or location">
+    <div class="row" id="types"></div>
+  </div>
+  <div class="row" id="filters"></div>
+  <div class="panels">
+    <section class="panel" id="packPanel" aria-labelledby="packH"></section>
+    <section class="panel" id="eqPanel" aria-labelledby="eqH"></section>
+  </div>
+  <p class="meta" id="count"></p>
+  <div class="tbl"><table id="list"></table></div>
+  <button class="btn more" id="more" hidden>Show more</button>
+
+  <div class="foot">Built by <code>py -I fnv-tracker/items/build_items.py</code> from your installed game. Icons stay on this computer.
+    "Where" lists placed copies (by room, or the nearest map marker outside), named carriers, vendors, containers and random loot.</div>
+</div>
+
+<script src="items-data.js"></script>
+<script src="../guide.js"></script>
+<script>
+(() => {
+  const D = window.ITEMS;
+  const G = window.GUIDE || {};
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Theme: shared with the tracker's other pages through the achievement page's store.
+  const TLS = G.storageKey || "tracker-" + (G.appid || "game");
+  const ts = () => { try { return JSON.parse(localStorage.getItem(TLS)) || {}; } catch { return {}; } };
+  if (ts().theme) document.documentElement.dataset.theme = ts().theme;
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const t = ts(); t.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = t.theme;
+    try { localStorage.setItem(TLS, JSON.stringify(t)); } catch {}
+  });
+  if (!D) { $("#list").innerHTML = `<tbody><tr><td class="empty">items-data.js is missing. Run <code>py -I fnv-tracker/items/build_items.py</code>.</td></tr></tbody>`; return; }
+
+  const ITEMS = D.items;
+  const SPECIAL = ["Strength", "Perception", "Endurance", "Charisma", "Intelligence", "Agility", "Luck"];
+  const SKILLS = ["Barter", "Energy Weapons", "Explosives", "Guns", "Lockpick", "Medicine", "Melee Weapons", "Repair", "Science", "Sneak", "Speech", "Survival", "Unarmed"];
+  const TYPES = [["all", "All"], ["weapon", "Weapons"], ["apparel", "Apparel"], ["aid", "Aid"], ["ammo", "Ammo"], ["book", "Books"], ["misc", "Misc"], ["key", "Keys"]];
+  const SHORT = { Strength: "STR", Perception: "PER", Endurance: "END", Charisma: "CHA", Intelligence: "INT", Agility: "AGI", Luck: "LCK" };
+  const LS = "fnv-items-v1";
+  let st = Object.assign({ type: "all", sub: "", dlc: "", special: false, skill: false, unique: false, nosource: false, fits: false, fitSlot: "", sort: "name", dir: 1 }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } })());
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+  let limit = 200;
+  // A link such as items/index.html#q=Lucky%20Shades opens with that search.
+  const hq = new URLSearchParams(location.hash.slice(1)).get("q");
+  if (hq) $("#q").value = hq;
+
+  const effText = e => `${e.mag > 0 ? "+" : ""}${e.mag} ${SHORT[e.av] || e.av}${e.dur ? ` (${e.dur}s)` : ""}`;
+  const effHtml = i => (i.effects || []).map(e => `<span class="eff ${SPECIAL.includes(e.av) ? "sp" : ""} ${e.mag < 0 ? "neg" : ""}" title="${esc((e.kind === "worn" ? "While worn" : e.kind === "consumed" ? "When used" : e.kind || "") + (e.cond ? "; " + e.cond : ""))}">${esc(effText(e))}${e.cond ? "*" : ""}</span>`).join("");
+  const whereHtml = w => {
+    if (!w) return "";
+    const out = [];
+    if (w.places?.length) out.push(`<b>Found:</b> ${esc(w.places.join("; "))}`);
+    if (w.carriers?.length) out.push(`<b>Carried by:</b> ${esc(w.carriers.join(", "))}`);
+    if (w.vendors?.length) out.push(`<b>Sold by:</b> ${esc(w.vendors.join(", "))}`);
+    if (w.quest) out.push(`<b>Quest:</b> ${esc(w.quest)}`);
+    const extra = [w.containers ? `${w.containers} container${w.containers > 1 ? "s" : ""}` : "", w.leveled ? "random loot" : ""].filter(Boolean).join(", ");
+    if (extra) out.push(esc(extra));
+    return out.join("<br>");
+  };
+  // No known source: cut content, leftovers and most keys. Hidden unless asked for.
+  const obtainable = i => { const w = i.where || {}; return !!(w.places?.length || w.carriers?.length || w.vendors?.length || w.containers || w.leveled || w.quest); };
+  const hasAv = (i, list) => (i.effects || []).some(e => list.includes(e.av));
+  const text = i => [i.name, i.sub, i.dlc, ...(i.effects || []).map(e => e.av + " " + effText(e)), ...(i.where?.places || []), ...(i.where?.carriers || []), ...(i.where?.vendors || []), i.where?.quest].join(" ").toLowerCase();
+
+  // ---------- Backpack and equipped: pure functions ----------
+  // A scratch test extracts the block between the pure:begin and pure:end markers; keep it free of DOM and state.
+  // pure:begin
+  // Carry weight (Fallout: New Vegas): 150 + 10 x Strength. Strong Back and Burden to Bear add 50 each,
+  // Hoarder adds 25 but takes 1 from every SPECIAL stat while you carry less than 160 lb. Pack Rat halves
+  // the weight of each item that weighs 2 or less. The AMMO record's weight is its Hardcore weight:
+  // outside Hardcore, ammo weighs nothing. Worn Strength and Carry Weight effects count; Strength stays 1 to 10.
+  const CARRY = { base: 150, perStr: 10, strongBack: 50, burden: 50, hoarder: 25, hoarderBelow: 160, packRatMax: 2 };
+  const SLOT_ORDER = ["Upper Body", "Head", "Hair", "Headband", "Hat", "Eyes", "Mask", "Mouth", "Nose Ring", "Choker", "Left Hand", "Right Hand"];
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+  const r2 = n => Math.round(n * 100) / 100;
+  function unitWeight(i, o) {
+    if (i.type === "ammo" && !o.hardcore) return 0;
+    const w = Number(i.weight) || 0;
+    return o.packRat && w > 0 && w <= CARRY.packRatMax ? w / 2 : w;
+  }
+  // pack: { id: quantity }. Equipped items are part of the pack, so the totals count them, as the game does.
+  function packLines(pack, byId, o) {
+    return Object.entries(pack).filter(([id, q]) => byId[id] && q > 0).map(([id, q]) => {
+      const item = byId[id], uw = unitWeight(item, o);
+      return { id, item, qty: q, unitWeight: uw, weight: uw * q, value: (Number(item.value) || 0) * q };
+    });
+  }
+  const packTotals = lines => lines.reduce((t, l) => ({ weight: r2(t.weight + l.weight), value: t.value + l.value, count: t.count + l.qty, lines: t.lines + 1 }), { weight: 0, value: 0, count: 0, lines: 0 });
+  // Worn effects of the equipped items, summed by actor value. Conditional effects stay apart.
+  function sumEffects(items) {
+    const plain = {}, cond = [];
+    for (const i of items) for (const e of i.effects || []) {
+      if (e.kind !== "worn") continue;
+      if (e.cond) cond.push({ av: e.av, mag: e.mag, cond: e.cond, src: i.name });
+      else plain[e.av] = (plain[e.av] || 0) + e.mag;
+    }
+    const pick = list => list.filter(k => plain[k]).map(k => [k, plain[k]]);
+    const other = Object.keys(plain).filter(k => plain[k] && !SPECIAL.includes(k) && !SKILLS.includes(k)).sort().map(k => [k, plain[k]]);
+    return { plain, special: pick(SPECIAL), skills: pick(SKILLS), other, cond };
+  }
+  function armorTotals(items) {
+    const ap = items.filter(i => i.apparel);
+    return { dt: r2(ap.reduce((n, i) => n + (i.apparel.dt || 0), 0)), dr: ap.reduce((n, i) => n + (i.apparel.dr || 0), 0),
+      power: ap.filter(i => i.apparel.power) };
+  }
+  function capacity(o, carried, worn) {
+    const fx = sumEffects(worn).plain;
+    const gearStr = fx.Strength || 0, gearCarry = fx["Carry Weight"] || 0;
+    const hoarderPenalty = o.hoarder && carried < CARRY.hoarderBelow ? 1 : 0;
+    const str = clamp((Number(o.str) || 1) + gearStr - hoarderPenalty, 1, 10);
+    const cap = CARRY.base + CARRY.perStr * str + (o.strongBack ? CARRY.strongBack : 0) + (o.burden ? CARRY.burden : 0) + (o.hoarder ? CARRY.hoarder : 0) + gearCarry;
+    return { cap, str, gearStr, gearCarry, hoarderPenalty, over: carried > cap };
+  }
+  // Two pieces of apparel conflict when they share a body slot. Equipping one takes off every equipped piece it shares a slot with.
+  function slotConflicts(eqIds, item, byId) {
+    const mine = new Set(item.apparel?.slots || []);
+    return eqIds.filter(id => id !== item.id && byId[id]).map(id => ({ id, shared: (byId[id].apparel?.slots || []).filter(s => mine.has(s)) })).filter(c => c.shared.length);
+  }
+  function equipApparel(eqIds, item, byId) {
+    const replaced = slotConflicts(eqIds, item, byId);
+    const out = new Set(replaced.map(c => c.id));
+    return { ids: [...eqIds.filter(id => !out.has(id) && id !== item.id), item.id], replaced };
+  }
+  // pure:end
+
+  // Columns per type; "all" shows the shared ones.
+  const COLS = {
+    common: [["name", "Item"], ["value", "Value", "num"], ["weight", "Weight", "num"]],
+    weapon: [["damage", "Dmg", "num", i => i.weapon?.damage], ["crit", "Crit", "num", i => i.weapon?.crit], ["ammo", "Ammo", "", i => i.weapon?.ammo], ["strReq", "Str", "num", i => i.weapon?.strReq], ["skillReq", "Skill", "num", i => i.weapon?.skillReq]],
+    apparel: [["dt", "DT", "num", i => i.apparel?.dt], ["dr", "DR", "num", i => i.apparel?.dr], ["slots", "Slots", "", i => (i.apparel?.slots || []).join(", ")]],
+  };
+  const extraCols = () => COLS[st.type] || [];
+  const val = (i, key) => {
+    const c = extraCols().find(c => c[0] === key);
+    return c ? c[3](i) : i[key];
+  };
+
+  function renderControls() {
+    const pool = ITEMS.filter(i => st.nosource || obtainable(i));
+    const counts = Object.fromEntries(TYPES.map(([t]) => [t, t === "all" ? pool.length : pool.filter(i => i.type === t).length]));
+    $("#types").innerHTML = TYPES.filter(([t]) => counts[t]).map(([t, l]) => `<button class="chip" data-type="${t}" aria-pressed="${st.type === t}">${l}<b>${counts[t]}</b></button>`).join("");
+    const subs = [...new Set(ITEMS.filter(i => st.type === "all" || i.type === st.type).map(i => i.sub).filter(Boolean))].sort();
+    const dlcs = [...new Set(ITEMS.map(i => i.dlc).filter(Boolean))].sort();
+    $("#filters").innerHTML = (subs.length && st.type !== "all" ? `<select class="f" id="subSel"><option value="">Every kind</option>${subs.map(s => `<option ${s === st.sub ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>` : "") +
+      `<select class="f" id="dlcSel"><option value="">Base game and DLC</option><option value="base" ${st.dlc === "base" ? "selected" : ""}>Base game only</option>${dlcs.map(d => `<option ${d === st.dlc ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>` +
+      `<button class="chip" data-flag="special" aria-pressed="${st.special}">SPECIAL effects</button>` +
+      `<button class="chip" data-flag="skill" aria-pressed="${st.skill}">Skill effects</button>` +
+      `<button class="chip" data-flag="unique" aria-pressed="${st.unique}">Unique only</button>` +
+      `<button class="chip" data-flag="fits" aria-pressed="${st.fits}" title="Apparel whose every body slot is free in the Equipped panel">Fits empty slots</button>` +
+      (st.fits ? `<label class="sr" for="fitSel">Empty slot</label><select class="f" id="fitSel" title="Only apparel that fits this empty slot"><option value="">Any empty slot</option>${freeSlots().map(s => `<option ${s === st.fitSlot ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>` : "") +
+      `<button class="chip" data-flag="nosource" aria-pressed="${st.nosource}" title="Items no placement, carrier, vendor, container, random loot or quest gives: mostly cut content and keys">Include items with no known source</button>`;
+  }
+
+  function render() {
+    const q = $("#q").value.trim().toLowerCase();
+    const free = new Set(freeSlots());
+    if (st.fitSlot && !free.has(st.fitSlot)) st.fitSlot = "";
+    let rows = ITEMS.filter(i => (st.type === "all" || i.type === st.type) && (!st.sub || i.sub === st.sub)
+      && (!st.dlc || (st.dlc === "base" ? !i.dlc : i.dlc === st.dlc))
+      && (st.nosource || obtainable(i)) && (!st.special || hasAv(i, SPECIAL)) && (!st.skill || hasAv(i, SKILLS)) && (!st.unique || i.unique)
+      && (!st.fits || fits(i, free)) && (!q || text(i).includes(q)));
+    const k = st.sort;
+    rows.sort((a, b) => {
+      const x = val(a, k), y = val(b, k);
+      if (typeof x === "number" || typeof y === "number") return ((x ?? -1) - (y ?? -1)) * st.dir;
+      return String(x ?? "").localeCompare(String(y ?? "")) * st.dir;
+    });
+    const shown = rows.length > limit ? `, showing ${limit}` : "";
+    $("#count").textContent = !st.fits ? `${rows.length} item${rows.length === 1 ? "" : "s"}${shown}.`
+      : !free.size ? "Every body slot is taken, so no apparel fits."
+      : `${rows.length} item${rows.length === 1 ? "" : "s"} fit${rows.length === 1 ? "s" : ""} ${st.fitSlot ? `your empty ${st.fitSlot} slot${shown}. Empty slots` : `your empty slots${shown}`}: ${[...free].join(", ")}.`;
+    const cols = [...COLS.common, ...extraCols()];
+    const th = c => `<th data-sort="${c[0]}" class="${c[2] || ""}" aria-sort="${st.sort === c[0] ? (st.dir > 0 ? "ascending" : "descending") : "none"}">${c[1]}</th>`;
+    const head = `<thead><tr><th><span class="sr">Backpack</span></th><th></th>${cols.map(th).join("")}<th>Effects</th><th>Where</th></tr></thead>`;
+    const body = rows.slice(0, limit).map(i => `<tr>
+        <td class="act">${rowActions(i)}</td>
+        <td class="ic">${i.icon ? `<img class="icon" src="${esc(i.icon)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noicon'}))">` : `<div class="noicon"></div>`}</td>
+        <td><div class="nm">${esc(i.name)}</div>${st.type === "all" ? `<span class="tag">${esc(i.type)}</span>` : ""}${i.sub ? `<span class="tag">${esc(i.sub)}</span>` : ""}${i.dlc ? `<span class="tag">${esc(i.dlc)}</span>` : ""}${i.unique ? `<span class="tag u">unique</span>` : ""}</td>
+        <td class="num">${i.value ?? ""}</td><td class="num">${i.weight ?? ""}</td>
+        ${extraCols().map(c => `<td class="${c[2] || ""}">${esc(c[3](i) ?? "")}</td>`).join("")}
+        <td>${effHtml(i)}</td><td class="where">${whereHtml(i.where) || `<span class="muted">no known source</span>`}</td></tr>`).join("");
+    $("#list").innerHTML = head + `<tbody>${body || `<tr><td colspan="${cols.length + 4}" class="empty">No items match.</td></tr>`}</tbody>`;
+    $("#more").hidden = rows.length <= limit;
+  }
+
+  // ---------- Backpack and equipped: state and panels ----------
+  const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  const BUILD_LS = "fnv-build-v1"; // the build planner's key: read only, never written here
+  st.pack = Object.fromEntries(Object.entries(st.pack || {}).filter(([id, q]) => BY_ID[id] && q > 0));
+  st.eq = Object.assign({ weapon: "", weapon2: "", apparel: [] }, st.eq);
+  st.eq.apparel = (st.eq.apparel || []).filter(id => BY_ID[id]?.apparel && st.pack[id]);
+  for (const k of ["weapon", "weapon2"]) if (!BY_ID[st.eq[k]] || !st.pack[st.eq[k]]) st.eq[k] = "";
+  st.carry = Object.assign({ str: 5, strongBack: false, burden: false, hoarder: false, packRat: false, hardcore: false }, st.carry);
+  st.panels = Object.assign({ pack: true, eq: true }, st.panels);
+  let msg = "";
+
+  const isEquipped = id => st.eq.weapon === id || st.eq.weapon2 === id || st.eq.apparel.includes(id);
+  const wornItems = () => [...st.eq.apparel, st.eq.weapon, st.eq.weapon2].filter(Boolean).map(id => BY_ID[id]);
+  const nm = id => BY_ID[id]?.name || id;
+  const canEquip = i => i.type === "weapon" || i.type === "apparel";
+  const fmt = n => String(r2(n));
+  // Body slots no equipped apparel covers, in SLOT_ORDER. "Fits empty slots" lists apparel whose every slot is one of these.
+  const freeSlots = () => { const used = new Set(st.eq.apparel.flatMap(id => BY_ID[id]?.apparel?.slots || [])); return SLOT_ORDER.filter(s => !used.has(s)); };
+  const fits = (i, free) => { const s = i.apparel?.slots || []; return i.type === "apparel" && s.length > 0 && s.every(x => free.has(x)) && (!st.fitSlot || s.includes(st.fitSlot)); };
+
+  function unequip(id) {
+    if (st.eq.weapon === id) st.eq.weapon = "";
+    if (st.eq.weapon2 === id) st.eq.weapon2 = "";
+    st.eq.apparel = st.eq.apparel.filter(x => x !== id);
+  }
+  function setQty(id, q) {
+    q = Math.floor(Number(q));
+    if (!(q > 0)) { delete st.pack[id]; unequip(id); return; }
+    st.pack[id] = Math.min(q, 99999);
+  }
+  // Equipping an item puts it in the backpack first, since equipped items are carried.
+  function equip(id, slot) {
+    const i = BY_ID[id];
+    if (!i || !canEquip(i)) return "";
+    if (!st.pack[id]) st.pack[id] = 1;
+    if (i.type === "weapon") {
+      const k = slot === "weapon2" ? "weapon2" : "weapon", other = k === "weapon" ? "weapon2" : "weapon";
+      const prev = st.eq[k];
+      if (st.eq[other] === id && st.pack[id] < 2) st.eq[other] = "";
+      st.eq[k] = id;
+      return `Equipped ${i.name}${k === "weapon2" ? " as the second weapon" : ""}${prev && prev !== id ? `; it replaced ${nm(prev)}` : ""}.`;
+    }
+    const r = equipApparel(st.eq.apparel, i, BY_ID);
+    st.eq.apparel = r.ids;
+    return `Equipped ${i.name}` + (r.replaced.length ? `; it replaced ${r.replaced.map(c => `${nm(c.id)} (shared slot: ${c.shared.join(", ")})`).join(" and ")}.` : ".");
+  }
+  function importBuild() {
+    let s;
+    try { s = JSON.parse(localStorage.getItem(BUILD_LS)) || {}; } catch { s = {}; }
+    const builds = s.builds || [];
+    const b = builds.find(x => x.id === s.active) || builds[0];
+    if (!b) return "No build found. Open the Build page and make one first.";
+    const ids = (b.gear || []).filter(id => BY_ID[id] && canEquip(BY_ID[id]));
+    if (!ids.length) return `The build "${b.name || "active build"}" lists no gear. Tick items in its "Gear for SPECIAL" section.`;
+    st.eq.apparel = [];
+    const notes = ids.map(id => equip(id)).filter(m => m.includes("replaced"));
+    return `Imported ${ids.length} item${ids.length === 1 ? "" : "s"} from "${b.name || "active build"}" into Equipped. Apparel you wore before stays in the backpack.` + (notes.length ? " " + notes.join(" ") : "");
+  }
+
+  function rowActions(i) {
+    const n = esc(i.name), q = st.pack[i.id] || 0, on = isEquipped(i.id);
+    return `<button class="ib" data-act="add" data-id="${i.id}" aria-label="Add ${n} to the backpack">Add</button>` +
+      (canEquip(i) ? ` <button class="ib ${on ? "on" : ""}" data-act="${on ? "unequip" : "equip"}" data-id="${i.id}" aria-label="${on ? "Unequip" : "Equip"} ${n}">${on ? "Unequip" : "Equip"}</button>` : "") +
+      (q ? `<span class="tag ${on ? "eq" : ""}">${q} in pack${on ? ", equipped" : ""}</span>` : "");
+  }
+
+  function panelHead(key, id, title, sum, over) {
+    return `<h2 class="ph" id="${id}H"><button class="phead" data-act="panel" data-panel="${key}" aria-expanded="${st.panels[key]}" aria-controls="${id}Body"><span class="ttl">${title}</span><span class="sum ${over ? "over" : ""}">${sum}</span></button></h2>`;
+  }
+
+  function renderPack() {
+    const o = st.carry, lines = packLines(st.pack, BY_ID, o), t = packTotals(lines);
+    const c = capacity(o, t.weight, wornItems().filter(i => i.apparel));
+    const el = $("#packPanel");
+    el.classList.toggle("open", st.panels.pack);
+    const head = panelHead("pack", "pack", "Backpack", `${t.count} item${t.count === 1 ? "" : "s"}, ${fmt(t.weight)} / ${c.cap} lb${c.over ? ", over-encumbered" : ""}`, c.over);
+    if (!st.panels.pack) { el.innerHTML = head; return; }
+    const chk = (k, label, title) => `<label title="${esc(title)}"><input type="checkbox" data-carry="${k}" ${o[k] ? "checked" : ""}> ${label}</label>`;
+    const parts = [`${CARRY.base} + ${CARRY.perStr} x Strength ${c.str}` + (c.gearStr || c.hoarderPenalty ? ` (${o.str} base${c.gearStr ? `, ${c.gearStr > 0 ? "+" : ""}${c.gearStr} gear` : ""}${c.hoarderPenalty ? ", -1 Hoarder" : ""}${c.str !== o.str + c.gearStr - c.hoarderPenalty ? ", capped at 1 to 10" : ""})` : ""),
+      o.strongBack ? `Strong Back ${CARRY.strongBack}` : "", o.burden ? `Burden to Bear ${CARRY.burden}` : "", o.hoarder ? `Hoarder ${CARRY.hoarder}` : "", c.gearCarry ? `gear ${c.gearCarry}` : ""].filter(Boolean);
+    const pct = c.cap > 0 ? Math.min(100, t.weight / c.cap * 100) : 100;
+    const rows = lines.map(l => {
+      const n = esc(l.item.name), on = isEquipped(l.id);
+      return `<tr><td><span class="nm">${n}</span> <span class="tag">${esc(l.item.type)}</span>${on ? `<span class="tag eq">equipped</span>` : ""}</td>
+        <td><span class="qty"><button class="ib" data-act="dec" data-id="${l.id}" aria-label="One fewer ${n}">-</button><input type="number" min="0" step="1" value="${l.qty}" data-act="qty" data-id="${l.id}" aria-label="Quantity of ${n}"><button class="ib" data-act="inc" data-id="${l.id}" aria-label="One more ${n}">+</button></span></td>
+        <td class="num" title="${fmt(l.unitWeight)} lb each">${fmt(l.weight)}</td><td class="num">${l.value}</td>
+        <td class="act">${canEquip(l.item) ? `<button class="ib ${on ? "on" : ""}" data-act="${on ? "unequip" : "equip"}" data-id="${l.id}" aria-label="${on ? "Unequip" : "Equip"} ${n}">${on ? "Unequip" : "Equip"}</button> ` : ""}${l.item.type === "weapon" && !on ? `<button class="ib" data-act="equip2" data-id="${l.id}" aria-label="Equip ${n} as the second weapon">2nd</button> ` : ""}<button class="ib" data-act="remove" data-id="${l.id}" aria-label="Remove ${n} from the backpack">Remove</button></td></tr>`;
+    }).join("");
+    el.innerHTML = head + `<div class="pbody" id="packBody">
+      <div class="carry">
+        <label>Strength <input type="number" min="1" max="10" step="1" value="${o.str}" data-carry="str" aria-label="Base Strength, 1 to 10"></label>
+        ${chk("strongBack", "Strong Back", "+50 carry weight")}${chk("burden", "Burden to Bear", "Lonesome Road perk: +50 carry weight")}
+        ${chk("hoarder", "Hoarder", "Old World Blues trait: +25 carry weight, -1 to every SPECIAL stat while you carry less than 160 lb")}
+        ${chk("packRat", "Pack Rat", "Items that weigh 2 or less weigh half")}${chk("hardcore", "Hardcore", "Ammo has weight only in Hardcore mode")}
+      </div>
+      <div class="meter ${c.over ? "over" : ""}" role="meter" aria-label="Carried weight" aria-valuemin="0" aria-valuemax="${c.cap}" aria-valuenow="${t.weight}"><div style="width:${pct}%"></div></div>
+      <div class="wline ${c.over ? "over" : ""}">${fmt(t.weight)} / ${c.cap} lb${c.over ? `: over-encumbered by ${fmt(t.weight - c.cap)} lb. You cannot run or fast travel.` : `, ${fmt(c.cap - t.weight)} lb free`}</div>
+      <p class="note">Capacity: ${esc(parts.join(" + "))}.${o.hardcore ? "" : " Ammo weighs nothing outside Hardcore."}${o.hoarder && c.hoarderPenalty ? " Hoarder: you carry less than 160 lb, so every SPECIAL stat is 1 lower." : ""}</p>
+      ${lines.length ? `<div class="plist"><table><thead><tr><th>Item</th><th>Qty</th><th class="num">Weight</th><th class="num">Value</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><td>Total: ${t.count} item${t.count === 1 ? "" : "s"} in ${t.lines} line${t.lines === 1 ? "" : "s"}</td><td></td><td class="num">${fmt(t.weight)}</td><td class="num">${t.value}</td><td></td></tr></tfoot></table></div>
+        <div class="prow" style="margin-top:6px"><button class="ib" data-act="clearpack">Empty the backpack</button></div>`
+      : `<p class="note">The backpack is empty. Use "Add" or "Equip" on an item row below.</p>`}
+    </div>`;
+  }
+
+  function renderEq() {
+    const el = $("#eqPanel"), ap = st.eq.apparel.map(id => BY_ID[id]), worn = wornItems();
+    const a = armorTotals(ap), fx = sumEffects(ap);
+    const strNow = capacity(st.carry, packTotals(packLines(st.pack, BY_ID, st.carry)).weight, ap).str;
+    el.classList.toggle("open", st.panels.eq);
+    const head = panelHead("eq", "eq", "Equipped", `DT ${a.dt}, DR ${a.dr}, ${worn.length} item${worn.length === 1 ? "" : "s"}`);
+    if (!st.panels.eq) { el.innerHTML = head; return; }
+    const chip = ([k, v]) => `<span class="eff ${SPECIAL.includes(k) ? "sp" : ""} ${v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${r2(v)} ${esc(k)}</span>`;
+    const weap = k => {
+      const i = BY_ID[st.eq[k]];
+      if (!i) return `<p class="note">${k === "weapon" ? "No weapon" : "No second weapon"}. Use "Equip" on a weapon row${k === "weapon2" ? `, or "2nd" in the backpack` : ""}.</p>`;
+      const w = i.weapon || {}, n = esc(i.name);
+      return `<div class="prow"><span class="nm">${n}</span><span class="tag">${esc(i.sub)}</span>
+        <span class="note">Dmg ${w.damage ?? "?"}, DPS ${w.dps ?? "?"}${w.ammo ? `, ${esc(w.ammo)}` : ""}, ${fmt(i.weight)} lb</span>
+        <button class="ib" data-act="unequip" data-id="${i.id}" aria-label="Unequip ${n}">Unequip</button></div>
+        ${w.strReq > strNow ? `<p class="note warn">Needs Strength ${w.strReq}; you have ${strNow}. Aim and spread suffer.</p>` : ""}
+        ${(i.effects || []).length ? `<p class="note">On hit: ${i.effects.map(e => esc(`${e.mag > 0 ? "+" : ""}${e.mag} ${e.av}${e.cond ? " " + e.cond : ""}`)).join("; ")}</p>` : ""}`;
+    };
+    const used = new Map(); ap.forEach(i => (i.apparel.slots || []).forEach(s => used.set(s, i.name)));
+    const slots = SLOT_ORDER.map(s => `<span class="slot ${used.has(s) ? "used" : ""}" title="${esc(used.get(s) || "free")}">${esc(s)}${used.has(s) ? "" : ": free"}</span>`).join("");
+    const rows = ap.map(i => `<tr><td><span class="nm">${esc(i.name)}</span>${i.apparel.power ? `<span class="tag u">power armor</span>` : ""}</td><td>${esc((i.apparel.slots || []).join(", "))}</td>
+      <td class="num">${i.apparel.dt}</td><td class="num">${i.apparel.dr}</td><td>${effHtml(i)}</td>
+      <td class="act"><button class="ib" data-act="unequip" data-id="${i.id}" aria-label="Unequip ${esc(i.name)}">Unequip</button></td></tr>`).join("");
+    const pa = a.power.filter(i => (i.apparel.slots || []).includes("Upper Body"));
+    el.innerHTML = head + `<div class="pbody" id="eqBody">
+      <div class="prow"><button class="ib" data-act="import" title="Read only: copies the gear ticked on the Build page">Import gear from the active build</button>
+        ${worn.length ? `<button class="ib" data-act="cleareq">Unequip all</button>` : ""}</div>
+      <p class="msg" role="status" aria-live="polite">${esc(msg)}</p>
+      <h3>Weapon</h3>${weap("weapon")}
+      <h3>Second weapon</h3>${weap("weapon2")}
+      <h3>Apparel by body slot</h3><div class="slots">${slots}</div>
+      ${ap.length ? `<div class="plist"><table><thead><tr><th>Item</th><th>Slots</th><th class="num">DT</th><th class="num">DR</th><th>Worn effects</th><th><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<p class="note">No apparel equipped. Apparel that shares a slot with an equipped piece replaces it.</p>`}
+      ${pa.length ? `<p class="note warn">${esc(pa.map(i => i.name).join(", "))}: power armor needs the Power Armor Training perk.</p>` : ""}
+      <h3>Equipped totals</h3>
+      <div class="stats"><span>DT <b>${a.dt}</b></span><span>DR <b>${a.dr}</b></span><span>Weight <b>${fmt(worn.reduce((n, i) => n + unitWeight(i, st.carry), 0))}</b> lb</span></div>
+      ${fx.special.length ? `<p class="note">SPECIAL: ${fx.special.map(chip).join("")}</p>` : ""}
+      ${fx.skills.length ? `<p class="note">Skills: ${fx.skills.map(chip).join("")}</p>` : ""}
+      ${fx.other.length ? `<p class="note">Other: ${fx.other.map(chip).join("")}</p>` : ""}
+      ${fx.cond.length ? `<p class="note">Conditional:</p><ul class="note">${fx.cond.map(e => `<li>${esc(`${e.mag > 0 ? "+" : ""}${e.mag} ${e.av} ${e.cond} (${e.src})`)}</li>`).join("")}</ul>` : ""}
+      ${ap.length && !fx.special.length && !fx.skills.length && !fx.other.length && !fx.cond.length ? `<p class="note">The equipped apparel has no worn effects.</p>` : ""}
+    </div>`;
+  }
+
+  // Re-rendering replaces the buttons; put keyboard focus back on the same control.
+  function refresh() {
+    const f = document.activeElement, key = f && f.dataset ? [f.dataset.act, f.dataset.id, f.dataset.panel, f.dataset.carry] : null;
+    const box = f && f.closest ? f.closest("#packPanel, #eqPanel, #list") : null;
+    save(); renderPack(); renderEq(); if (st.fits) renderControls(); render();
+    if (!box || !key.some(Boolean)) return;
+    const sel = ["act", "id", "panel", "carry"].map((k, n) => key[n] ? `[data-${k}="${CSS.escape(key[n])}"]` : "").join("");
+    const opp = { equip: "unequip", unequip: "equip", equip2: "unequip" };
+    const again = box.querySelector(sel) || (key[0] in opp && box.querySelector(`[data-act="${opp[key[0]]}"][data-id="${CSS.escape(key[1])}"]`)) || box.querySelector(".phead");
+    if (again) again.focus();
+  }
+  function onAct(e) {
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    msg = "";
+    if (act === "panel") st.panels[b.dataset.panel] = !st.panels[b.dataset.panel];
+    else if (act === "add") { st.pack[id] = (st.pack[id] || 0) + 1; msg = `Added ${nm(id)}.`; }
+    else if (act === "inc") setQty(id, st.pack[id] + 1);
+    else if (act === "dec") setQty(id, st.pack[id] - 1);
+    else if (act === "remove") setQty(id, 0);
+    else if (act === "equip") msg = equip(id);
+    else if (act === "equip2") msg = equip(id, "weapon2");
+    else if (act === "unequip") { unequip(id); msg = `Unequipped ${nm(id)}; it stays in the backpack.`; }
+    else if (act === "import") msg = importBuild();
+    else if (act === "cleareq") { st.eq = { weapon: "", weapon2: "", apparel: [] }; msg = "Unequipped everything."; }
+    else if (act === "clearpack") { if (!confirm("Empty the backpack? This also unequips everything.")) return; st.pack = {}; st.eq = { weapon: "", weapon2: "", apparel: [] }; }
+    else return;
+    refresh();
+  }
+  $("#packPanel").addEventListener("click", onAct);
+  $("#eqPanel").addEventListener("click", onAct);
+  $("#list").addEventListener("click", e => { if (e.target.closest("button[data-act]")) onAct(e); });
+  $("#packPanel").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.act === "qty") setQty(t.dataset.id, t.value);
+    else if (t.dataset.carry === "str") st.carry.str = clamp(Math.round(Number(t.value) || 1), 1, 10);
+    else if (t.dataset.carry) st.carry[t.dataset.carry] = t.checked;
+    else return;
+    refresh();
+  });
+
+  $("#types").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (!b) return; st.type = b.dataset.type; st.sub = ""; if (!["all", "apparel"].includes(st.type)) st.fits = false; if (!["name", "value", "weight"].includes(st.sort)) st.sort = "name"; limit = 200; save(); renderControls(); render(); });
+  $("#filters").addEventListener("change", e => { if (e.target.id === "subSel") st.sub = e.target.value; if (e.target.id === "dlcSel") st.dlc = e.target.value; if (e.target.id === "fitSel") st.fitSlot = e.target.value; limit = 200; save(); render(); });
+  // Turning "Fits empty slots" on switches the view to Apparel; picking a type other than All or Apparel turns it off.
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("[data-flag]"); if (!b) return;
+    const f = b.dataset.flag; st[f] = !st[f];
+    if (f === "fits") { st.fitSlot = ""; if (st.fits && st.type !== "apparel") { st.type = "apparel"; st.sub = ""; if (!["name", "value", "weight"].includes(st.sort)) st.sort = "name"; } }
+    limit = 200; save(); renderControls(); render();
+    $(`#filters [data-flag="${f}"]`)?.focus();
+  });
+  $("#list").addEventListener("click", e => { const h = e.target.closest("th[data-sort]"); if (!h) return; st.dir = st.sort === h.dataset.sort ? -st.dir : 1; st.sort = h.dataset.sort; save(); render(); });
+  $("#q").addEventListener("input", () => { limit = 200; render(); });
+  $("#more").addEventListener("click", () => { limit += 400; render(); });
+  $("#sub").textContent = `${ITEMS.length} items read from the game files${D.generated ? " on " + D.generated : ""}: weapons, apparel, aid, ammo, books, keys and misc items.`;
+  renderControls();
+  renderPack();
+  renderEq();
+  render();
+})();
+</script>
+</body>
+</html>

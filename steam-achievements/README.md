@@ -106,6 +106,18 @@ into the folder. It also caches icons, the store header image, and the last
 Steam snapshot there, so `<folder>\index.html` opens offline from `file://`.
 When a port is busy, the tracker takes the next free one.
 
+When `guide.js` has `plans`, the tracker also copies the playthrough template
+to `<folder>\playthrough\index.html`. The achievement page links to it under
+Utilities. The playthrough page keeps the routes apart from the achievement
+list: stages, save checkpoints and branches, each step tagged with the
+achievements it earns. The tags link to the cards, and the checklists share
+the achievement page's browser store.
+
+A game can add its own pages in subfolders, such as the SULFUR recipe
+calculator or the Fallout: New Vegas build planner. List each one in
+`utilities`. Do not name such a folder `build` or `dist`: `.gitignore`
+excludes them.
+
 ### Build a tracker for a new game
 
 1. Get the app ID from the store URL, then pull the list:
@@ -137,7 +149,7 @@ window.GUIDE = {
   utilities: [{ label, href, description }], // optional links under the stats;
                                     // href is relative to the game folder, or https
   pointsLabel, pointsNote, pointsSuffix, // second stat card when entries have `g`
-  plans: [{ id: "single", label: "One save", note: "...",  // a playthrough plan panel;
+  plans: [{ id: "single", label: "One save", note: "...",  // the playthrough page;
     stages: [                       // several plans show as tabs
       { title: "Act 1", run: "Run 1", note: "...",           // run: optional group heading
         steps: ["text", { text: "...", ach: ["a_hatcrown"] }] },

@@ -36,6 +36,7 @@ from .. import achievements as ach
 HERE = Path(__file__).parent
 TEMPLATE = HERE / "index.html"
 HUB_TEMPLATE = HERE / "hub.html"
+PLANS_TEMPLATE = HERE / "plans.html"
 HEADER_URL = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg"
 APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
 PORT = 8765
@@ -57,6 +58,7 @@ class Tracker:
         # Match to the closing quote of the same kind, so "Baldur's Gate 3" stays whole.
         t = re.search(r"""\btitle\s*:\s*(["'])((?:\\.|(?!\1).)*)\1""", text)
         self.title = re.sub(r"\\(.)", r"\1", t.group(2)) if t else self.slug
+        self.has_plans = re.search(r"^\s*plans\s*:\s*\[", text, re.M) is not None
         self._lock = threading.Lock()
         self._at = 0.0
         self._data = None
@@ -64,6 +66,10 @@ class Tracker:
 
     def install_page(self):
         shutil.copyfile(TEMPLATE, self.folder / "index.html")
+        # A guide with playthrough plans also gets the playthrough page, at playthrough/.
+        if self.has_plans:
+            (self.folder / "playthrough").mkdir(exist_ok=True)
+            shutil.copyfile(PLANS_TEMPLATE, self.folder / "playthrough" / "index.html")
 
     def fetch(self) -> dict:
         game = ach.fetch(self.appid)

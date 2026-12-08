@@ -1,0 +1,656 @@
+<!doctype html>
+<!-- Fallout: New Vegas max build. The data comes from build-data.js (window.BUILD);
+     achievement names come from ../guide.js. Your character's numbers and checklists
+     save in this browser. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: New Vegas Build Planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.5 8.5L28 13l-6.5 5.5L23.5 28 16 23l-7.5 5 2-9.5L4 13l8.5-1.5z' fill='%23a0522d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #a0522d; --accent-soft: #a0522d1c; --accent-2: #2f6b8f; --accent-2-soft: #2f6b8f1c;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c; --warn: #b42318; --warn-soft: #b423181a;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+      --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+    --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72; --warn-soft: #ff7b7222;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  h2 { font-family: Georgia, serif; font-weight: 600; font-size: 19px; margin: 28px 0 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  h2 small { font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .bar-r { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, select, input { font: inherit; }
+  button { cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; }
+  .summary p { margin: 0 0 8px; font-size: 14px; }
+  .summary p:last-child { margin: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); }
+  .stat .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .stat .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .meter { height: 5px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  /* Your character: the numbers every requirement is checked against. */
+  .me { position: sticky; top: 0; z-index: 5; margin-top: 14px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; }
+  .me .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+  .me .grp { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-end; }
+  .me .grp > b { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); align-self: center; margin-right: 2px; }
+  .me label { display: grid; font-size: 11px; color: var(--muted); text-align: center; gap: 1px; }
+  .me input { width: 46px; padding: 3px 4px; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .me input.skill { width: 50px; }
+  .me input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .me label.hit input { border-color: var(--ok); color: var(--ok); }
+  .me .acts { margin-left: auto; display: flex; gap: 6px; }
+  .me details summary { font-size: 13px; color: var(--muted); cursor: pointer; margin-top: 6px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .tbl { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--panel-2); position: sticky; top: 0; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.met td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
+  tr.unmet td:first-child { box-shadow: inset 3px 0 0 var(--line); }
+  .muted { color: var(--muted); }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .req { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 6px; margin: 1px 3px 1px 0; white-space: nowrap;
+    background: var(--warn-soft); color: var(--warn); font-variant-numeric: tabular-nums; }
+  .req.ok { background: var(--ok-soft); color: var(--ok); }
+  .req.txt { background: var(--panel-2); color: var(--muted); white-space: normal; }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: var(--accent-2-soft); color: var(--accent-2); margin-right: 3px; }
+  .tag.miss { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+  .tag.pick { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  a.ach { font-size: 12px; color: var(--accent-2); text-decoration: none; margin-right: 6px; white-space: nowrap; }
+  a.ach:hover { text-decoration: underline; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+  .search { flex: 1 1 200px; max-width: 320px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .books section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); }
+  .books h3 { margin: 0 0 4px; font-size: 14.5px; display: flex; justify-content: space-between; }
+  .books h3 small { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+  ul.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
+  ul.check label { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+  ul.check input { margin-top: 3px; flex: none; accent-color: var(--accent); }
+  ul.check input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .foot a { color: var(--accent-2); }
+  .empty { color: var(--muted); padding: 20px; text-align: center; }
+
+  /* SPECIAL ladder: values 1-10 per stat. */
+  .impact { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; margin-top: 10px; }
+  .impact h3 { margin: 0 0 6px; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .impact h3 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .ladkey { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .ladkey span { display: inline-flex; gap: 5px; align-items: center; }
+  .ladkey i { width: 14px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+  .ladkey i.c, .cell.c { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+  .ladkey i.g, .cell.g { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .ladkey i.n, .cell.n { background: var(--panel); }
+  .nbk { font-size: 10.5px; background: var(--panel-2); color: var(--ink); border-radius: 6px; padding: 0 5px; }
+  .lad { display: flex; gap: 10px; align-items: center; margin: 3px 0; flex-wrap: wrap; }
+  .lad > b { width: 14px; color: var(--muted); }
+  .lad .cells { display: grid; grid-template-columns: repeat(10, 52px); gap: 3px; }
+  .lad .fin { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--muted); min-width: 48px; }
+  .cell { position: relative; height: 34px; border: 1px solid var(--line); border-radius: 6px; padding: 0; color: var(--ink); font-size: 12px; }
+  .cell .v { position: absolute; left: 5px; top: 2px; font-weight: 700; }
+  .cell.c .v { color: var(--panel); }
+  .cell .at { position: absolute; left: 5px; bottom: 1px; font-size: 10px; color: var(--muted); }
+  .cell .nb { position: absolute; right: 3px; top: 2px; font-size: 10.5px; background: var(--panel-2); color: var(--ink); border-radius: 6px; padding: 0 4px; }
+  .cell .nb.bad { background: var(--warn-soft); color: var(--warn); }
+  .cell .nb.boost, .nbk.boost { background: var(--accent-2-soft); color: var(--accent-2); }
+  .itcalc { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .itcalc .note { flex-basis: 100%; margin: 0; }
+  .itcalc select { padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 12.5px; }
+  .cell .cap { position: absolute; right: 3px; bottom: 1px; font-size: 9.5px; color: var(--muted); }
+  .cell .cap.bad { color: var(--warn); font-weight: 700; }
+  .cell.sel { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+  .cell:hover { border-color: var(--accent); }
+  .ladinfo { margin-top: 8px; font-size: 13px; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .ladinfo ul { margin: 4px 0 0; padding-left: 18px; }
+  .warnt { color: var(--accent-2); font-weight: 600; }
+  /* Collapsible sections: the h2 is the toggle. */
+  details.sec { margin: 0; }
+  details.sec > summary { list-style: none; cursor: pointer; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary h2::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+  details.sec:not([open]) > summary h2::before { transform: rotate(-45deg); }
+  details.sec > summary:hover h2 { color: var(--accent); }
+  details.sec:not([open]) > summary h2 { margin-bottom: 4px; }
+  /* Perks tab: one card per perk. */
+  .perklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 10px; }
+  .plcard { display: grid; grid-template-columns: 64px 1fr; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); min-width: 0; }
+  .plcard.never { border-style: dashed; }
+  .plcard h3 { margin: 0; font-size: 15px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .plcard h3 small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .plcard .desc { margin: 4px 0; font-size: 13px; }
+  .plcard .eff { margin: 0 0 4px; font-size: 12.5px; color: var(--muted); }
+  .plcard .reqs { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; font-size: 12px; }
+  .plcard .ready { margin-left: auto; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .plcard .noicon { width: 64px; height: 64px; border-radius: 6px; background: #1d241c; }
+  .plcard.mine { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, var(--shadow); }
+  /* Reference tab: mechanics notes. */
+  .mech { margin: 0; padding-left: 18px; font-size: 13.5px; }
+  .mech li { margin: 0 0 8px; }
+  .mech .src { color: var(--muted); font-size: 12px; }
+  .mech h3 { margin: 10px 0 6px; font-size: 14px; }
+  #plSort { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
+  /* Gear for SPECIAL */
+  .gearsum { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+  .gearsum .note { flex-basis: 100%; margin: 0; }
+  .gearwrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 10px; }
+  .gearstat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
+  .gearstat h3 { margin: 0 0 4px; font-size: 14px; }
+  .gearstat h3 small { color: var(--muted); font-weight: 500; }
+  ul.gearlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; max-height: 260px; overflow: auto; }
+  ul.gearlist li { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; }
+  ul.gearlist label { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; flex: 1; min-width: 0; }
+  ul.gearlist input { margin-top: 8px; accent-color: var(--accent); }
+  ul.gearlist .note { display: block; font-size: 12px; }
+  .ilink { font-size: 12px; color: var(--accent-2); text-decoration: none; margin-top: 6px; }
+  .chems { font-size: 12.5px; margin-top: 6px; }
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin: 18px 0 0; border-bottom: 1px solid var(--line); }
+  .tabs button { border: 0; background: none; color: var(--muted); padding: 8px 16px; font-size: 14.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 650; }
+  [hidden] { display: none !important; }
+  /* Perk art is light line work on transparency: a dark Pip-Boy tile keeps it readable in both themes. */
+  .picon { background: #1d241c; border-radius: 6px; padding: 2px; flex: none; vertical-align: middle; }
+  .pname { display: flex; gap: 8px; align-items: center; }
+  .perkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .pcard { display: grid; grid-template-columns: 52px 1fr; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; box-shadow: var(--shadow); min-width: 0; }
+  .pcard.bad { border-color: var(--warn); }
+  .pcard.free { border-style: dashed; color: var(--muted); }
+  .pcard h4 { margin: 0; font-size: 13.5px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .pcard h4 small { color: var(--muted); font-weight: 500; }
+  .pcard p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  #timeline td.perk img.picon { margin-right: 4px; }
+
+  /* Planner. Series colors: categorical slots 1-3, validated all-pairs on this page's surfaces
+     (light #fffaf4, dark #1c1516). Light orange and aqua sit under 3:1, so every line carries
+     an end label or legend entry, and the timeline table is the table view. */
+  #plannerTab { position: relative; --s1: #257de0; --s2: #f47230; --s3: #00b894; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) #plannerTab { --s1: #338ced; --s2: #e76624; --s3: #00a888; } }
+  :root[data-theme="dark"] #plannerTab { --s1: #338ced; --s2: #e76624; --s3: #00a888; }
+  .builds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 10px; }
+  .bchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 2px 10px 2px 4px; font-size: 13px; }
+  .bchip.on { border-color: var(--accent); background: var(--accent-soft); }
+  .bchip button { border: 0; background: none; color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; }
+  .bchip label { color: var(--muted); font-size: 12px; display: inline-flex; gap: 3px; align-items: center; cursor: pointer; }
+  .bchip i, .key i, i.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+  i.sw { margin-right: 6px; vertical-align: middle; }
+  .bacts { display: inline-flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .bacts select { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
+  .btn[disabled] { opacity: .5; cursor: default; }
+  .bad { color: var(--warn); font-weight: 600; }
+  .good { color: var(--ok); font-weight: 600; }
+  .mono { font-variant-numeric: tabular-nums; font-size: 12.5px; white-space: nowrap; }
+  .chartcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; margin-top: 12px; }
+  .chartcard h3 { margin: 0 0 6px; font-size: 14.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .chartcard h3 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .key { display: inline-flex; gap: 6px; align-items: center; }
+  svg .grid { stroke: var(--line); stroke-width: 1; }
+  svg .axis { stroke: color-mix(in srgb, var(--muted) 45%, var(--line)); stroke-width: 1; }
+  svg .tick { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  svg .endlabel { fill: var(--ink); font-size: 11px; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+  svg .xh { stroke: var(--muted); stroke-width: 1; }
+  svg:focus { outline: 2px solid var(--accent-soft); border-radius: 6px; }
+  .minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 14px; }
+  .mini { margin: 0; }
+  .mini figcaption { font-size: 12.5px; display: flex; justify-content: space-between; gap: 6px; }
+  .mini figcaption span { color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; align-items: center; }
+  .mini figcaption .hit { display: inline-flex; gap: 3px; align-items: center; color: var(--ink); }
+  .mini figcaption .hit i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+  .legend .key b { color: var(--ink); font-weight: 600; }
+  .tip { position: absolute; z-index: 20; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 6px 10px; font-size: 12.5px; min-width: 170px; }
+  .tip .th { color: var(--muted); margin-bottom: 2px; }
+  .tip .tr { display: flex; gap: 8px; align-items: center; }
+  .tip .tr i { width: 12px; height: 2px; border-radius: 2px; flex: none; }
+  .tip .tr b { font-variant-numeric: tabular-nums; min-width: 64px; }
+  .tip .tr span { color: var(--muted); }
+  .editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 10px; margin-top: 12px; }
+  .editor section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; }
+  .editor h3 { margin: 0 0 8px; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .editor h3 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .editor h3 small.bad { color: var(--warn); }
+  .editor .note { margin: 6px 0; }
+  .spec { display: flex; gap: 6px; flex-wrap: wrap; }
+  .spec label { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--line); border-radius: 8px; padding: 2px 4px; background: var(--bg); }
+  .spec label span { font-weight: 700; color: var(--muted); width: 12px; text-align: center; }
+  .spec b { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+  .spec button, .order button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 5px; width: 22px; height: 22px; padding: 0; line-height: 1; }
+  .spec button[disabled], .order button[disabled] { opacity: .35; }
+  .row2 { display: flex; gap: 8px 12px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .row2 label, label.inline { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; }
+  .editor select, .editor input[type=number], #timeline select { padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 12.5px; }
+  .editor input[type=number] { width: 58px; }
+  ol.order { margin: 6px 0 0; padding-left: 22px; display: grid; gap: 3px; font-size: 13px; }
+  ol.order li span { display: inline-block; min-width: 120px; }
+  ol.order input { width: 54px !important; margin-left: 6px; }
+  .problems { margin-top: 12px; font-size: 13px; }
+  #timeline { font-size: 12.5px; }
+  #timeline th, #timeline td { padding: 3px 5px; }
+  #timeline th { top: 0; }
+  #timeline td.perk { min-width: 250px; white-space: nowrap; }
+  #timeline td.perk select { max-width: 200px; }
+  #timeline td.perk select + select { margin-left: 4px; max-width: 52px; }
+  #timeline td.perk .bad { white-space: normal; font-size: 12px; }
+  #timeline td.sp { color: var(--muted); }
+  #timeline td.sp.chg { color: var(--accent); font-weight: 700; }
+  #timeline th.sk, #timeline td.sk { min-width: 44px; }
+  #timeline td.sk.max { background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  #timeline tr.warnrow td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+  #timeline td.ev { font-size: 12px; color: var(--muted); min-width: 160px; }
+  #plannerTab .tbl { max-height: 75vh; overflow: auto; }
+  @media (max-width: 800px) { .stats { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } .me { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fallout: New Vegas <span>Build Planner</span></h1>
+      <p class="sub">Plan SPECIAL, perks and skills level by level, and compare builds side by side.</p>
+    </div>
+    <div class="bar-r">
+      <a class="btn" href="../">Achievements</a>
+      <a class="btn" href="../playthrough/index.html">Playthrough</a>
+      <a class="btn" href="../items/index.html">Items</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="plannerTab" aria-selected="true">Planner</button>
+    <button role="tab" data-tab="perksTab" aria-selected="false">Perks</button>
+    <button role="tab" data-tab="traitsTab" aria-selected="false">Traits</button>
+    <button role="tab" data-tab="refTab" aria-selected="false">Reference</button>
+  </nav>
+
+  <section id="plannerTab">
+    <div class="builds" id="builds"></div>
+    <details class="sec" data-sec="edit" open>
+      <summary><h2>Editing: <span id="activeName"></span> <small>every change redraws everything below; Duplicate a build first to compare a change against it</small></h2></summary>
+      <div class="editor" id="editor"></div>
+      <div class="problems" id="problems"></div>
+    </details>
+    <details class="sec" data-sec="impact" open>
+      <summary><h2>SPECIAL and Intense Training <small>what your SPECIAL opens, and how few ranks your goal needs</small></h2></summary>
+      <div class="impact" id="impact"></div>
+    </details>
+    <details class="sec" data-sec="gear" open>
+      <summary><h2>Gear for SPECIAL <small>tick what you will wear; it counts for dialogue checks, not perks</small></h2></summary>
+      <div class="impact" id="gear"></div>
+    </details>
+    <details class="sec" data-sec="compare" open>
+      <summary><h2>Comparison <small>the builds on the charts</small></h2></summary>
+      <div class="tbl"><table id="compare"></table></div>
+    </details>
+    <details class="sec" data-sec="total" open>
+      <summary><h2>Total skill points by level <small>13 skills x 100 = 1300; a dot marks the level all 13 reach 100</small></h2></summary>
+      <div class="chartcard">
+        <div class="legend" id="legend"></div>
+        <div id="chartTotal"></div>
+      </div>
+    </details>
+    <details class="sec" data-sec="skills" open>
+      <summary><h2>Each skill by level <small>hover or focus a chart and use the arrow keys; the level-by-level table has every value</small></h2></summary>
+      <div class="chartcard"><div class="minis" id="chartSkills"></div></div>
+    </details>
+    <details class="sec" data-sec="spend" open>
+      <summary><h2>Spending skill points</h2></summary>
+      <div class="editor" id="spend"></div>
+    </details>
+    <details class="sec" data-sec="timeline" open>
+      <summary><h2>Level by level <small>pick perks here; SPECIAL changes are highlighted; green cells have reached 100</small></h2></summary>
+      <div class="tbl"><table id="timeline"></table></div>
+    </details>
+    <details class="sec" data-sec="yourperks" open>
+      <summary><h2>Your perks <small id="perkSum"></small></h2></summary>
+      <div class="perkgrid" id="perkGrid"></div>
+    </details>
+    <div class="tip" id="tip" hidden></div>
+  </section>
+
+  <section id="perksTab" hidden>
+    <p class="sub">Every perk with its art, in-game description, effect and requirements. "Ready at" is the first level the active build, <b id="perksBuild"></b>, meets every requirement.</p>
+    <div class="controls" id="plControls">
+      <input class="search" id="plQ" type="search" placeholder="Search name, description or effect">
+      <span id="plKinds"></span>
+      <select id="plSort" aria-label="Sort"><option value="level">By level</option><option value="name">By name</option><option value="ready">By ready level</option></select>
+      <button class="chip" id="plUnmet" aria-pressed="false">Not reachable only</button>
+    </div>
+    <p class="note" id="plCount"></p>
+    <div class="perklist" id="perkList"></div>
+  </section>
+
+  <section id="traitsTab" hidden>
+    <p class="sub">You choose up to two traits, or none, on the creation screen. Each one has a benefit and a cost. The Old World Blues Sink Auto-Doc lets you change your traits once, later in the game; removing Small Frame there takes back its Agility point. A highlighted card is a trait of the active build, <b id="traitsBuild"></b>. The Recommended plan takes Small Frame and Wild Wasteland.</p>
+    <div class="perklist" id="traitList"></div>
+  </section>
+
+  <section id="refTab" hidden>
+  <details class="sec" data-sec="you" open>
+    <summary><h2>Your character <small>enter your numbers; every requirement on this tab turns green or red</small></h2></summary>
+    <div class="stats" id="stats"></div>
+    <div class="me" id="me"></div>
+  </details>
+
+  <details class="sec" data-sec="answer" open>
+    <summary><h2>The answer</h2></summary>
+    <div class="panel summary" id="summary"></div>
+  </details>
+
+  <details class="sec" data-sec="creation" open>
+    <summary><h2>Character creation</h2></summary>
+    <div class="panel" id="start"></div>
+  </details>
+
+  <details class="sec" data-sec="special" open>
+    <summary><h2>SPECIAL <small>targets, and every permanent way to raise them</small></h2></summary>
+    <div class="two">
+      <div class="tbl"><table id="special"></table></div>
+      <div class="panel"><ul class="check" id="specialSources"></ul></div>
+    </div>
+  </details>
+
+  <details class="sec" data-sec="refskills" open>
+    <summary><h2>Skills <small>13 skills, each to 100</small></h2></summary>
+    <div class="tbl"><table id="skills"></table></div>
+  </details>
+
+  <details class="sec" data-sec="checks" open>
+    <summary><h2>Skill and SPECIAL checks <small>the highest check per stat, and checks tied to achievements</small></h2></summary>
+    <div class="tbl"><table id="checks"></table></div>
+  </details>
+
+  <details class="sec" data-sec="books" open>
+    <summary><h2>Skill books <small id="bookCount"></small></h2></summary>
+    <div class="books" id="books"></div>
+  </details>
+
+  <details class="sec" data-sec="mechanics" open>
+    <summary><h2>Mechanics notes <small>what else moves requirements, checks and skill growth; read from the game files unless a wiki is named</small></h2></summary>
+    <div class="panel">
+      <h3>The planner models these</h3>
+      <ul class="mech">
+        <li><b>Implant limit.</b> Dr. Usanagi compares the implants installed with your base Endurance. Creation, Intense Training into Endurance and the Lonesome Road point raise it. The Endurance implant does not: it is an ability, a permanent bonus but not base. Endurance 7 at creation allows the seven SPECIAL implants.
+          <div class="src">FalloutNV.esm INFO 14B057 (player.GetBaseActorValue Endurance), ImplantEndurancePerk 14C12E with ability 14C12F (+1 Endurance); each purchase INFO adds 1 to nImplantsInstalled, and no DLC script touches it.</div></li>
+        <li><b>Permanent and current SPECIAL.</b> Only an ability without conditions writes permanent SPECIAL: creation, Intense Training, implants, Small Frame, Four Eyes and the Lonesome Road point. Perk requirements and skill points per level read it. Everything else changes current SPECIAL only, which dialogue checks read.
+          <div class="src">FalloutNV.exe 1.4.0.525, ValueModifierEffect at 0x82CA50: the permanent pool needs spell type 4 (ability) and no conditions flag.</div></li>
+        <li><b>Skill magazines.</b> +10 to one skill for 60 seconds, +20 with Comprehension, 3 minutes with Retention. Dialogue skill checks read the current skill, so a magazine counts. The comparison's "Checks with boosts" adds one magazine to every skill check, and your gear plus the strongest chem to every SPECIAL check.
+          <div class="src">The 13 magazine records (for example MagazineNVSpeech 0EC4AE: four effects, 10 or 20 points for 60 or 180 seconds, by perk).</div></li>
+        <li><b>Logan's Loophole.</b> XP stops at level 30, and level-ups past 30 give no skill points. The planner caps the build at 30. Chems also last twice as long and never addict.
+          <div class="src">OldWorldBlues.esm 01276E: Adjust Experience Points x0 at level 30, Adjust Gained Skill Points set to 0 above 30.</div></li>
+      </ul>
+      <h3>Noted, not modelled</h3>
+      <ul class="mech">
+        <li><b>Alcohol.</b> Beer, wine, whiskey, scotch, vodka and absinthe give -1 Intelligence for 4 minutes; moonshine, Dixon's Whiskey and Wasteland Tequila -2; Large Wasteland Tequila -3. They also add 1 to 3 Strength. Skip them before an Intelligence check, such as Doctor 0's name (9). Cass's Whiskey Rose removes the Intelligence penalty and the Agility and Charisma loss of alcohol withdrawal. None of this changes perks or skill points.
+          <div class="src">ALCH records (Beer, Whiskey, Moonshine, NVDLC02WastelandTequila): each Intelligence effect has the condition HasPerk Whiskey Rose (15C60D) not 1; WithdrawalAlcohol 06698C has the same condition.</div></li>
+        <li><b>Hardcore needs and radiation.</b> Dehydration lowers Endurance, Perception and, at 600, Intelligence. Starvation lowers Strength, Charisma and Perception. Sleep deprivation lowers Agility, Endurance and, from 400, Intelligence. Radiation sickness lowers Endurance, Agility and Strength. They are diseases, not abilities, so they lower dialogue checks only. Eat, drink, sleep and clear rads before a SPECIAL check.
+          <div class="src">SPEL Dehydration200 to 800, Starvation200 to 800, SleepDeprivation200 to 800, Radiation200 to 800 (spell type 1).</div></li>
+        <li><b>Crippled limbs and withdrawal.</b> A crippled head gives -4 Perception; Small Frame makes limbs cripple 25% sooner. Chem withdrawal lowers current SPECIAL, for example Mentats -1 Intelligence and -1 Perception. Both hit checks, never perks.
+          <div class="src">HeadCrippleEffect 067572 (conditioned ability); Withdrawal* spells (type 10); Small Frame perk 135EC6 (Adjust Limb Damage x1.25).</div></li>
+        <li><b>Conditional bonuses.</b> Night Person (+2 Intelligence and Perception at night), Solar Powered (+2 Strength by day), Walker Instinct (+1 Perception and Agility outdoors), Alertness (+2 Perception while crouched), Spineless and Reinforced Spine (+1 and +2 Strength), and the Early Bird, Claustrophobia, Hoarder and Hot Blooded traits all carry conditions. They help or hurt checks, never perk requirements.
+          <div class="src">The perks' ability spells, each with a condition (OldWorldBlues.esm 014B1F for Reinforced Spine).</div></li>
+        <li><b>Sink Auto-Doc.</b> It changes your traits once. Its implants C-13 (8,000 caps), M-5 (10,000), Y-3 (12,000) and Y-7 (20,000) change no SPECIAL or skill and take no Usanagi slot. The wiki reports a Skilled exploit: remove Skilled there and its +5 stays, while its XP cost goes. The planner keeps your creation traits for the whole run.
+          <div class="src"><a href="https://fallout.wiki/wiki/Sink_Auto-Doc" target="_blank" rel="noopener">Independent Fallout Wiki: Sink Auto-Doc</a>; no Old World Blues script touches nImplantsInstalled.</div></li>
+        <li><b>Challenge and companion perks.</b> None raises your permanent SPECIAL or a skill. The only skill ability among them is In My Footsteps (Dead Money, +10 Sneak), which the planner leaves out.
+          <div class="src">Every non-level PERK record in the five masters, with its ability spells.</div></li>
+        <li><b>Level 50 karma perks.</b> Thought You Died (karma 250 or more), Just Lucky I'm Alive (between -250 and 250) and Ain't Like That Now (-250 or less) share the level 50 slot. Your karma at level 50 picks which one you can take.
+          <div class="src">LonesomeRoad.esm 00C24E, 00C24F, 00A749 (GetActorValue Karma).</div></li>
+        <li><b>XP to level 50.</b> Level L needs 25 x (L - 1) x (3L + 2) XP: 66,700 for level 30, 118,950 for 40 and 186,200 for 50. Swift Learner adds 10% a rank, Lessons Learned 25% at level 25 rising to 50% at level 50, Well Rested 10%; Skilled takes 10%. Here and Now gives one level at once, but the cap stays 50. Whether a full run reaches 50 depends on how much you do; the planner assumes it, though every skill reaches 100 by level 38.
+          <div class="src">FalloutNV.exe 0x648B50 (iXPBase 200, engine default) and iXPBumpBase 150 (FalloutNV.esm); the perks' Adjust Experience Points entries.</div></li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="sec" data-sec="mods" open>
+    <summary><h2>Mods <small>Viva New Vegas, and optional gameplay mods</small></h2></summary>
+    <div class="tbl"><table id="mods"></table></div>
+  </details>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script src="build-data.js"></script>
+<script src="../guide.js"></script>
+<script src="../steam_status.js"></script>
+<script src="perks-data.js"></script>
+<script src="../items/items-data.js"></script>
+<script src="planner.js"></script>
+<script>
+(() => {
+  const B = window.BUILD;
+  const G = window.GUIDE || { achievements: {} };
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  if (!B) { document.querySelector(".wrap").insertAdjacentHTML("beforeend", `<p class="empty">build-data.js did not load.</p>`); return; }
+
+  const LS = "fnv-build-v1";
+  let store = { cur: {}, books: {}, sources: {}, taken: {}, unmet: false, kind: "all" };
+  try { Object.assign(store, JSON.parse(localStorage.getItem(LS)) || {}); } catch {}
+  // The planner keeps its builds under the same key; keep its latest fields when saving.
+  const save = () => { try { const f = JSON.parse(localStorage.getItem(LS)) || {}; for (const k of ["builds", "active", "compare", "colors", "goal", "pl"]) if (k in f) store[k] = f[k]; localStorage.setItem(LS, JSON.stringify(store)); } catch {} };
+  // The theme lives in the achievement page's store, so all of this game's pages match.
+  const TLS = G.storageKey || "tracker-" + (G.appid || "game");
+  const themeStore = () => { try { return JSON.parse(localStorage.getItem(TLS)) || {}; } catch { return {}; } };
+  if (themeStore().theme) document.documentElement.dataset.theme = themeStore().theme;
+
+  const SPECIAL = B.special || [];
+  const SKILLS = B.skills || [];
+  const specialName = Object.fromEntries(SPECIAL.map(s => [s.key, s.name]));
+  const val = k => Number(store.cur[k]) || 0;
+  // A stat is a SPECIAL letter or a skill name.
+  const statLabel = k => specialName[k] || k;
+  const has = (k, n) => val(k) >= n;
+
+  // Achievement names come from the tracker's Steam snapshot (../steam_status.js); without it,
+  // the link shows the API name.
+  const achName = k => (window.STEAM?.achievements || []).find(a => a.api === k)?.name || k.toUpperCase();
+  const achLinks = list => (list || []).filter(k => G.achievements[k]).map(k => `<a class="ach" href="../#a-${esc(k)}">${esc(achName(k))}</a>`).join("");
+
+  // Requirements: each one shows green when your numbers meet it.
+  function reqs(r, level) {
+    const out = [];
+    if (level) out.push({ ok: has("level", level), html: `Level ${level}` });
+    for (const [k, n] of Object.entries(r?.special || {})) out.push({ ok: has(k, n), html: `${esc(k)} ${n}` });
+    for (const [k, n] of Object.entries(r?.skills || {})) out.push({ ok: has(k, n), html: `${esc(k)} ${n}` });
+    return out;
+  }
+  // Perk art from build_perks.py (icons/ stays local); a fresh clone without it shows no image.
+  const picon = (name, size) => { const i = window.PERKINFO?.[name]; return i?.icon ? `<img class="picon" src="${esc(i.icon)}" width="${size}" height="${size}" alt="" loading="lazy" onerror="this.remove()">` : ""; };
+  window.perkIcon = picon;
+  const reqHtml = (list, other) => list.map(x => `<span class="req ${x.ok ? "ok" : ""}">${x.html}</span>`).join("") +
+    (other ? `<span class="req txt">${esc(other)}</span>` : "");
+
+  // Your character panel.
+  function renderMe() {
+    const inp = (k, label, cls, target) => `<label class="${target && has(k, target) ? "hit" : ""}" title="${esc(statLabel(k))}${target ? ", target " + target : ""}">${esc(label)}<input class="${cls}" type="number" min="0" max="100" data-stat="${esc(k)}" value="${store.cur[k] ?? ""}"></label>`;
+    $("#me").innerHTML = `<div class="row">
+      <div class="grp"><b>You</b>${inp("level", "Lvl", "", 50)}</div>
+      <div class="grp"><b>SPECIAL</b>${SPECIAL.map(s => inp(s.key, s.key, "", s.target)).join("")}</div>
+      <div class="acts"><button class="btn" id="fillStart" title="Fill in the creation-screen numbers from the start plan">Use start plan</button>
+        <button class="btn" id="clearMe">Clear</button></div>
+    </div>
+    <details ${store.skillsOpen === false ? "" : "open"} id="skillsBox"><summary>Skills</summary>
+      <div class="grp" style="margin-top:4px">${SKILLS.map(s => inp(s.name, s.name.slice(0, 6), "skill", 100)).join("")}</div></details>`;
+  }
+
+  // Creation screen: skill = 2 + 2 x governing SPECIAL + ceil(Luck / 2), +15 when tagged.
+  // traitBonus holds SPECIAL a trait adds on top of the sliders, such as Small Frame's Agility.
+  function fillStart() {
+    const sp = { ...(B.startPlan?.special || {}) };
+    for (const [k, n] of Object.entries(B.startPlan?.traitBonus || {})) sp[k] = (sp[k] || 0) + n;
+    store.cur = { level: 1, ...sp };
+    const tags = new Set(B.startPlan?.tags || []);
+    for (const s of SKILLS) store.cur[s.name] = 2 + 2 * (sp[s.gov] || 0) + Math.ceil((sp.L || 0) / 2) + (tags.has(s.name) ? 15 : 0);
+    save(); renderAll();
+  }
+
+  function renderStats() {
+    const perks = B.perks || [];
+    const perkMet = perks.filter(p => reqs(p.req, p.level).every(x => x.ok)).length;
+    const checks = B.checks || [];
+    const checkMet = checks.filter(c => has(c.stat, c.value)).length;
+    const books = B.books || [];
+    const booksGot = books.filter((b, i) => store.books[bookKey(b, i)]).length;
+    const sk = SKILLS.filter(s => has(s.name, 100)).length;
+    const sp = SPECIAL.filter(s => has(s.key, s.target)).length;
+    const tile = (k, v, n) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}<small> / ${n}</small></div><div class="meter"><i style="width:${n ? 100 * v / n : 0}%"></i></div></div>`;
+    $("#stats").innerHTML = tile("Skills at 100", sk, SKILLS.length) + tile("SPECIAL at target", sp, SPECIAL.length) +
+      tile("Perk reqs met", perkMet, perks.length) + tile("Checks passable", checkMet, checks.length) + tile("Skill books", booksGot, books.length);
+  }
+
+  function renderStatic() {
+    $("#summary").innerHTML = (B.summary || []).map(p => `<p>${esc(p)}</p>`).join("");
+    const st = B.startPlan || {};
+    const total = Object.values(st.special || {}).reduce((a, b) => a + b, 0);
+    $("#start").innerHTML = `<div style="display:flex;gap:18px;flex-wrap:wrap">
+        <div><b>SPECIAL</b> <span class="muted">(${total} points on the sliders${Object.keys(st.traitBonus || {}).length ? ", plus " + Object.entries(st.traitBonus).map(([k, n]) => `${esc(k)} +${n}`).join(", ") + " from traits" : ""})</span><br>${SPECIAL.map(s => `<span class="tag">${esc(s.key)} ${st.special?.[s.key] ?? "-"}</span>`).join("")}</div>
+        <div><b>Traits</b><br>${(st.traits || []).map(t => `<span class="tag">${esc(t)}</span>`).join("") || `<span class="muted">none</span>`}</div>
+        <div><b>Tag skills</b><br>${(st.tags || []).map(t => `<span class="tag pick">${esc(t)}</span>`).join("")}</div>
+      </div>${st.note ? `<p class="note" style="margin:8px 0 0">${esc(st.note)}</p>` : ""}`;
+    $("#mods").innerHTML = `<thead><tr><th>Mod</th><th>In VNV</th><th>Kind</th><th>What it changes</th><th>Achievements</th></tr></thead><tbody>` +
+      (B.mods || []).map(m => `<tr><td>${/^https:/i.test(m.url || "") ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}
+        ${m.optional ? `<span class="tag">optional</span>` : ""}</td><td>${m.inVNV ? "yes" : "no"}</td><td>${esc(m.kind)}</td>
+        <td>${esc(m.effect)}${m.note ? `<div class="note">${esc(m.note)}</div>` : ""}</td><td class="note">${esc(m.achievements)}</td></tr>`).join("") + `</tbody>`;
+    $("#foot").innerHTML = "Sources: " + (B.sources || []).map(s => /^https:/i.test(s.url || "") ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)).join(", ") +
+      ". Your numbers and checklists save in this browser.";
+  }
+
+  function renderSpecial() {
+    $("#special").innerHTML = `<thead><tr><th>Stat</th><th class="num">You</th><th class="num">Start</th><th class="num">Target</th><th>Why</th></tr></thead><tbody>` +
+      SPECIAL.map(s => `<tr class="${has(s.key, s.target) ? "met" : "unmet"}"><td><b>${esc(s.name)}</b></td><td class="num">${store.cur[s.key] ?? "-"}</td>
+        <td class="num">${s.start ?? "-"}</td><td class="num">${s.target ?? "-"}</td><td class="note">${esc(s.note)}</td></tr>`).join("") + `</tbody>`;
+    $("#specialSources").innerHTML = (B.specialSources || []).map((x, i) => {
+      const key = x.name + "|" + i;
+      return `<li><label><input type="checkbox" data-source="${esc(key)}" ${store.sources[key] ? "checked" : ""}><span>
+        <b>${esc(x.name)}</b> <span class="muted">${esc(x.amount)}</span> ${(x.stats || []).map(s => `<span class="tag">${esc(s)}</span>`).join("")}
+        ${x.dlc ? `<span class="tag">${esc(x.dlc)}</span>` : ""}${x.missable ? `<span class="tag miss">Missable</span>` : ""}
+        <div class="note">${esc([x.where, x.when, x.cost].filter(Boolean).join(". "))}${x.missable ? ". Deadline: " + esc(x.missable) : ""}${x.note ? ". " + esc(x.note) : ""}</div></span></label></li>`;
+    }).join("");
+  }
+
+  function renderSkills() {
+    const books = B.books || [];
+    $("#skills").innerHTML = `<thead><tr><th>Skill</th><th>Gov.</th><th class="num">You</th><th>Book</th><th class="num">Books found</th><th>Magazine</th><th>Top check</th></tr></thead><tbody>` +
+      SKILLS.map(s => {
+        const mine = books.map((b, i) => [b, i]).filter(([b]) => b.skill === s.name);
+        const got = mine.filter(([b, i]) => store.books[bookKey(b, i)]).length;
+        return `<tr class="${has(s.name, 100) ? "met" : "unmet"}"><td><b>${esc(s.name)}</b>${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}</td>
+          <td>${esc(statLabel(s.gov))}</td><td class="num">${store.cur[s.name] ?? "-"}</td><td>${esc(s.book)}</td>
+          <td class="num">${got} / ${mine.length}</td><td>${esc(s.magazine)}</td>
+          <td><span class="req ${has(s.name, s.topCheck) ? "ok" : ""}">${s.topCheck ?? "-"}</span> <span class="note">${esc(s.topCheckWhere)}</span></td></tr>`;
+      }).join("") + `</tbody>`;
+  }
+
+  function renderChecks() {
+    $("#checks").innerHTML = `<thead><tr><th>Stat</th><th class="num">Needs</th><th>Where</th><th>Achievements</th></tr></thead><tbody>` +
+      (B.checks || []).map(c => `<tr class="${has(c.stat, c.value) ? "met" : "unmet"}"><td><b>${esc(statLabel(c.stat))}</b></td>
+        <td class="num"><span class="req ${has(c.stat, c.value) ? "ok" : ""}">${c.value}</span></td>
+        <td>${esc(c.where)}${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</td><td>${achLinks(c.ach)}</td></tr>`).join("") + `</tbody>`;
+  }
+
+  const bookKey = (b, i) => b.skill + "|" + b.where + "|" + i;
+  function renderBooks() {
+    const books = (B.books || []).map((b, i) => ({ b, key: bookKey(b, i) }));
+    const regions = [...new Set(books.map(x => x.b.region || "Other"))];
+    const got = books.filter(x => store.books[x.key]).length;
+    $("#bookCount").textContent = `${got} of ${books.length} collected`;
+    $("#books").innerHTML = regions.map(r => {
+      const list = books.filter(x => (x.b.region || "Other") === r);
+      return `<section><h3>${esc(r)} <small>${list.filter(x => store.books[x.key]).length}/${list.length}</small></h3><ul class="check">` +
+        list.map(({ b, key }) => `<li><label><input type="checkbox" data-book="${esc(key)}" ${store.books[key] ? "checked" : ""}><span>
+          <b>${esc(b.skill)}</b>: ${esc(b.where)} ${b.dlc ? `<span class="tag">${esc(b.dlc)}</span>` : ""}${b.missable ? `<span class="tag miss">Missable</span>` : ""}
+          ${b.missable || b.note ? `<div class="note">${b.missable ? "Deadline: " + esc(b.missable) + ". " : ""}${esc(b.note)}</div>` : ""}</span></label></li>`).join("") + `</ul></section>`;
+    }).join("");
+  }
+
+  function renderAll() {
+    renderMe(); renderStats(); renderSpecial(); renderSkills(); renderChecks(); renderBooks();
+  }
+
+  // Inputs re-render the dependent views but not the inputs themselves, so focus stays put.
+  $("#me").addEventListener("input", e => {
+    const k = e.target.dataset.stat; if (!k) return;
+    if (e.target.value === "") delete store.cur[k]; else store.cur[k] = Math.max(0, Math.min(100, Number(e.target.value)));
+    save();
+    const target = k === "level" ? 50 : SPECIAL.find(s => s.key === k)?.target ?? 100;
+    e.target.parentElement.classList.toggle("hit", has(k, target));
+    renderStats(); renderSpecial(); renderSkills(); renderChecks();
+  });
+  $("#me").addEventListener("click", e => {
+    if (e.target.id === "fillStart") fillStart();
+    if (e.target.id === "clearMe") { store.cur = {}; save(); renderAll(); }
+  });
+  $("#me").addEventListener("toggle", e => { if (e.target.id === "skillsBox") { store.skillsOpen = e.target.open; save(); } }, true);
+  document.body.addEventListener("change", e => {
+    const d = e.target.dataset;
+    const map = d.book ? ["books", d.book] : d.source ? ["sources", d.source] : null;
+    if (!map) return;
+    if (e.target.checked) store[map[0]][map[1]] = true; else delete store[map[0]][map[1]];
+    save(); renderStats(); renderSkills(); renderBooks();
+  });
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const t = themeStore(); t.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = t.theme;
+    try { localStorage.setItem(TLS, JSON.stringify(t)); } catch {}
+  });
+
+  // Tabs: the planner, and the reference tables.
+  const tabs = document.querySelectorAll(".tabs button");
+  const showTab = id => {
+    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === id));
+    for (const t of tabs) document.getElementById(t.dataset.tab).hidden = t.dataset.tab !== id;
+    store.tab = id; save();
+  };
+  document.querySelector(".tabs").addEventListener("click", e => { const t = e.target.closest("[data-tab]"); if (t) showTab(t.dataset.tab); });
+
+  // Collapsible sections: every <details class="sec"> remembers being closed.
+  store.closed ||= {};
+  document.querySelectorAll("details.sec").forEach(d => {
+    if (store.closed[d.dataset.sec]) d.open = false;
+    d.addEventListener("toggle", () => { if (d.open) delete store.closed[d.dataset.sec]; else store.closed[d.dataset.sec] = true; save(); });
+  });
+
+  renderStatic();
+  renderAll();
+  showTab(["plannerTab", "perksTab", "traitsTab", "refTab"].includes(store.tab) ? store.tab : "plannerTab");
+})();
+</script>
+</body>
+</html>
