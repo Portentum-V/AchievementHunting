@@ -44,6 +44,17 @@
   const PERKS = B.perks.filter(p => p.kind === "level").sort((a, b) => a.name.localeCompare(b.name));
   const PERK = Object.fromEntries(PERKS.map(p => [p.name, p]));
   const TRAIT = Object.fromEntries((B.traits || []).map(t => [t.name, t]));
+  // Implants. The New Vegas Medical Clinic sells nine, and each takes a slot: the seven SPECIAL implants
+  // (b.implants keys S to L) plus Sub-Dermal Armor (DT) and Monocyte Breeder (Regen), which raise no stat.
+  // The four Old World Blues Sink implants take no slot, so the planner only lists them.
+  const EXTRA_IMPL = ["DT", "Regen"];
+  const IMPL_NAME = { DT: "Sub-Dermal Armor", Regen: "Monocyte Breeder" };
+  const IMPLANTS = B.perks.filter(p => p.kind === "implant").map(p => {
+    const m = String(p.effect || "").match(/^\+1 (\w+)$/);
+    const key = m ? KEYS.find(k => SNAME[k] === m[1]) : /Sub-Dermal/.test(p.name) ? "DT" : /Monocyte/.test(p.name) ? "Regen" : null;
+    return { p, key };
+  });
+  const IMPL_BY_NAME = Object.fromEntries(IMPLANTS.map(x => [x.p.name, x.key]));
   const BOOKS = {};
   for (const b of B.books) if (GOV[b.skill]) BOOKS[b.skill] = (BOOKS[b.skill] || 0) + 1;
 
@@ -99,9 +110,20 @@
     for (const l of M.levelPlan || []) { const p = resolvePerk(l.perk); if (p) b.picks[l.level] = p; }
     return b;
   }
+  // The Skilled, Charisma 1 build (build-data.js skilledPlan): its own creation, traits, implants and perks.
+  function skilled() {
+    const M = B.skilledPlan, b = recommended();
+    if (!M) return b;
+    b.name = M.name; b.special = { ...M.special }; b.traits = [...M.traits];
+    b.implants = { ...M.implants }; b.divide = { ...M.divide };
+    b.picks = {};
+    for (const l of M.levelPlan || []) { const p = resolvePerk(l.perk); if (p) b.picks[l.level] = p; }
+    return b;
+  }
   const PRESETS = {
     recommended: () => recommended(),
     maxSpecial: () => maxSpecial(),
+    skilled: () => skilled(),
     noComp: () => without(recommended(), ["Comprehension"], "No Comprehension"),
     noEdu: () => without(recommended(), ["Educated"], "No Educated"),
     neither: () => without(recommended(), ["Comprehension", "Educated"], "Neither"),
@@ -150,7 +172,10 @@
       return prev[1] / 100;
     };
     const base = s => 2 + 2 * sp[GOV[s]] + Math.ceil(sp.L / 2);
-    const raw = s => base(s) + (tags.has(s) ? 15 : 0) + traitSkill[s] + spent[s] + bookPts[s];
+    // Skilled stacking (Old World Blues): the trait's script adds +5 to every skill with ModActorValue
+    // and never takes it back, and the Sink Auto-Doc psych eval can be repeated. Each re-pick adds +5.
+    let skilledBonus = 0;
+    const raw = s => base(s) + (tags.has(s) ? 15 : 0) + traitSkill[s] + skilledBonus + spent[s] + bookPts[s];
     const val = s => Math.max(0, Math.min(100, raw(s)));
     // Foresight: a first pass without spending finds each skill's final value from SPECIAL,
     // tags, traits and books. Spending then stops where those would push the skill past 100.
@@ -215,12 +240,27 @@
           if (row.unmet.length) problems.push({ L, text: `${pick.perk}: ${row.unmet.join(", ")}` });
         }
       }
+      // Stacked Skilled picks before your final traits: creation and Doc Mitchell's rebuild at level 1,
+      // then the Sink psych evals. Final traits (b.traits) add their own +5 if they include Skilled.
+      if (b.skilled?.on && L === 1 && Number(b.skilled.early ?? 2) > 0) {
+        const n = Number(b.skilled.early ?? 2); skilledBonus += 5 * n;
+        row.events.push(`Skilled stacking: ${n === 2 ? "creation and Doc Mitchell's rebuild" : "creation"}, +${5 * n} every skill`);
+      }
+      if (b.skilled?.on && Number(b.skilled.n ?? 1) > 0 && Number(b.skilled.level) === L) {
+        const n = Number(b.skilled.n ?? 1); skilledBonus += 5 * n;
+        row.events.push(`Skilled stacking: ${n} Sink psych eval${n > 1 ? "s" : ""}, +${5 * n} every skill`);
+      }
       // Purchases during this level: implants, then the Lonesome Road point.
       for (const k of KEYS) if (Number(b.implants?.[k]) === L) {
         const limit = base0.E;
         if (implants.size + 1 > limit) { row.events.push(`${k} implant: no free slot (limit ${limit})`); problems.push({ L, text: `${SNAME[k]} implant: no free slot (Endurance limit ${limit})` }); continue; }
         if (sp[k] >= 10) { row.events.push(`${k} implant wasted: already 10`); problems.push({ L, text: `${SNAME[k]} implant wasted: already 10` }); continue; }
         implants.add(k); sp[k]++; row.events.push(`${k} implant`);
+      }
+      for (const k of EXTRA_IMPL) if (Number(b.implants?.[k]) === L) {
+        const limit = base0.E;
+        if (implants.size + 1 > limit) { row.events.push(`${IMPL_NAME[k]}: no free slot (limit ${limit})`); problems.push({ L, text: `${IMPL_NAME[k]} implant: no free slot (Endurance limit ${limit})` }); continue; }
+        implants.add(k); row.events.push(`${IMPL_NAME[k]} implant`);
       }
       if (b.divide && Number(b.divide.level) === L) {
         if (sp[b.divide.stat] >= 10) problems.push({ L, text: "Divide Survivor point wasted: already 10" });
@@ -352,7 +392,7 @@
         ${b.id === active().id ? "" : `<label title="Show on the charts (up to three)"><input type="checkbox" data-act="compare" data-id="${b.id}" ${show.has(b.id) ? "checked" : ""}>chart</label>`}
       </span>`).join("") +
       `<span class="bacts"><select data-act="preset" aria-label="New build from a preset"><option value="">New build...</option>
-        <option value="recommended">Recommended plan</option><option value="maxSpecial">Max SPECIAL (10 Intense Training)</option><option value="noComp">Without Comprehension</option>
+        <option value="recommended">Recommended plan</option><option value="maxSpecial">Max SPECIAL (10 Intense Training)</option><option value="skilled">Skilled, Charisma 1 (tier-list perks)</option><option value="noComp">Without Comprehension</option>
         <option value="noEdu">Without Educated</option><option value="neither">Without both</option><option value="blank">Blank (start plan only)</option></select>
         <button class="btn" data-act="dup">Duplicate</button><button class="btn" data-act="rename">Rename</button>
         <button class="btn" data-act="delete" ${st.builds.length < 2 ? "disabled" : ""}>Delete</button></span>`;
@@ -378,7 +418,6 @@
     const traitOpts = cur => `<option value="">none</option>` + Object.keys(TRAIT).map(t => `<option ${t === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
     const skillOpts = cur => SKILLS.map(k => `<option ${k === cur ? "selected" : ""}>${esc(k)}</option>`).join("");
     const statOpts = cur => KEYS.map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(SNAME[k])}</option>`).join("");
-    const eLimit = b.special.E;
     $("#editor").innerHTML = `
       <section><h3>Creation <small class="${used === 40 ? "" : "bad"}">${used} of 40 points${used === 40 ? "" : " (must be 40)"}</small></h3>
         <div class="spec">${KEYS.map(k => `<label title="${esc(SNAME[k])}"><span>${k}</span>
@@ -388,18 +427,21 @@
           <label>Trait 2 <select data-act="trait" data-i="1">${traitOpts(b.traits[1])}</select></label>
           <label>Level cap <select data-act="cap">${[30, 35, 40, 45, 50].map(c => `<option ${c === b.cap ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
         <div class="note">${b.traits.filter(Boolean).map(t => `${esc(t)}: ${esc(TRAIT[t]?.effect)}`).join(" ") || "No traits."} The cap is 30 plus 5 per story DLC.</div>
+        <div class="row2"><label title="Old World Blues glitch"><input type="checkbox" data-act="skilledOn" ${b.skilled?.on ? "checked" : ""}> Skilled stacking glitch</label>
+          ${b.skilled?.on ? (() => { const e = Number(b.skilled.early ?? 2), n = Number(b.skilled.n ?? 1); return `<label>picks at level 1 <select data-act="skilledE">${[0, 1, 2].map(v => `<option value="${v}" ${v === e ? "selected" : ""}>${["none", "creation", "creation + Doc Mitchell"][v]}</option>`).join("")}</select></label>
+          <label>Sink psych evals <input type="number" min="0" max="20" data-act="skilledN" value="${n}"></label>
+          <label>at level <input type="number" min="1" max="50" data-act="skilledL" value="${b.skilled.level}"></label>
+          <span class="note">+${5 * (e + n)} to every skill, on top of your final traits</span>`; })() : ""}</div>
+        <div class="note">A glitch, and only without YUP. Skilled's script adds +5 to every skill and nothing takes it back, so every pick of Skilled adds 5 more.
+          Pick it at creation, again in Doc Mitchell's Rebuild Character menu before you leave his house, and again on each psych eval at the Big MT Sink Auto-Doc. Then pick your real traits last; dropping Skilled also drops its -10% XP.
+          YUP (Yukichigai Unofficial Patch), in the Viva New Vegas bug-fix list, fixes it, according to the Fallout Wiki. The wiki counts three picks; the vanilla files put no limit on psych evals.</div>
         <div class="row2">${[0, 1, 2].map(i => `<label>Tag ${i + 1} <select data-act="tag" data-i="${i}">${skillOpts(b.tags[i])}</select></label>`).join("")}</div>
       </section>
-      <section><h3>Implants and Lonesome Road <small>implant limit ${eLimit} at creation, ${s.implantLimit} at the end (base Endurance)</small></h3>
-        <div class="row2">${KEYS.map(k => `<label title="${esc(SNAME[k])} implant, 4,000 caps">${k} at level
-          <input type="number" min="1" max="50" placeholder="none" data-act="implant" data-k="${k}" value="${b.implants?.[k] ?? ""}"></label>`).join("")}</div>
+      <section><h3>Lonesome Road <small>implants: ${s.implants} of ${s.implantLimit} slots; pick them in the Implants section</small></h3>
         <div class="row2"><label><input type="checkbox" data-act="divide" ${b.divide ? "checked" : ""}> Divide Survivor</label>
           ${b.divide ? `<label>at level <input type="number" min="1" max="50" data-act="divideL" value="${b.divide.level}"></label>
           <label>into <select data-act="divideS">${statOpts(b.divide.stat)}</select></label>` : ""}</div>
-        <div class="note">Levels are when you buy them. Implants cost 4,000 caps each at the New Vegas Medical Clinic.
-          The implant limit is your base Endurance: Dr. Usanagi compares the implants installed with GetBaseActorValue Endurance.
-          Creation, Intense Training into Endurance and the Lonesome Road point raise it. The Endurance implant does not: it is an ability, a permanent bonus but not base, so it counts for perks but adds no slot.
-          Sub-Dermal Armor and Monocyte Breeder use slots too; the Old World Blues Sink Auto-Doc implants do not.</div>
+        <div class="note">Divide Survivor, the Lonesome Road reward, adds 1 to a base SPECIAL stat at the level you finish the DLC. Into Endurance, it also adds an implant slot.</div>
       </section>
       <section><h3>Skill books <small>${s.booksRead} of ${Object.values(BOOKS).reduce((a, c) => a + c, 0)} read by level ${s.cap}</small></h3>
         <label class="inline"><input type="checkbox" data-act="hold" ${b.books?.hold ? "checked" : ""}> Hold every book until Comprehension</label>
@@ -493,9 +535,12 @@
   const CHECK_T = Object.fromEntries(KEYS.map(k => [k, Math.max(0, ...(B.checks || []).filter(c => c.stat === k).map(c => c.value))]));
   // The perks this build picks (Intense Training aside): the least its own plan needs.
   const takenT = (b, k) => Math.max(1, ...Object.values(b.picks || {}).map(p => PERK[p?.perk]?.req?.special?.[k] || 0));
+  // Checks passed with a boost: the highest check less your ticked gear and the strongest chem.
+  const boostedCheckT = (b, k) => { const bf = boostFor(b, k); return Math.max(1, CHECK_T[k] - bf.worn - bf.temp); };
   const GOALS = {
     taken: { label: "Only the perks this build takes", t: (k, b) => takenT(b, k) },
-    perks: { label: "Every perk requirement (checks with chems and gear)", t: k => PERK_T[k] },
+    takenChecks: { label: "Only the perks this build takes, and checks with chems and gear", t: (k, b) => Math.max(takenT(b, k), boostedCheckT(b, k)) },
+    perks: { label: "Every perk requirement, and checks with chems and gear", t: (k, b) => Math.max(PERK_T[k], boostedCheckT(b, k)) },
     all: { label: "Every perk and dialogue check, all permanent", t: k => Math.max(PERK_T[k], CHECK_T[k]) },
   };
   const BOOST = B.boosts || {};
@@ -505,7 +550,7 @@
     const tr = k => traits.reduce((n, t) => n + (t.special?.[k] || 0), 0);
     const imp = k => (Number(b.implants?.[k]) ? 1 : 0);
     // Base Endurance must cover every planned implant; the Endurance implant and traits sit on top.
-    const slots = KEYS.reduce((n, k) => n + imp(k), 0);
+    const slots = [...KEYS, ...EXTRA_IMPL].reduce((n, k) => n + imp(k), 0);
     const T = k => Math.max(GOALS[goal].t(k, b), k === "E" ? slots + imp("E") + tr("E") : 0);
     const dv = k => (b.divide?.stat === k ? 1 : 0);
     const other = k => tr(k) + imp(k) + dv(k);
@@ -619,21 +664,112 @@
         <span><b class="nbk">3</b> perks and checks that need this value</span><span><b class="nbk boost">+1</b> checks a chem or worn item covers</span></div>${lines}${detail}`;
   }
 
+  // Implants: one card per implant. Clinic implants get a Buy tick and a purchase level.
+  function renderImplants(s) {
+    const b = s.b, el = $("#implants");
+    if (!el) return;
+    const problem = k => s.problems.find(p => p.text.startsWith(`${k in IMPL_NAME ? IMPL_NAME[k] : SNAME[k]} implant`));
+    const failed = k => !!problem(k);
+    $("#implSum").textContent = `${s.implants} of ${s.implantLimit} slots used by level ${s.cap}; the limit is your base Endurance`;
+    const card = ({ p, key }) => {
+      const info = INFO[p.name] || {}, at = key ? b.implants?.[key] : undefined, buy = at !== undefined;
+      const ctl = key ? `<div class="pextra"><label><input type="checkbox" data-act="implantBuy" data-k="${key}" ${buy ? "checked" : ""}> Buy</label>
+          ${buy ? `<label>at level <input type="number" min="1" max="50" data-act="implant" data-k="${key}" value="${at}"></label>` : ""}
+          ${buy && failed(key) ? `<span class="bad">! ${esc(problem(key).text)}</span>` : ""}</div>`
+        : `<div class="pextra muted">Old World Blues: the Sink Auto-Doc installs it free. It takes no slot.</div>`;
+      return `<div class="pcard ${buy ? "" : "free"} ${buy && failed(key) ? "bad" : ""}"><div class="pslot static">${picon(p.name, 48) || "<div></div>"}<div>
+        <h4>${esc(p.name)}</h4><p>${esc(info.desc || p.effect)}</p>${info.desc && p.effect !== info.desc ? `<p><b>Effect:</b> ${esc(p.effect)}</p>` : ""}</div></div>${ctl}</div>`;
+    };
+    const clinic = IMPLANTS.filter(x => x.key), sink = IMPLANTS.filter(x => !x.key);
+    el.innerHTML = `<p class="note">The New Vegas Medical Clinic sells these for 4,000 caps each, after Dr. Usanagi's examination. Each takes a slot.
+      The limit is your base Endurance: creation, Intense Training into Endurance and the Lonesome Road point raise it. The Endurance implant raises permanent Endurance, not base, so it adds no slot.</p>
+      <div class="perkgrid">${clinic.map(card).join("")}</div>
+      ${sink.length ? `<h3 class="subh">Old World Blues implants</h3><div class="perkgrid">${sink.map(card).join("")}</div>` : ""}`;
+  }
+
   // Your perks: every perk slot in order, with art, description and any unmet requirement.
   function renderPerkGrid(s) {
     const b = s.b;
     const slots = s.rows.filter(r => r.L >= 2 && r.L % 2 === 0);
     const taken = slots.filter(r => b.picks[r.L]).length;
     const it = slots.filter(r => b.picks[r.L]?.perk === "Intense Training").length;
-    $("#perkSum").textContent = `${taken} of ${slots.length} slots taken, ${it} on Intense Training; pick them in the level-by-level table`;
+    $("#perkSum").textContent = `${taken} of ${slots.length} slots taken, ${it} on Intense Training; click a slot to pick its perk`;
     $("#perkGrid").innerHTML = slots.map(r => {
       const pk = b.picks[r.L];
-      if (!pk) return `<div class="pcard free"><div></div><div><h4>Level ${r.L} <small>free slot</small></h4></div></div>`;
-      const extra = pk.perk === "Intense Training" && pk.stat ? ` (${esc(SNAME[pk.stat])})` : pk.perk === "Tag!" && pk.skill ? ` (${esc(pk.skill)})` : "";
-      return `<div class="pcard ${r.unmet.length ? "bad" : ""}">${picon(pk.perk, 48) || "<div></div>"}<div>
-        <h4>${esc(pk.perk)}${extra} <small>level ${r.L}</small></h4><p>${esc(pdesc(pk.perk))}</p>
-        ${r.unmet.length ? `<p class="bad">! ${esc(r.unmet.join(", "))}</p>` : ""}</div></div>`;
+      if (!pk) return `<div class="pcard free"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog"><div></div><div><h4>Level ${r.L} <small>free slot: choose a perk</small></h4></div></button></div>`;
+      // Intense Training and Tag! need a stat or skill; their selects sit outside the button.
+      let extra = "";
+      if (pk.perk === "Intense Training") extra = `<label>Stat <select data-act="pickStat" data-l="${r.L}"><option value="">choose</option>${KEYS.map(k => `<option value="${k}" ${k === pk.stat ? "selected" : ""}>${esc(SNAME[k])}</option>`).join("")}</select></label>`;
+      if (pk.perk === "Tag!") extra = `<label>Skill <select data-act="pickSkill" data-l="${r.L}"><option value="">choose</option>${SKILLS.map(k => `<option ${k === pk.skill ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`;
+      return `<div class="pcard ${r.unmet.length ? "bad" : ""}"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog" aria-label="Level ${r.L}: ${esc(pk.perk)}. Change perk">${picon(pk.perk, 48) || "<div></div>"}<div>
+        <h4>${esc(pk.perk)} <small>level ${r.L}</small></h4><p>${esc(pdesc(pk.perk))}</p>
+        ${r.unmet.length ? `<p class="bad">! ${esc(r.unmet.join(", "))}</p>` : ""}</div></button>
+        ${extra ? `<div class="pextra">${extra}</div>` : ""}</div>`;
     }).join("");
+    renderPicker(s);
+  }
+
+  // ---------- Perk picker ----------
+  // The dialog for one perk slot. "Can take" uses the values at that level-up after its skill points
+  // are spent, as the game does: requirements, the level, "below" limits and ranks left.
+  let pickL = null;
+  const dlg = () => $("#perkPick");
+  function pickOptions(s, L) {
+    const r = s.rows.find(x => x.L === L), b = s.b;
+    const used = {};
+    for (const [lv, pk] of Object.entries(b.picks)) if (pk?.perk && Number(lv) !== L) used[pk.perk] = (used[pk.perk] || 0) + 1;
+    return PERKS.map(p => {
+      const miss = [], chips = [];
+      const chip = (ok, text) => { chips.push(`<span class="req ${ok ? "ok" : ""}">${esc(text)}</span>`); if (!ok) miss.push(text); };
+      if (p.level > 1) chip(L >= p.level, `Level ${p.level}`);
+      for (const [k, n] of Object.entries(p.req?.special || {})) chip(r.spPre[k] >= n, `${SNAME[k]} ${n}`);
+      for (const [k, n] of Object.entries(p.req?.skills || {})) chip(r.skPre[k] >= n, `${k} ${n}`);
+      const mx = String(p.req?.other || "").match(/^(\w+) (?:below|less than) (\d+)/i);
+      const lim = mx && SPEC_LIMIT[mx[1].toLowerCase()];
+      if (lim) chip(r.spPre[lim] < Number(mx[2]), p.req.other);
+      else if (mx && mx[1].toLowerCase() === "level") chip(L < Number(mx[2]), p.req.other);
+      else if (p.req?.other) chips.push(`<span class="req txt">${esc(p.req.other)}</span>`);
+      const max = p.ranks || 1, had = used[p.name] || 0;
+      if (had >= max) miss.push(`all ${max} rank${max > 1 ? "s" : ""} taken`);
+      return { p, chips, miss, had, max, at: miss.length ? readyAt(s, p) : L };
+    });
+  }
+  function renderPicker(s) {
+    if (pickL === null || !dlg()?.open) return;
+    const L = pickL, cur = s.b.picks[L]?.perk;
+    const q = ($("#ppQ").value || "").trim().toLowerCase();
+    $("#ppAll").checked = !!st.ppAll;
+    let opts = pickOptions(s, L).filter(o => !q || [o.p.name, pdesc(o.p.name), o.p.effect, o.p.note].join(" ").toLowerCase().includes(q));
+    const can = opts.filter(o => !o.miss.length), cannot = opts.filter(o => o.miss.length)
+      .sort((a, b) => (a.at ?? 99) - (b.at ?? 99) || a.p.name.localeCompare(b.p.name));
+    $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take`;
+    const card = o => {
+      const info = INFO[o.p.name] || {}, no = o.miss.length > 0;
+      const rank = o.max > 1 ? `rank ${Math.min(o.had + 1, o.max)} of ${o.max}` : "";
+      const why = no ? `<span class="bad">needs ${esc(o.miss.join(", "))}${o.at ? `; this build meets it at level ${o.at}` : "; this build never meets it"}</span>` : "";
+      return `<button class="popt ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""}" data-act="choose" data-perk="${esc(o.p.name)}">
+        ${picon(o.p.name, 48) || `<div class="noicon"></div>`}<div style="min-width:0">
+        <div class="ptitle">${esc(o.p.name)} <small>${[o.p.name === cur ? "current pick" : "", rank, o.p.dlc].filter(Boolean).map(esc).join(" - ")}</small></div>
+        ${info.desc ? `<p class="desc">${esc(info.desc)}</p>` : ""}
+        ${o.p.effect && o.p.effect !== info.desc ? `<p class="eff"><b>Effect:</b> ${esc(o.p.effect)}</p>` : ""}
+        <div class="reqs">${o.chips.join("") || `<span class="muted">No requirements</span>`} ${why}</div></div></button>`;
+    };
+    $("#ppBody").innerHTML =
+      (cur ? `<div><button class="btn" data-act="choose" data-perk="">Clear this slot</button></div>` : "") +
+      `<h4>You can take at level ${L} (${can.length})</h4>` + (can.map(card).join("") || `<p class="muted">None${q ? " match the search" : ""}.</p>`) +
+      (st.ppAll ? `<h4>Not yet (${cannot.length}), by the level this build meets them</h4>` + (cannot.map(card).join("") || `<p class="muted">None.</p>`)
+        : cannot.length ? `<p class="muted">${cannot.length} more perk${cannot.length > 1 ? "s" : ""} need something this level lacks. Tick "Show perks you can't take yet" to see them.</p>` : "");
+  }
+  function openPicker(L) {
+    pickL = L;
+    $("#ppQ").value = "";
+    dlg().showModal();
+    renderPicker(render.sims[0]);
+    $("#ppBody").scrollTop = 0; dlg().scrollTop = 0;
+    $("#ppQ").focus();
+  }
+  function closePicker() {
+    if (dlg().open) dlg().close();
   }
 
   // ---------- Perks tab ----------
@@ -654,6 +790,16 @@
     if (!PL("perkList")) return;
     st.pl ||= { kind: "level", sort: "level", unmet: false };
     const cfg = st.pl;
+    // Level: perks you can take at or below that level. SPECIAL and skill: perks that require that stat or skill.
+    const lvls = [...new Set(B.perks.map(p => p.level || 1))].sort((a, b) => a - b);
+    const opt = (v, label, cur) => `<option value="${esc(v)}" ${String(cur ?? "") === String(v) ? "selected" : ""}>${esc(label)}</option>`;
+    PL("plLevel").innerHTML = opt("", "Any level", cfg.lvl) + lvls.map(n => opt(n, `Up to level ${n}`, cfg.lvl)).join("");
+    PL("plSpecial").innerHTML = opt("", "Any SPECIAL", cfg.spec) + opt("none", "No SPECIAL requirement", cfg.spec) + KEYS.map(k => opt(k, `Needs ${SNAME[k]}`, cfg.spec)).join("");
+    PL("plSkill").innerHTML = opt("", "Any skill", cfg.skill) + opt("none", "No skill requirement", cfg.skill) + SKILLS.map(k => opt(k, `Needs ${k}`, cfg.skill)).join("");
+    PL("plImpl").innerHTML = opt("", "Any implant", cfg.impl) + opt("bought", "Implants this build buys", cfg.impl) + opt("skipped", "Implants this build skips", cfg.impl);
+    const bought = x => { const key = IMPL_BY_NAME[x.p.name]; return key !== undefined && key !== null && s.b.implants?.[key] !== undefined; };
+    const implOk = x => !cfg.impl || (x.p.kind === "implant" && (cfg.impl === "bought" ? bought(x) : !bought(x)));
+    const hasReq = (obj, want) => !want || (want === "none" ? !Object.keys(obj || {}).length : (obj || {})[want] !== undefined);
     PL("perksBuild").textContent = s.b.name;
     const kinds = ["all", ...Object.keys(KIND_LABEL).filter(k => B.perks.some(p => p.kind === k))];
     PL("plKinds").innerHTML = kinds.map(k => `<button class="chip" data-plkind="${k}" aria-pressed="${cfg.kind === k}">${esc(k === "all" ? "All" : KIND_LABEL[k])}</button>`).join(" ");
@@ -661,9 +807,11 @@
     PL("plUnmet").setAttribute("aria-pressed", !!cfg.unmet);
     const taken = {};
     for (const [lv, pk] of Object.entries(s.b.picks)) if (pk?.perk) (taken[pk.perk] ||= []).push(Number(lv));
+    for (const { p, key } of IMPLANTS) if (key && s.b.implants?.[key] !== undefined) (taken[p.name] ||= []).push(Number(s.b.implants[key]));
     const q = (PL("plQ").value || "").trim().toLowerCase();
     let list = B.perks.map(p => ({ p, at: readyAt(s, p), info: INFO[p.name] || {} }))
-      .filter(x => (cfg.kind === "all" || x.p.kind === cfg.kind) && (!cfg.unmet || x.at === null)
+      .filter(x => (cfg.impl || cfg.kind === "all" || x.p.kind === cfg.kind) && implOk(x) && (!cfg.unmet || x.at === null)
+        && (!cfg.lvl || (x.p.level || 1) <= Number(cfg.lvl)) && hasReq(x.p.req?.special, cfg.spec) && hasReq(x.p.req?.skills, cfg.skill)
         && (!q || [x.p.name, x.info.desc, x.p.effect, x.p.note, x.p.dlc].join(" ").toLowerCase().includes(q)));
     const by = { level: (a, b) => (a.p.level || 0) - (b.p.level || 0) || a.p.name.localeCompare(b.p.name),
       name: (a, b) => a.p.name.localeCompare(b.p.name),
@@ -730,16 +878,10 @@
     const body = s.rows.map(r => {
       let perk = "";
       if (r.L >= 2 && r.L % 2 === 0) {
+        // Read-only: Your perks picks them. The cell names the perk, and its stat or skill.
         const pick = b.picks[r.L] || {};
-        const opts = PERKS.filter(p => p.level <= r.L).map(p => {
-          const miss = [...Object.entries(p.req?.special || {}).filter(([k, n]) => r.spPre[k] < n).map(([k, n]) => k + n),
-            ...Object.entries(p.req?.skills || {}).filter(([k, n]) => r.skPre[k] < n).map(([k, n]) => SHORT[k] + " " + n)];
-          return `<option value="${esc(p.name)}" ${p.name === pick.perk ? "selected" : ""}>${esc(p.name)}${miss.length ? " (needs " + esc(miss.join(", ")) + ")" : ""}</option>`;
-        }).join("");
-        perk = (pick.perk ? `<span title="${esc(pdesc(pick.perk))}">${picon(pick.perk, 24)}</span>` : "") +
-          `<select data-act="pick" data-l="${r.L}" title="${esc(pick.perk ? pdesc(pick.perk) : "Free perk slot")}"><option value="">-- free slot --</option>${opts}</select>`;
-        if (pick.perk === "Intense Training") perk += `<select data-act="pickStat" data-l="${r.L}">${KEYS.map(k => `<option ${k === pick.stat ? "selected" : ""}>${k}</option>`).join("")}</select>`;
-        if (pick.perk === "Tag!") perk += `<select data-act="pickSkill" data-l="${r.L}"><option value="">skill</option>${SKILLS.map(k => `<option ${k === pick.skill ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>`;
+        const sub = pick.perk === "Intense Training" && pick.stat ? ` (${SNAME[pick.stat]})` : pick.perk === "Tag!" && pick.skill ? ` (${pick.skill})` : "";
+        perk = pick.perk ? `<span title="${esc(pdesc(pick.perk))}">${picon(pick.perk, 24)}${esc(pick.perk + sub)}</span>` : `<span class="muted">free slot</span>`;
         if (r.unmet.length) perk += `<div class="bad">! ${esc(r.unmet.join(", "))}</div>`;
       }
       const spc = KEYS.map(k => `<td class="num sp ${prev && r.sp[k] !== prev.sp[k] ? "chg" : ""}">${r.sp[k]}</td>`).join("");
@@ -765,6 +907,7 @@
     renderEditor(sims[0]);
     renderImpact(sims[0]);
     renderGear(sims[0]);
+    renderImplants(sims[0]);
     renderPerkGrid(sims[0]);
     renderPerkList(sims[0]);
     renderTraitList(sims[0]);
@@ -779,6 +922,14 @@
   host.addEventListener("click", e => {
     const t = e.target.closest("[data-act]"); if (!t || t.tagName === "SELECT" || t.tagName === "INPUT") return;
     const b = active(), act = t.dataset.act;
+    if (act === "slot") return openPicker(Number(t.dataset.l));
+    if (act === "ppClose") return closePicker();
+    if (act === "choose") {
+      const L = pickL;
+      if (!t.dataset.perk) delete b.picks[L]; else if (b.picks[L]?.perk !== t.dataset.perk) b.picks[L] = { perk: t.dataset.perk };
+      closePicker(); keepScroll(() => {});
+      return host.querySelector(`.pslot[data-l="${L}"]`)?.focus({ preventScroll: true });
+    }
     keepScroll(() => {
       if (act === "select") st.active = t.dataset.id;
       if (act === "dup") { const c = JSON.parse(JSON.stringify(b)); c.id = uid(); c.name = b.name + " copy"; st.builds.push(c); st.compare = [...new Set([b.id, ...st.compare])]; st.active = c.id; }
@@ -803,6 +954,11 @@
       if (act === "cap") b.cap = Number(t.value);
       if (act === "tag") b.tags[Number(t.dataset.i)] = t.value;
       if (act === "implant") { b.implants ||= {}; if (t.value === "") delete b.implants[t.dataset.k]; else b.implants[t.dataset.k] = Math.max(1, Math.min(50, Number(t.value))); }
+      if (act === "skilledOn") b.skilled = t.checked ? { on: true, early: b.skilled?.early ?? 2, n: b.skilled?.n ?? 1, level: b.skilled?.level || 20 } : { ...(b.skilled || {}), on: false };
+      if (act === "skilledE") b.skilled.early = Math.max(0, Math.min(2, Number(t.value) || 0));
+      if (act === "skilledN") b.skilled.n = Math.max(0, Math.min(20, Number(t.value) || 0));
+      if (act === "skilledL") b.skilled.level = Math.max(1, Math.min(50, Number(t.value) || 20));
+      if (act === "implantBuy") { b.implants ||= {}; if (t.checked) b.implants[t.dataset.k] = 12; else delete b.implants[t.dataset.k]; }
       if (act === "divide") b.divide = t.checked ? { level: 30, stat: "S" } : null;
       if (act === "divideL") b.divide.level = Math.max(1, Math.min(50, Number(t.value) || 30));
       if (act === "divideS") b.divide.stat = t.value;
@@ -843,7 +999,15 @@
     if (e.target.id === "plUnmet") { st.pl.unmet = !st.pl.unmet; save(); renderPerkList(render.sims[0]); }
   });
   PL("plSort")?.addEventListener("change", e => { st.pl.sort = e.target.value; save(); renderPerkList(render.sims[0]); });
+  for (const [id, key] of [["plLevel", "lvl"], ["plSpecial", "spec"], ["plSkill", "skill"], ["plImpl", "impl"]])
+    PL(id)?.addEventListener("change", e => { st.pl[key] = e.target.value; save(); renderPerkList(render.sims[0]); });
   PL("plQ")?.addEventListener("input", () => renderPerkList(render.sims[0]));
+  $("#ppQ").addEventListener("input", () => renderPicker(render.sims[0]));
+  $("#ppAll").addEventListener("change", e => { st.ppAll = e.target.checked; save(); renderPicker(render.sims[0]); });
+  // Escape or Close: hand focus back to the slot that opened the picker.
+  $("#perkPick").addEventListener("close", () => { host.querySelector(`.pslot[data-l="${pickL}"]`)?.focus({ preventScroll: true }); });
+  // A click on the backdrop (outside the dialog box) closes it.
+  $("#perkPick").addEventListener("click", e => { if (e.target === e.currentTarget) closePicker(); });
 
   render();
 })();

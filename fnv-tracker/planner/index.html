@@ -165,7 +165,7 @@
   .mech li { margin: 0 0 8px; }
   .mech .src { color: var(--muted); font-size: 12px; }
   .mech h3 { margin: 10px 0 6px; font-size: 14px; }
-  #plSort { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
+  #plSort, .plf { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
   /* Gear for SPECIAL */
   .gearsum { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin-bottom: 8px; }
   .gearsum .note { flex-basis: 100%; margin: 0; }
@@ -195,6 +195,39 @@
   .pcard h4 { margin: 0; font-size: 13.5px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
   .pcard h4 small { color: var(--muted); font-weight: 500; }
   .pcard p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  /* Your perks: each card is a button that opens the perk picker for its level. */
+  .pcard { padding: 0; display: block; }
+  .pcard .pslot { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 8px 10px; cursor: pointer; border-radius: 10px; width: 100%; min-width: 0; }
+  .pcard .pslot:hover { background: var(--panel-2); }
+  .pcard .pslot.static { cursor: default; }
+  .pcard .pslot.static:hover { background: none; }
+  .pcard .pextra input[type=number] { width: 56px; padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .pcard .pextra label { margin-right: 10px; }
+  .subh { font-size: 14px; margin: 14px 0 6px; color: var(--muted); }
+  .pcard .pslot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pcard.free .pslot h4 { color: var(--accent); }
+  .pcard .pextra { padding: 0 10px 8px 70px; font-size: 12.5px; }
+  .pcard .pextra select { padding: 3px 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 12.5px; }
+  .ppick { width: min(860px, 94vw); max-height: 88vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+  .ppick::backdrop { background: rgba(0, 0, 0, .45); }
+  .pphead { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .pphead h3 { margin: 0; font-size: 16px; flex: 1 1 auto; }
+  .pphead .search { flex: 1 1 260px; }
+  .ppall { font-size: 13px; color: var(--muted); }
+  .ppbody { padding: 10px 14px 14px; display: grid; gap: 8px; }
+  .ppbody h4 { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .popt { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .popt:hover { border-color: var(--accent); }
+  .popt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .popt.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .popt.no { border-style: dashed; }
+  .popt.no .ptitle { color: var(--muted); }
+  .popt .ptitle { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+  .popt .ptitle small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .popt .desc { margin: 2px 0; font-size: 13px; }
+  .popt .eff { margin: 0 0 3px; font-size: 12.5px; color: var(--muted); }
+  .popt .reqs { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+  .popt .noicon { width: 48px; height: 48px; border-radius: 6px; background: #1d241c; }
   #timeline td.perk img.picon { margin-right: 4px; }
 
   /* Planner. Series colors: categorical slots 1-3, validated all-pairs on this page's surfaces
@@ -333,14 +366,27 @@
       <summary><h2>Spending skill points</h2></summary>
       <div class="editor" id="spend"></div>
     </details>
-    <details class="sec" data-sec="timeline" open>
-      <summary><h2>Level by level <small>pick perks here; SPECIAL changes are highlighted; green cells have reached 100</small></h2></summary>
-      <div class="tbl"><table id="timeline"></table></div>
+    <details class="sec" data-sec="implants" open>
+      <summary><h2>Implants <small id="implSum"></small></h2></summary>
+      <div id="implants"></div>
     </details>
     <details class="sec" data-sec="yourperks" open>
       <summary><h2>Your perks <small id="perkSum"></small></h2></summary>
       <div class="perkgrid" id="perkGrid"></div>
     </details>
+    <details class="sec" data-sec="timeline" open>
+      <summary><h2>Level by level <small>every level-up for reference; SPECIAL changes are highlighted; green cells have reached 100</small></h2></summary>
+      <div class="tbl"><table id="timeline"></table></div>
+    </details>
+    <dialog class="ppick" id="perkPick" aria-labelledby="ppTitle">
+      <div class="pphead">
+        <h3 id="ppTitle"></h3>
+        <button class="btn" data-act="ppClose">Close</button>
+        <input class="search" id="ppQ" type="search" placeholder="Search name, description or effect" aria-label="Search perks">
+        <label class="ppall"><input type="checkbox" id="ppAll"> Show perks you cannot take yet</label>
+      </div>
+      <div class="ppbody" id="ppBody"></div>
+    </dialog>
     <div class="tip" id="tip" hidden></div>
   </section>
 
@@ -349,6 +395,10 @@
     <div class="controls" id="plControls">
       <input class="search" id="plQ" type="search" placeholder="Search name, description or effect">
       <span id="plKinds"></span>
+      <select id="plLevel" class="plf" aria-label="Filter by level"></select>
+      <select id="plSpecial" class="plf" aria-label="Filter by SPECIAL requirement"></select>
+      <select id="plSkill" class="plf" aria-label="Filter by skill requirement"></select>
+      <select id="plImpl" class="plf" aria-label="Filter implants"></select>
       <select id="plSort" aria-label="Sort"><option value="level">By level</option><option value="name">By name</option><option value="ready">By ready level</option></select>
       <button class="chip" id="plUnmet" aria-pressed="false">Not reachable only</button>
     </div>
@@ -357,7 +407,7 @@
   </section>
 
   <section id="traitsTab" hidden>
-    <p class="sub">You choose up to two traits, or none, on the creation screen. Each one has a benefit and a cost. The Old World Blues Sink Auto-Doc lets you change your traits once, later in the game; removing Small Frame there takes back its Agility point. A highlighted card is a trait of the active build, <b id="traitsBuild"></b>. The Recommended plan takes Small Frame and Wild Wasteland.</p>
+    <p class="sub">You choose up to two traits, or none, on the creation screen. Each one has a benefit and a cost. The Old World Blues Sink Auto-Doc lets you change your traits later in the game, as often as you like; removing Small Frame there takes back its Agility point. A highlighted card is a trait of the active build, <b id="traitsBuild"></b>. The Recommended plan takes Small Frame and Wild Wasteland.</p>
     <div class="perklist" id="traitList"></div>
   </section>
 
@@ -414,6 +464,8 @@
           <div class="src">The 13 magazine records (for example MagazineNVSpeech 0EC4AE: four effects, 10 or 20 points for 60 or 180 seconds, by perk).</div></li>
         <li><b>Logan's Loophole.</b> XP stops at level 30, and level-ups past 30 give no skill points. The planner caps the build at 30. Chems also last twice as long and never addict.
           <div class="src">OldWorldBlues.esm 01276E: Adjust Experience Points x0 at level 30, Adjust Gained Skill Points set to 0 above 30.</div></li>
+        <li><b>Luck.</b> Each skill gets Luck x 0.5, rounded up, so Luck 9 and 10 both give +5 and Luck 7 and 8 both give +4. Critical chance is your current Luck in percent, so Lucky Shades count and 10 beats 9 by one point. Two casino games read your current Luck when they open. The slots roll 0 to 100 and add 10 x (Luck - 5) without the sign; past 100 they nudge the reels toward a win above Luck 5, or toward a loss below it, so Luck 10 nudges half the spins and Luck 9 two in five. Roulette only checks whether Luck is above, at or below 5. The blackjack table stores your Luck and never reads it. No dialogue check asks for more than Luck 7, and no perk for more than 6.
+          <div class="src">FalloutNV.exe 1.4.0.525: skill formula at 0x643C20 (fAVDSkillLuckBonusMult 0.5, rounded up at 0xEC9E10); critical chance at 0x643B10 (fAVDCritLuckBase 0, fAVDCritLuckMult 1; FalloutNV.esm sets only the base, to 0); SlotMachineMenu at 0x7C58F0 (Luck at +0xC8); RouletteMenu at 0x7BF670 (Luck at +0x3FF4); BlackJackMenu stores Luck at 0x733C3A and no code reads it.</div></li>
       </ul>
       <h3>Noted, not modelled</h3>
       <ul class="mech">
@@ -421,11 +473,13 @@
           <div class="src">ALCH records (Beer, Whiskey, Moonshine, NVDLC02WastelandTequila): each Intelligence effect has the condition HasPerk Whiskey Rose (15C60D) not 1; WithdrawalAlcohol 06698C has the same condition.</div></li>
         <li><b>Hardcore needs and radiation.</b> Dehydration lowers Endurance, Perception and, at 600, Intelligence. Starvation lowers Strength, Charisma and Perception. Sleep deprivation lowers Agility, Endurance and, from 400, Intelligence. Radiation sickness lowers Endurance, Agility and Strength. They are diseases, not abilities, so they lower dialogue checks only. Eat, drink, sleep and clear rads before a SPECIAL check.
           <div class="src">SPEL Dehydration200 to 800, Starvation200 to 800, SleepDeprivation200 to 800, Radiation200 to 800 (spell type 1).</div></li>
+        <li><b>Skilled stacking (Old World Blues).</b> The Skilled trait's effect script, NVDLC03TraitSkilledBESCRIPT, runs <code>ModActorValue</code> +5 on all 13 skills once and has no finish block, so removing the trait keeps the bonus. The Sink Auto-Doc psych eval (INFO 012C9E, conditioned only on talking to the Auto-Doc) removes every trait and opens the trait menu; its once-only flag guards the warning popup, not the eval. Re-picking Skilled on each eval adds +5 again. Doc Mitchell's Rebuild Character (SCPT VCG04ActivatorScript) removes Skilled and resets base skills with <code>SetAV</code>, which leaves the modifier, so a pick there stacks too. The Fallout Wiki's Bugs section lists the three picks (creation, rebuild, the Sink) and says version 1 of YUP fixes the bug. The planner's "Skilled stacking glitch" toggle models it.
+          <div class="src">SCPT NVDLC03TraitSkilledBESCRIPT; INFO 012C9E and SCPT NVDLC03SinkAutoDocSCRIPT in OldWorldBlues.esm; SCPT VCG04ActivatorScript in FalloutNV.esm; Fallout Wiki, Skilled (Fallout: New Vegas), Bugs.</div></li>
         <li><b>Crippled limbs and withdrawal.</b> A crippled head gives -4 Perception; Small Frame makes limbs cripple 25% sooner. Chem withdrawal lowers current SPECIAL, for example Mentats -1 Intelligence and -1 Perception. Both hit checks, never perks.
           <div class="src">HeadCrippleEffect 067572 (conditioned ability); Withdrawal* spells (type 10); Small Frame perk 135EC6 (Adjust Limb Damage x1.25).</div></li>
         <li><b>Conditional bonuses.</b> Night Person (+2 Intelligence and Perception at night), Solar Powered (+2 Strength by day), Walker Instinct (+1 Perception and Agility outdoors), Alertness (+2 Perception while crouched), Spineless and Reinforced Spine (+1 and +2 Strength), and the Early Bird, Claustrophobia, Hoarder and Hot Blooded traits all carry conditions. They help or hurt checks, never perk requirements.
           <div class="src">The perks' ability spells, each with a condition (OldWorldBlues.esm 014B1F for Reinforced Spine).</div></li>
-        <li><b>Sink Auto-Doc.</b> It changes your traits once. Its implants C-13 (8,000 caps), M-5 (10,000), Y-3 (12,000) and Y-7 (20,000) change no SPECIAL or skill and take no Usanagi slot. The wiki reports a Skilled exploit: remove Skilled there and its +5 stays, while its XP cost goes. The planner keeps your creation traits for the whole run.
+        <li><b>Sink Auto-Doc.</b> Its psych eval lets you change your traits, and you can repeat it (see Skilled stacking). Its implants C-13 (8,000 caps), M-5 (10,000), Y-3 (12,000) and Y-7 (20,000) change no SPECIAL or skill and take no Usanagi slot. The wiki reports a Skilled exploit: remove Skilled there and its +5 stays, while its XP cost goes. The planner keeps your creation traits for the whole run.
           <div class="src"><a href="https://fallout.wiki/wiki/Sink_Auto-Doc" target="_blank" rel="noopener">Independent Fallout Wiki: Sink Auto-Doc</a>; no Old World Blues script touches nImplantsInstalled.</div></li>
         <li><b>Challenge and companion perks.</b> None raises your permanent SPECIAL or a skill. The only skill ability among them is In My Footsteps (Dead Money, +10 Sneak), which the planner leaves out.
           <div class="src">Every non-level PERK record in the five masters, with its ability spells.</div></li>

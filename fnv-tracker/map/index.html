@@ -1,0 +1,444 @@
+<!doctype html>
+<!-- Fallout: New Vegas route map. It draws the playthrough plans from ../guide.js on the
+     game's world map: each step's `at` places, numbered in plan order. map-data.js and
+     worldmap.jpg come from build_map.py; the image stays local. Step ticks share the
+     playthrough page's store. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: New Vegas Route Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c-5 0-9 4-9 9 0 7 9 17 9 17s9-10 9-17c0-5-4-9-9-9z' fill='%23a0522d'/%3E%3Ccircle cx='16' cy='12' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #a0522d; --accent-soft: #a0522d1c; --accent-2: #2f6b8f; --accent-2-soft: #2f6b8f1c;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c; --warn: #b42318;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+    --map-filter: sepia(.55) saturate(1.3) brightness(1.15) contrast(1.05);
+    --pin: #c4511c; --pin-done: #3d8a5a; --pin-ink: #fff; --route: #e0662c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+      --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+      --map-filter: sepia(.5) saturate(1.2) brightness(.85) contrast(1.1);
+      --pin: #f08a4b; --pin-done: #5cc186; --pin-ink: #1c1516; --route: #f7a76c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+    --ok: #5cc186; --ok-soft: #5cc18620; --warn: #ff7b72;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    --map-filter: sepia(.5) saturate(1.2) brightness(.85) contrast(1.1);
+    --pin: #f08a4b; --pin-done: #5cc186; --pin-ink: #1c1516; --route: #f7a76c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); flex-wrap: wrap; }
+  .seg button { border: 0; background: none; color: var(--muted); padding: 7px 12px; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tog { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .tog input { accent-color: var(--accent); }
+  .meta { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  .mapbox { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  #map { display: block; width: 100%; height: min(82vh, 900px); touch-action: none; cursor: grab; background: #2a2320; user-select: none; }
+  #map.drag { cursor: grabbing; }
+  #map image { filter: var(--map-filter); }
+  .zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 4px; }
+  .zoom button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 17px; line-height: 1; box-shadow: var(--shadow); }
+  .zoom button:hover { border-color: var(--accent); }
+  .missing { padding: 40px 20px; text-align: center; color: var(--muted); }
+  .missing code { background: var(--panel-2); padding: 2px 6px; border-radius: 5px; }
+
+  /* Map marks. Sizes are in screen pixels: the script rescales them with the zoom. */
+  .place circle { fill: #fff8; stroke: #0008; }
+  .place text, .pin text.name { paint-order: stroke; stroke: #000c; fill: #fff; font-weight: 600; pointer-events: none; }
+  .place text { fill: #f3e9df; font-weight: 500; }
+  .route { fill: none; stroke: var(--route); stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+  .route.dim { opacity: .25; }
+  .pin { cursor: pointer; }
+  .pin circle { fill: var(--pin); stroke: #fff; }
+  .pin.done circle { fill: var(--pin-done); }
+  .pin.dim { opacity: .3; }
+  .pin.sel circle { stroke: #ffe082; }
+  .pin text.num { fill: var(--pin-ink); font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+  .tip { position: absolute; z-index: 5; max-width: 320px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 12px; font-size: 13px; pointer-events: none; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .tip ol { margin: 4px 0 0; padding-left: 0; list-style: none; }
+  .tip li { margin: 2px 0; }
+  .tip .n { display: inline-block; min-width: 22px; font-weight: 700; color: var(--accent); }
+  .tip .approx { color: var(--muted); font-size: 12px; }
+
+  .side { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 4px 14px 12px; max-height: min(82vh, 900px); overflow-y: auto; }
+  .stage { margin-top: 12px; }
+  .stage h3 { margin: 0 0 4px; font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+  .stage h3 small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .stage h3:hover { color: var(--accent); }
+  .stage.sel h3 { color: var(--accent); }
+  .snote { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+  ul.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  ul.steps li { display: grid; grid-template-columns: 26px 18px 1fr; gap: 4px; align-items: start; font-size: 13px; padding: 3px 4px; border-radius: 6px; }
+  ul.steps li.sel { background: var(--accent-soft); }
+  ul.steps li.done .t { color: var(--muted); text-decoration: line-through; }
+  ul.steps .n { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; text-align: right; padding-right: 2px; }
+  ul.steps li.done .n { color: var(--ok); }
+  ul.steps input { margin: 3px 0 0; accent-color: var(--accent); }
+  .places { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .places button { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); border-radius: 999px; padding: 0 8px; font-size: 12px; }
+  .places button:hover { border-color: var(--accent); color: var(--accent); }
+  .hub { margin: 14px 0 0; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; color: var(--muted); }
+  .hub b { color: var(--accent); }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fallout: New Vegas <span>Route Map</span></h1>
+      <p class="sub">The playthrough route on the game's own world map. Numbers follow the plan's steps; ticks are shared with the Playthrough page.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="../">Achievements</a>
+      <a class="btn" href="../playthrough/index.html">Playthrough</a>
+      <a class="btn" href="../planner/index.html">Build</a>
+      <a class="btn" href="../items/index.html">Items</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div id="tabs"></div>
+    <label class="tog"><input type="checkbox" id="optPlaces"> All map markers</label>
+    <label class="tog"><input type="checkbox" id="optRoute" checked> Route line</label>
+    <label class="tog"><input type="checkbox" id="optHide"> Hide done steps</label>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <div class="layout">
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="World map of the Mojave with the route"></svg>
+      <div class="zoom">
+        <button id="zin" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="zout" title="Zoom out" aria-label="Zoom out">-</button>
+        <button id="zfit" title="Whole route" aria-label="Show the whole route">&#9634;</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="side" id="side"></div>
+  </div>
+  <div class="foot">Drag to pan, scroll to zoom. Click a numbered pin to find its steps, a place button to find it on the map,
+    and a stage heading to show only that stage. The page opens on the next stage; the square button shows the whole route. Places come from the game's map markers. Freeside, the Strip and Vault 3
+    lie in their own worldspaces, so their pins are approximate. The faction branches after the hub save all end at Hoover Dam.</div>
+</div>
+
+<script src="../guide.js"></script>
+<script src="../steam_status.js"></script>
+<script src="map-data.js"></script>
+<script>
+(() => {
+  const G = window.GUIDE || { achievements: {} };
+  const D = window.FNV_MAP;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const NS = "http://www.w3.org/2000/svg";
+
+  // One browser store with the achievement and playthrough pages: theme, manual marks, plan ticks and the plan tab.
+  const LS = G.storageKey || "tracker-" + (G.appid || "game");
+  const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+  let store = Object.assign({ plan: {}, planTab: null, manual: {} }, load());
+  const save = fields => { const fresh = load(); for (const f of fields) fresh[f] = store[f]; try { localStorage.setItem(LS, JSON.stringify(fresh)); } catch {} };
+  const MS = "fnv-map-v1";  // this page's own view options
+  const opt = Object.assign({ places: false, route: true, hide: false }, (() => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch { return {}; } })());
+  const saveOpt = () => { try { localStorage.setItem(MS, JSON.stringify(opt)); } catch {} };
+  if (store.theme) document.documentElement.dataset.theme = store.theme;
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    store.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = store.theme; save(["theme"]);
+  });
+
+  if (!D) {
+    $("#mapbox").innerHTML = `<div class="missing">map-data.js is missing. Run <code>py -I fnv-tracker/map/build_map.py</code> once.</div>`;
+    return;
+  }
+  const PLACE = {};
+  for (const [name, x, y, approx] of D.markers) PLACE[name] = { name, x, y, approx: !!approx };
+
+  // Achievement state, as on the playthrough page: Steam unlocks or a manual mark.
+  function doneApis() {
+    const done = new Set(Object.keys(store.manual || {}).filter(k => store.manual[k]));
+    for (const a of window.STEAM?.achievements || []) if (a.unlocked) done.add(a.api);
+    return done;
+  }
+
+  const PLANS = (G.plans || []).filter(p => p && p.id && Array.isArray(p.stages) && p.stages.length);
+  const curPlan = () => PLANS.find(p => p.id === store.planTab) || PLANS.find(p => p.id === "maxbuild") || PLANS[0];
+  const asStep = s => typeof s === "string" ? { text: s, ach: [], at: [] } : { text: s?.text || "", ach: s?.ach || [], at: Array.isArray(s?.at) ? s.at : [] };
+
+  // The plan as numbered steps. Only steps with places get a number.
+  function model(plan) {
+    const checked = store.plan[plan.id] || {};
+    const unlocked = doneApis();
+    const stages = [];
+    let n = 0;
+    plan.stages.forEach((st, si) => {
+      const name = st.save || st.title;
+      if (st.save) { stages.push({ si, name, save: true, note: st.note, steps: [] }); return; }
+      if (st.branches) { stages.push({ si, name, branches: st.branches.map(b => b.title), note: st.note, steps: [] }); return; }
+      const steps = (st.steps || []).map(asStep).map(s => {
+        const key = `${name}|${s.text}`;
+        const done = !!checked[key] || (s.ach.length > 0 && s.ach.every(k => unlocked.has(k)));
+        const at = s.at.filter(p => PLACE[p]);
+        return { ...s, key, done, at, n: at.length ? ++n : null, si };
+      });
+      stages.push({ si, name, note: st.note, run: st.run, steps });
+    });
+    return stages;
+  }
+
+  // ---------- Map view: an SVG whose viewBox pans and zooms ----------
+  const svg = $("#map");
+  const S = D.size;
+  let view = { x: 0, y: 0, w: S, h: S };
+  let selStage = null, selPlace = null, selStep = null;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  el("image", { href: D.image, x: 0, y: 0, width: S, height: S, preserveAspectRatio: "none" }, svg)
+    .addEventListener("error", () => { $("#mapbox").insertAdjacentHTML("afterbegin", `<div class="missing">${esc(D.image)} is missing. Run <code>py -I fnv-tracker/map/build_map.py</code>; the image stays local.</div>`); });
+  const gPlaces = el("g", { class: "places-layer" }, svg);
+  const gRoute = el("g", {}, svg);
+  const gPins = el("g", {}, svg);
+
+  const box = () => svg.getBoundingClientRect();
+  // Keep the viewBox at the element's aspect ratio, centered on the requested box.
+  function setView(x, y, w, h) {
+    const r = box(), aspect = r.width / Math.max(1, r.height);
+    if (w / h > aspect) { const nh = w / aspect; y -= (nh - h) / 2; h = nh; } else { const nw = h * aspect; x -= (nw - w) / 2; w = nw; }
+    const maxW = S * 1.4;
+    if (w > maxW) { const k = maxW / w; x += (w - maxW) / 2; y += (h - h * k) / 2; w = maxW; h *= k; }
+    view = { x, y, w, h };
+    svg.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+    scaleMarks();
+  }
+  // Marks keep a constant screen size: unit = map units per screen pixel.
+  function scaleMarks() {
+    const u = view.w / Math.max(1, box().width);
+    svg.style.setProperty("--u", u);
+    for (const c of svg.querySelectorAll(".pin circle")) { c.setAttribute("r", 11 * u); c.setAttribute("stroke-width", 2 * u); }
+    for (const t of svg.querySelectorAll(".pin text.num")) t.setAttribute("font-size", 11 * u);
+    for (const t of svg.querySelectorAll(".pin text.name")) { t.setAttribute("font-size", 12.5 * u); t.setAttribute("x", +t.dataset.x + 15 * u); t.setAttribute("y", +t.dataset.y + 4 * u); t.setAttribute("stroke-width", 3 * u); }
+    for (const c of svg.querySelectorAll(".place circle")) { c.setAttribute("r", 3 * u); c.setAttribute("stroke-width", u); }
+    for (const t of svg.querySelectorAll(".place text")) { t.setAttribute("font-size", 11 * u); t.setAttribute("x", +t.dataset.x + 6 * u); t.setAttribute("y", +t.dataset.y + 4 * u); t.setAttribute("stroke-width", 2.5 * u); }
+    for (const p of svg.querySelectorAll(".route")) p.setAttribute("stroke-width", (p.classList.contains("dim") ? 2 : 3) * u);
+  }
+  function fit(points, pad = 60) {
+    if (!points.length) { setView(0, 0, S, S); return; }
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const r = box(), u = Math.max((Math.max(...xs) - Math.min(...xs)) / r.width, (Math.max(...ys) - Math.min(...ys)) / r.height, .35);
+    const p = pad * Math.max(u, .35);
+    setView(Math.min(...xs) - p, Math.min(...ys) - p, Math.max(...xs) - Math.min(...xs) + 2 * p, Math.max(...ys) - Math.min(...ys) + 2 * p);
+  }
+  function zoomAt(k, cx, cy) {
+    const w = view.w / k, h = view.h / k;
+    if (w < 120 || w > S * 1.4) return;
+    setView(cx - (cx - view.x) / k, cy - (cy - view.y) / k, w, h);
+  }
+  const toMap = (ev) => { const r = box(); return { x: view.x + (ev.clientX - r.left) / r.width * view.w, y: view.y + (ev.clientY - r.top) / r.height * view.h }; };
+  svg.addEventListener("wheel", ev => { ev.preventDefault(); const p = toMap(ev); zoomAt(ev.deltaY < 0 ? 1.25 : 0.8, p.x, p.y); }, { passive: false });
+  let drag = null;
+  svg.addEventListener("pointerdown", ev => {
+    if (ev.target.closest(".pin")) return;
+    drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y, moved: false };
+    svg.setPointerCapture(ev.pointerId); svg.classList.add("drag");
+  });
+  svg.addEventListener("pointermove", ev => {
+    if (!drag) return;
+    const r = box(), dx = (ev.clientX - drag.x) / r.width * view.w, dy = (ev.clientY - drag.y) / r.height * view.h;
+    if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > 3) drag.moved = true;
+    view.x = drag.vx - dx; view.y = drag.vy - dy;
+    svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  });
+  const endDrag = () => { if (drag && !drag.moved) select({}); drag = null; svg.classList.remove("drag"); };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", () => { drag = null; svg.classList.remove("drag"); });
+  const center = () => ({ x: view.x + view.w / 2, y: view.y + view.h / 2 });
+  $("#zin").addEventListener("click", () => { const c = center(); zoomAt(1.5, c.x, c.y); });
+  $("#zout").addEventListener("click", () => { const c = center(); zoomAt(1 / 1.5, c.x, c.y); });
+  $("#zfit").addEventListener("click", () => { select({}); fitRoute(); });
+
+  // ---------- Drawing ----------
+  let M = [];  // the current plan's stages
+  // Pins: one per place, listing every step that names it.
+  function pinsFor(stages) {
+    const pins = new Map();
+    for (const st of stages) for (const s of st.steps) for (const p of s.at) {
+      if (!pins.has(p)) pins.set(p, { place: PLACE[p], steps: [] });
+      pins.get(p).steps.push(s);
+    }
+    return pins;
+  }
+  function visibleSteps(st) { return st.steps.filter(s => s.n && !(opt.hide && s.done)); }
+
+  function draw() {
+    gPlaces.innerHTML = gRoute.innerHTML = gPins.innerHTML = "";
+    if (opt.places) {
+      for (const p of Object.values(PLACE)) {
+        const g = el("g", { class: "place" }, gPlaces);
+        el("circle", { cx: p.x, cy: p.y }, g);
+        const t = el("text", { "data-x": p.x, "data-y": p.y }, g); t.textContent = p.name;
+      }
+    }
+    // The route: every visible step's places in plan order, one line per stage.
+    const routeStages = M.filter(st => st.steps.length);
+    if (opt.route) {
+      for (const st of routeStages) {
+        const pts = [];
+        for (const s of visibleSteps(st)) for (const p of s.at) {
+          const q = PLACE[p];
+          if (!pts.length || pts[pts.length - 1] !== q) pts.push(q);
+        }
+        if (pts.length > 1) el("polyline", { class: "route" + (selStage !== null && selStage !== st.si ? " dim" : ""), points: pts.map(p => `${p.x},${p.y}`).join(" ") }, gRoute);
+      }
+    }
+    const shown = M.map(st => ({ ...st, steps: visibleSteps(st) }));
+    const pins = pinsFor(shown);
+    // Draw later pins first, so the earliest number sits on top where pins overlap.
+    for (const [name, pin] of [...pins].reverse()) {
+      const first = pin.steps[0];
+      const done = pin.steps.every(s => s.done);
+      const inStage = selStage === null || pin.steps.some(s => s.si === selStage);
+      const sel = selPlace === name || (selStep && pin.steps.includes(selStep));
+      const g = el("g", { class: `pin${done ? " done" : ""}${inStage ? "" : " dim"}${sel ? " sel" : ""}`, "data-place": name, tabindex: 0, role: "button",
+        "aria-label": `${name}: steps ${pin.steps.map(s => s.n).join(", ")}` }, gPins);
+      el("circle", { cx: pin.place.x, cy: pin.place.y }, g);
+      const num = el("text", { class: "num", x: pin.place.x, y: pin.place.y }, g);
+      num.textContent = pin.steps.length > 1 ? `${first.n}+` : first.n;
+      if (sel || (selStage !== null && inStage)) { const t = el("text", { class: "name", "data-x": pin.place.x, "data-y": pin.place.y }, g); t.textContent = name; }
+    }
+    scaleMarks();
+  }
+
+  function renderSide() {
+    const plan = curPlan();
+    let html = plan.note ? `<p class="snote" style="margin-top:12px">${esc(plan.note)}</p>` : "";
+    for (const st of M) {
+      if (st.save) { html += `<div class="hub"><b>${esc(st.name)}</b>${st.note ? ` - ${esc(st.note)}` : ""}</div>`; continue; }
+      if (st.branches) { html += `<div class="stage"><h3>${esc(st.name)}</h3><p class="snote">${esc(st.branches.join(", "))}. ${esc(st.note || "")}</p></div>`; continue; }
+      const numbered = st.steps.filter(s => s.n);
+      const doneN = numbered.filter(s => s.done).length;
+      html += `<div class="stage${selStage === st.si ? " sel" : ""}" data-stage="${st.si}">
+        <h3 data-stagehead="${st.si}" title="Show only this stage">${st.run ? esc(st.run) + ": " : ""}${esc(st.name)} <small>${numbered.length ? `${doneN}/${numbered.length} map steps` : "no map steps"}</small></h3>
+        ${st.note ? `<p class="snote">${esc(st.note)}</p>` : ""}
+        <ul class="steps">${st.steps.filter(s => !(opt.hide && s.done)).map(s => `
+          <li class="${s.done ? "done" : ""}${s === selStep || (selPlace && s.at.includes(selPlace)) ? " sel" : ""}" data-key="${esc(s.key)}">
+            <span class="n">${s.n ?? ""}</span>
+            <input type="checkbox" data-step="${esc(s.key)}" ${s.done ? "checked" : ""} aria-label="Done">
+            <span><span class="t">${esc(s.text)}</span>${s.at.length ? `<span class="places">${s.at.map(p => `<button data-goto="${esc(p)}" data-skey="${esc(s.key)}">${esc(p)}${PLACE[p].approx ? " (approx.)" : ""}</button>`).join("")}</span>` : ""}</span>
+          </li>`).join("")}</ul></div>`;
+    }
+    $("#side").innerHTML = html;
+  }
+
+  function render(refit) {
+    const plan = curPlan();
+    M = model(plan);
+    $("#tabs").innerHTML = PLANS.length > 1 ? `<div class="seg">${PLANS.map(p => `<button data-plan="${esc(p.id)}" aria-pressed="${p === plan}">${esc(p.label || p.id)}</button>`).join("")}</div>` : "";
+    const all = M.flatMap(st => st.steps.filter(s => s.n));
+    const places = new Set(all.flatMap(s => s.at));
+    $("#meta").textContent = `${all.filter(s => s.done).length} of ${all.length} map steps done, ${places.size} places`;
+    draw(); renderSide();
+    if (refit) fitRoute();
+  }
+  function fitRoute() {
+    const steps = M.filter(st => selStage === null || st.si === selStage).flatMap(st => visibleSteps(st));
+    fit([...new Set(steps.flatMap(s => s.at))].map(p => PLACE[p]));
+  }
+
+  function select({ stage = null, place = null, step = null }) {
+    selStage = stage; selPlace = place; selStep = step;
+    draw(); renderSide();
+  }
+  function showTip(pinEl, name) {
+    const pin = pinsFor(M.map(st => ({ ...st, steps: visibleSteps(st) }))).get(name);
+    if (!pin) return;
+    const tip = $("#tip"), r = box(), mb = $("#mapbox").getBoundingClientRect();
+    const px = (pin.place.x - view.x) / view.w * r.width + (r.left - mb.left), py = (pin.place.y - view.y) / view.h * r.height + (r.top - mb.top);
+    tip.innerHTML = `<b>${esc(name)}</b>${pin.place.approx ? `<span class="approx">Approximate: a separate worldspace</span>` : ""}
+      <ol>${pin.steps.map(s => `<li><span class="n">${s.n}</span>${s.done ? "&#10003; " : ""}${esc(s.text)}</li>`).join("")}</ol>`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = Math.min(Math.max(8, px + 16), mb.width - tw - 8) + "px";
+    tip.style.top = Math.min(Math.max(8, py - th / 2), mb.height - th - 8) + "px";
+  }
+  gPins.addEventListener("pointerover", ev => { const g = ev.target.closest(".pin"); if (g) showTip(g, g.dataset.place); });
+  gPins.addEventListener("pointerout", ev => { if (!ev.relatedTarget?.closest?.(".pin")) $("#tip").hidden = true; });
+  gPins.addEventListener("focusin", ev => { const g = ev.target.closest(".pin"); if (g) showTip(g, g.dataset.place); });
+  gPins.addEventListener("focusout", () => { $("#tip").hidden = true; });
+  const pickPin = name => {
+    select({ place: name });
+    const row = $("#side li.sel"); if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  gPins.addEventListener("click", ev => { const g = ev.target.closest(".pin"); if (g) pickPin(g.dataset.place); });
+  gPins.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.closest(".pin")) { ev.preventDefault(); pickPin(ev.target.closest(".pin").dataset.place); } });
+
+  $("#tabs").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-plan]"); if (!b) return;
+    store.planTab = b.dataset.plan; save(["planTab"]); selStage = selPlace = selStep = null; render(true);
+  });
+  $("#side").addEventListener("click", ev => {
+    const go = ev.target.closest("[data-goto]");
+    if (go) {
+      const s = M.flatMap(st => st.steps).find(x => x.key === go.dataset.skey) || null;
+      select({ place: go.dataset.goto, step: s });
+      const p = PLACE[go.dataset.goto], w = Math.min(view.w, 500);
+      setView(p.x - w / 2, p.y - w / 2, w, w);
+      return;
+    }
+    const h = ev.target.closest("[data-stagehead]");
+    if (h) { const si = +h.dataset.stagehead; select({ stage: selStage === si ? null : si }); fitRoute(); }
+  });
+  $("#side").addEventListener("change", ev => {
+    const key = ev.target.dataset.step; if (key === undefined) return;
+    store.plan = load().plan || store.plan;
+    const m = store.plan[curPlan().id] ||= {};
+    if (ev.target.checked) m[key] = true; else delete m[key];
+    save(["plan"]);
+    const top = $("#side").scrollTop; render(false); $("#side").scrollTop = top;
+  });
+  for (const [id, k] of [["optPlaces", "places"], ["optRoute", "route"], ["optHide", "hide"]]) {
+    $("#" + id).checked = opt[k];
+    $("#" + id).addEventListener("change", ev => { opt[k] = ev.target.checked; saveOpt(); render(false); });
+  }
+  // Ticks made on the playthrough page in another tab show up when this tab comes back.
+  addEventListener("pageshow", () => { store = Object.assign(store, { plan: load().plan || {}, manual: load().manual || {} }); render(false); });
+  addEventListener("storage", ev => { if (ev.key === LS) { store = Object.assign(store, { plan: load().plan || {}, manual: load().manual || {} }); render(false); } });
+  addEventListener("resize", () => setView(view.x, view.y, view.w, view.h));
+  // Open on the first stage with a map step left to do; the fit button shows the whole route.
+  M = model(curPlan());
+  const next = M.find(st => st.steps.some(s => s.n && !s.done));
+  if (next) selStage = next.si;
+  render(true);
+})();
+</script>
+</body>
+</html>

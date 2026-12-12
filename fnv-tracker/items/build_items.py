@@ -131,8 +131,9 @@ def is_test(edid):
 
 
 def junk_name(name):
-    """Names that are editor IDs or debug labels, not player-facing names."""
-    return is_test(name.replace(" ", "")) or bool(" " not in name and re.search(r"[a-z][A-Z]", name))
+    """Names that are editor IDs or debug labels, not player-facing names.
+    One lowercase word, such as the holograms' "hologramoutfit", is a label too."""
+    return is_test(name.replace(" ", "")) or bool(" " not in name and (re.search(r"[a-z][A-Z]", name) or name.islower()))
 
 
 def ascii_text(s):

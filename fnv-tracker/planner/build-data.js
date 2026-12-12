@@ -4754,6 +4754,43 @@ window.BUILD = {
       }
     ]
   },
+  // A Skilled build with no Comprehension or Educated; its perks follow the r/fnv perk tier list
+  // ("Fallout NV perk tier list (complete and revised)", r/fnv post nskrdq, 2021) where no achievement needs another pick.
+  "skilledPlan": {
+    "name": "Skilled, Charisma 1 (tier-list perks)",
+    "note": "Creation S6 P6 E8 C1 I6 A6 L7 with Skilled and Wild Wasteland. The seven SPECIAL implants plus Sub-Dermal Armor fill the eight slots base Endurance 8 allows, and the Lonesome Road point goes into Agility for Tunnel Runner. It ends at S7 P7 E9 C2 I7 A8 L8 (9 with Lucky Shades) and misses only Animal Friend and Ferocious Loyalty. Chems and gear pass every dialogue check: Charisma 2 plus Party Time Mentats makes the Charisma 7 check. Every skill reaches 100 at level 50, so read every skill book and reach the cap.",
+    "special": { "S": 6, "P": 6, "E": 8, "C": 1, "I": 6, "A": 6, "L": 7 },
+    "traits": ["Skilled", "Wild Wasteland"],
+    "implants": { "S": 12, "P": 12, "E": 12, "C": 12, "I": 12, "A": 12, "L": 8, "DT": 14 },
+    "divide": { "level": 30, "stat": "A" },
+    "levelPlan": [
+      { "level": 2, "perk": "Black Widow / Lady Killer", "why": "No requirement. Perk dialogue options from the start; they count toward the 50 dialogue checks." },
+      { "level": 4, "perk": "Rapid Reload", "why": "Agility 5, Guns 30 (tagged). Tier A: faster reloads for every gun." },
+      { "level": 6, "perk": "Toughness", "why": "Endurance 5. +3 DT for Hardcore." },
+      { "level": 8, "perk": "Strong Back", "why": "Strength 5, Endurance 5. +50 carry weight for Hardcore; passes the Honest Hearts carry check." },
+      { "level": 10, "perk": "And Stay Back", "why": "Guns 70 (Dead Money). Tier S: shotgun hits knock enemies down." },
+      { "level": 12, "perk": "Finesse", "why": "No requirement. Tier A: +5% critical chance." },
+      { "level": 14, "perk": "Chemist", "why": "Medicine 60. Tier S: chems last twice as long, so Party Time Mentats holds the Charisma 7 check for 2 minutes." },
+      { "level": 16, "perk": "Better Criticals", "why": "Perception 6, Luck 6. Tier A: +50% critical damage." },
+      { "level": 18, "perk": "Grunt", "why": "Guns 45, Explosives 20 (Honest Hearts). Tier A: +25% damage with 9mm, service rifle, grenades and other army weapons." },
+      { "level": 20, "perk": "Explorer", "why": "No requirement. Marks every location, for the 50 map markers and 125 locations achievements." },
+      { "level": 22, "perk": "Terrifying Presence", "why": "Speech 70. Intimidation options; perk checks count toward the 50 dialogue checks." },
+      { "level": 24, "perk": "Demolition Expert", "why": "Explosives 50. Tier A: +20% explosives damage for the explosives damage counter." },
+      { "level": 26, "perk": "Lessons Learned", "why": "Intelligence 6 (Lonesome Road). More XP from here: Skilled costs 10%, and this build needs level 50 for its last skill points." },
+      { "level": 28, "perk": "Them's Good Eatin'", "why": "Survival 55 (Old World Blues). Tier A: Thin Red Paste and Blood Sausage from kills." },
+      { "level": 30, "perk": "Implant GRX", "why": "Endurance 8 (Old World Blues). Tier S: Turbo on demand." },
+      { "level": 32, "perk": "Hand Loader", "why": "Repair 70. Tier A: hand-load ammo and get hulls and cases back." },
+      { "level": 34, "perk": "Jury Rigging", "why": "Repair 90. Tier A: repair any item with any similar item." },
+      { "level": 36, "perk": "Tunnel Runner", "why": "Agility 8: the Lonesome Road point at level 30. Tier B: faster while sneaking." },
+      { "level": 38, "perk": "Burden to Bear", "why": "Strength 6, Endurance 6 (Lonesome Road). +50 carry weight for Hardcore." },
+      { "level": 40, "perk": "Implant GRX", "why": "Second rank: more Turbo uses." },
+      { "level": 42, "perk": "Toughness", "why": "Second rank: +3 DT more." },
+      { "level": 44, "perk": "Laser Commander", "why": "Energy Weapons 90. Tier A: +15% damage and +10% critical chance with lasers." },
+      { "level": 46, "perk": "Bloody Mess", "why": "No requirement. +5% damage with every weapon type, for every damage counter." },
+      { "level": 48, "perk": "Cowboy", "why": "Guns 45, Melee 45. Tier A: +25% damage with dynamite, hatchets, knives, revolvers and lever-action guns." },
+      { "level": 50, "perk": "Thought You Died (or the karma perk you qualify for)", "why": "Lonesome Road level 50 perk, tier S or A. Your karma picks which one." }
+    ]
+  },
   "checks": [
     {
       "stat": "Barter",
@@ -4997,8 +5034,8 @@ window.BUILD = {
       "kind": "gameplay",
       "optional": true,
       "effect": "VNV: a merge of many gameplay improvements for the DLCs.",
-      "achievements": "No source found.",
-      "note": "Contents not checked. If you want DLC book and perk data to match the wiki exactly, leave it out."
+      "achievements": "No source found. Read from its Nexus page (December 2026): nothing it changes touches an achievement condition.",
+      "note": "Take it. Its Ghost People fix lowers their level, so Dead Money gives less XP; this build needs level 50, so make it up elsewhere. Turn on Post-Completion Rewards in its INI: after Dead Money, a code in the Abandoned BoS bunker sells any Sierra Madre skill book you missed. Travel Time Fixes makes the Sierra Madre trip take weeks of game time, so eat, drink and sleep before you leave in Hardcore."
     },
     {
       "name": "Goodies",
@@ -5008,7 +5045,7 @@ window.BUILD = {
       "optional": true,
       "effect": "VNV Extended (Content): restored content and gray-area fixes. Delays DLC pop-ups and items until you meet the level or visit the place (configurable, VNV FAQ).",
       "achievements": "No source found.",
-      "note": "Does not touch SPECIAL or skill rules as far as VNV describes it."
+      "note": "Skip it. Its author hid it on Nexus in August 2026 as obsolete and points to Trooper's Uncut Merge instead; VNV's Content page still links the hidden files."
     },
     {
       "name": "Better Caravan",
@@ -5029,6 +5066,26 @@ window.BUILD = {
       "effect": "Loot menu, hit markers, sprint, recoil, manual reload, grenade cooking, fire and shock hazards that hurt.",
       "achievements": "No source found.",
       "note": "None changes SPECIAL, skills, perks or level cap as VNV describes them."
+    },
+    {
+      "name": "Trooper's Uncut Merge",
+      "url": "https://www.nexusmods.com/newvegas/mods/95700",
+      "inVNV": false,
+      "kind": "gameplay",
+      "optional": true,
+      "effect": "70+ cut-content mods merged, the successor to Goodies.",
+      "achievements": "Not checked. It changes quests that achievements depend on: a restored Pacer route in G.I. Blues (New Vegas Uncut 7), Brotherhood truces with House and the Legion, Camp Golf and Chief Hanlon content in Return to Sender, and The House Always Wins II.",
+      "note": "Skip it for this run; try it on a later playthrough. It also restores the Child at Heart perk, which the planner does not list."
+    },
+    {
+      "name": "Challenges Tracker and Rewards Hints - ESPless",
+      "url": "https://www.nexusmods.com/newvegas/mods/80452",
+      "inVNV": false,
+      "kind": "ui",
+      "optional": true,
+      "effect": "Click a challenge in the Pip-Boy to track it; a HUD element shows the progress of every tracked challenge, and each challenge says whether it rewards an achievement, a perk or XP.",
+      "achievements": "Display only: no plugin, so it changes no challenge or count. Useful for the counter achievements (damage per weapon type, locks, terminals, dialogue checks).",
+      "note": "Needs xNVSE, JIP LN, JohnnyGuitar, ShowOff, UIO and Improved Console, all in the VNV base. Untrack every challenge and save before you uninstall it. Avoid Challenge Fixes and Tweaks (mod 62165): it changes challenge counts."
     },
     {
       "name": "Faster Sleep-Wait and Auto-Save Manager",

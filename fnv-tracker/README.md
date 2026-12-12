@@ -1,7 +1,7 @@
 # Fallout: New Vegas tracker
 
-The tracker serves four pages for this game: Achievements, Playthrough, Build
-and Items. With the tracker running, they open under `/fnv-tracker/`, and
+The tracker serves five pages for this game: Achievements, Playthrough, Build,
+Items and Map. With the tracker running, they open under `/fnv-tracker/`, and
 each page links to the others.
 
 ## Achievements
@@ -19,11 +19,19 @@ folder. The page has three tabs:
   the faction endings, make the hub save, then reload it once per ending.
 - **Hardcore speed run, then full run:** a short Hardcore run for the
   Hardcore achievement, then a normal run for the rest.
-- **Max build (all achievements):** the one-save route with the build steps
-  from the Build page added at the right stages.
+- **Max build (all achievements):** the one-save route with the creation,
+  implants and Lonesome Road point of the Build page's "Skilled, Charisma 1"
+  preset added at the right stages. No achievement needs a perk. Steps
+  marked "Recommended perk" name the four that help one: Black Widow or
+  Lady Killer, Strong Back, Explorer and Terrifying Presence.
 
 The hub save block lists what to finish before you save, and what not to do
 before it. Each forbidden action names the achievements it would lock.
+
+The Road to Vegas stage runs as one loop. It goes south along the border
+from Primm to Camp Searchlight, then up Highway 95 to Novac and east to
+Hoover Dam. From there it turns north to Vegas and ends west at Jacobstown.
+Each book sits in the step for its town.
 
 ## Build
 
@@ -44,7 +52,13 @@ level you buy each implant, and your skill book pace. The planner then shows:
   the Endurance limit.
 
 Keep several builds and chart up to three at once. The presets start from the
-Recommended plan, with or without Comprehension and Educated. A new browser
+Recommended plan, with or without Comprehension and Educated.
+"Skilled, Charisma 1 (tier-list perks)" starts at S6 P6 E8 C1 I6 A6 L7
+with Skilled and Wild Wasteland, and takes no Comprehension or Educated.
+Its perks follow a perk tier list on r/fnv, except where an achievement
+needs another pick. It misses Animal Friend and Ferocious Loyalty, passes
+every check with chems and gear, and reaches 100 in every skill at level
+50. The Max build playthrough follows it. A new browser
 starts with Recommended and "Max SPECIAL (10 Intense Training)" side by side.
 The comparison counts dialogue checks twice: from permanent SPECIAL and skills
 alone, then with boosts. Boosts are your gear and the strongest chem for
@@ -62,28 +76,61 @@ Chems cover the Strength 9, Perception 8 and Charisma 7 checks, with
 Reinforced Spine from Old World Blues for Strength. The Max SPECIAL preset
 keeps the old plan: 10 ranks by level 34 for S9 P8 E8 C7 I10 A8 L9.
 
+The "Skilled stacking glitch" toggle models an Old World Blues exploit.
+Skilled's script adds +5 to every skill and never takes the bonus back, so
+every pick of Skilled adds 5 more. Pick it at creation, then again when Doc
+Mitchell lets you rebuild your character. Pick it on each psych eval at the
+Sink's Auto-Doc in the Big MT, and pick your real traits last.
+
+The default adds +15: creation, the rebuild, and one Sink eval at level 20.
+The Recommended plan then reaches 100 in every skill at level 30 instead of
+38. The Fallout Wiki says version 1 of YUP fixes the bug. YUP is on the bug
+fix list of the Viva New Vegas guide, so with the guide's mods, expect no
+stacking.
+
 The implant limit is your base Endurance. Dr. Usanagi's dialogue compares the
 implants installed with `GetBaseActorValue Endurance`. The Endurance implant
 is an ability, which raises permanent Endurance but not base, so it adds no
 slot. Intense Training into Endurance and the Lonesome Road point do add one.
 
-The Intense Training calculator sits above the SPECIAL ladder. Pick a goal:
-every perk requirement, or every perk and dialogue check from permanent
-SPECIAL. It shows how many ranks the build needs, and the creation that needs
-the fewest. "Apply to this build" sets that creation and keeps only the ranks
+The Implants section, above "Your perks", has a card for each implant with
+its art and description. For each implant the clinic in New Vegas sells, tick
+Buy and set the level you buy it. Sub-Dermal Armor and Monocyte Breeder raise no
+SPECIAL, but they take slots, so the planner counts them against the limit.
+The four Old World Blues implants take no slot and appear for reference.
+
+The Intense Training calculator sits above the SPECIAL ladder. Pick one of
+four goals:
+
+- only the perks this build takes;
+- those perks, plus dialogue checks passed with your ticked gear and the
+  strongest chem;
+- every perk requirement, plus checks passed the same way;
+- every perk and dialogue check from permanent SPECIAL alone.
+
+The calculator shows how many ranks the build needs, and the creation that
+needs the fewest. "Apply to this build" sets that creation and keeps only the ranks
 it needs.
 
-"Your perks" shows each perk slot with the perk's art and in-game description.
+"Your perks" shows each perk slot with the perk's art and in-game
+description. Click a slot to pick its perk. The picker lists the perks you
+can take at that level, with art, description, effect and requirements. A
+toggle adds the rest, each with what it lacks and the first level the build
+meets it. "Level by level" comes last, as a read-only table of every
+level-up.
 
 **Perks** shows every perk as a card: art, in-game description, effect,
 ranks and requirements. Each card names the first level the active build
-meets every requirement, or says the build never does. Filter by kind,
-search, and sort by level, name or ready level.
+meets every requirement, or says the build never does. Filter by kind, by
+level (perks you can take up to that level), and by the SPECIAL stat or
+skill a perk requires, or by no requirement. The implant filter lists the
+implants this build buys, or the ones it skips. Search, and sort by level, name
+or ready level.
 
 **Traits** shows the 16 traits as cards: art, in-game description, effect,
 the stat changes the planner applies, and the DLC. The active build's traits
 stand out. You pick two at most on the creation screen, and the Old World
-Blues Sink Auto-Doc can change them once.
+Blues Sink Auto-Doc can change them, as often as you like.
 
 **Reference** lists the SPECIAL targets, the highest checks, the skill books
 and the mods. "Mechanics notes" lists what else moves requirements, checks
@@ -148,6 +195,8 @@ DR and the worn effects, and lists conditional effects apart. "Import gear
 from the active build" copies the gear you ticked on the Build page, and
 never changes the build. "Fits empty slots" lists only apparel whose every
 body slot is free, and its slot menu narrows that to one empty slot.
+The page leaves out any slot that only one item uses, since that slot can
+never clash: Left Hand, Right Hand, Mouth and Nose Ring.
 
 The Build page's "Gear for SPECIAL" section lists every worn item that
 raises each stat, plus the strongest chems. Tick what you will wear, and the
@@ -162,3 +211,29 @@ py -I fnv-tracker/items/build_items.py
 
 It writes `items/items-data.js` (committed) and `items/icons/`, which git
 ignores.
+
+## Map
+
+`map/` draws the playthrough plans on the game's own world map. Each plan
+step names its places in an `at` list in `guide.js`. The page numbers those
+steps in plan order and puts one pin on each place. A line joins the pins of
+each stage.
+
+The page opens on the next stage with work left. Click a stage heading to
+show one stage, a pin to find its steps, or a place button to find its pin.
+The square button shows the whole route. Ticks share the Playthrough page's
+store, so a step ticked on one page shows ticked on the other.
+
+The pins come from the game's map markers. Freeside, the Strip and Vault 3
+lie in their own worldspaces, so the page averages nearby markers for them
+and marks them approximate. The projection onto the map image is a hand
+fit: towns on a road land on that road to within about one cell.
+
+`map/build_map.py` reads the installed game:
+
+```
+py -I fnv-tracker/map/build_map.py
+```
+
+It writes `map/map-data.js` (committed) and `map/worldmap.jpg`, which git
+ignores, as with the icons.

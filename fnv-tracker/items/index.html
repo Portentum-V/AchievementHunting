@@ -209,7 +209,12 @@
   // the weight of each item that weighs 2 or less. The AMMO record's weight is its Hardcore weight:
   // outside Hardcore, ammo weighs nothing. Worn Strength and Carry Weight effects count; Strength stays 1 to 10.
   const CARRY = { base: 150, perStr: 10, strongBack: 50, burden: 50, hoarder: 25, hoarderBelow: 160, packRatMax: 2 };
-  const SLOT_ORDER = ["Upper Body", "Head", "Hair", "Headband", "Hat", "Eyes", "Mask", "Mouth", "Nose Ring", "Choker", "Left Hand", "Right Hand"];
+  // A slot only one obtainable item uses can never clash, so the page drops it: Left Hand and Right Hand
+  // (Space Suit), Mouth and Nose Ring (Surgical Mask). Those slots hide body parts; they decide no conflict.
+  const slotUse = {};
+  ITEMS.forEach(i => { if (i.type === "apparel" && obtainable(i)) (i.apparel?.slots || []).forEach(s => slotUse[s] = (slotUse[s] || 0) + 1); });
+  ITEMS.forEach(i => { if (i.apparel?.slots) i.apparel.slots = i.apparel.slots.filter(s => slotUse[s] > 1); });
+  const SLOT_ORDER = ["Upper Body", "Head", "Hair", "Headband", "Hat", "Eyes", "Mask", "Mouth", "Nose Ring", "Choker", "Left Hand", "Right Hand"].filter(s => slotUse[s] > 1);
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const r2 = n => Math.round(n * 100) / 100;
   function unitWeight(i, o) {

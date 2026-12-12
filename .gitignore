@@ -17,6 +17,8 @@ sulfur-tracker/gear/icons/
 # Perk icons the Fallout: New Vegas planner's build_perks.py extracts from the game
 fnv-tracker/planner/icons/
 fnv-tracker/items/icons/
+# The world map texture build_map.py extracts for the route map
+fnv-tracker/map/worldmap.*
 
 # The SULFUR save editor's copies of your saves, and its item-name cache
 sulfur-tracker/save-editor/backups/
