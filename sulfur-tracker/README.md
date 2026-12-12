@@ -1,6 +1,6 @@
 # SULFUR tracker
 
-Besides the achievement guide in `guide.js`, this folder holds five pages
+Besides the achievement guide in `guide.js`, this folder holds six pages
 built from the game files and a save editor. Run the commands below from
 this folder. With the tracker running, each page opens under
 `/sulfur-tracker/`, such as `/sulfur-tracker/recipes/`. Without it, open the
@@ -53,10 +53,42 @@ no drawback.
 To plan one weapon, click Add on up to 5 oils, since a rank 5 weapon holds
 5. The side panel totals them the way the game stacks modifiers: flat
 values add, percents add into one multiplier, and multiplying percents
-multiply on top. After a game update, rebuild it:
+multiply on top. The game sorts the modifiers by type before it adds them
+up, so the order you apply oils in does not change a weapon's stats.
+
+Order matters in two other ways. An oil that lowers max durability cuts the
+current durability to the new maximum. A later oil that raises the maximum
+does not give it back, but a repair does. The Mystery oil turns into a
+random oil that the weapon does not have yet, so oils applied before it
+narrow what it can become.
+
+To see the final values, pick a weapon at the top of the side panel. A
+table then lists each stat's base and final value, such as the damage per
+shot. With a box ticked, the total also counts the attachments picked on the
+attachments page. After a game update, rebuild it:
 
 ```
 py -I oils/build_oils.py
+```
+
+## Attachments
+
+`attachments/` lists every weapon attachment by slot: sight, laser, muzzle,
+chamber, and Insurance. Each card shows the effects from the game's tooltip,
+the fire-mode and muzzle-flash changes the tooltip hides, and how many guns
+it fits. The laser sights differ only in color, so they share one card,
+except the gold one, which adds crit chance.
+
+Click Add to put an attachment in its slot. A gun takes one per slot, so a
+second pick in a slot replaces the first. Pick a weapon in the side panel to
+list only the attachments its model can show and to see its final values.
+The oils picked on the oils page count too, so the table shows the whole
+gun. Each gun's slots come from the weapon data, so after a game update,
+rebuild both:
+
+```
+py -I weapons/build_weapons.py
+py -I attachments/build_attachments.py
 ```
 
 ## Armor and trinkets
@@ -99,7 +131,7 @@ py -I weapons/build_weapons.py
 
 ## Building the pages
 
-All five builders read the game through `game_files.py`.
+All six builders read the game through `game_files.py`.
 They find SULFUR through Steam; pass the install folder if that fails.
 Install their two packages once:
 

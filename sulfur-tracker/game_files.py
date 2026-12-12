@@ -1,7 +1,8 @@
 """Read SULFUR's installed game files: the shared code behind the SULFUR builders.
 
-build_weapons.py, build_recipes.py, build_scrolls.py, build_oils.py, build_gear.py, and
-save-editor/save_edit.py import this module.
+build_weapons.py, build_recipes.py, build_scrolls.py, build_oils.py,
+build_attachments.py, build_gear.py, and save-editor/save_edit.py import
+this module.
 It finds the game through Steam, reads enum names from the game's DLLs with
 dnfile, opens the startup Addressables bundle with UnityPy, and turns item
 definitions into the same text the in-game tooltip shows.
@@ -19,6 +20,22 @@ import UnityPy
 
 APP_ID = "2124120"
 WIKI_SEARCH = "https://sulfur.wiki.gg/index.php?search="
+
+# Which way each weapon attribute (ItemAttributes) helps the player, for the
+# oil and attachment pages: +1 when more is better, -1 when less is better,
+# 0 when it is neither (a side effect, such as heavier bullets). A boolean
+# attribute that switches something off counts as a drawback when set.
+WEAPON_DIRECTION = {
+    "Damage": 1, "CritChance": 1, "CritChanceADS": 1, "ProjectileAmount": 1, "RPM": 1, "ReloadSpeed": 1,
+    "MaxDurability": 1, "ProjectileTimeScale": 1, "ProjectileScale": 1, "ProjectileBounce": 1,
+    "ProjectilePenetration": 1, "KnockbackPower": 1, "ProjectileForce": 1, "ItemStat_MoveSpeed": 1,
+    "ItemStat_JumpPower": 1, "ItemStat_LootChanceMultiplier": 1, "AimMovingBonus": 1,
+    "EnchantmentAddRandomOilAttributes": 1, "FullAuto": 1, "Silenced": 1, "DisableMuzzleFlash": 1,
+    "Spread": -1, "KickMultiplier": -1, "ConsumeAmmoChance": -1, "DurabilityLoss": -1,
+    "EnchantmentDurabilityCost": -1, "ConsumeExtraAmmoChance": -1,
+    "DisableADS": -1, "DisableLootOrgans": -1, "DisableLootMoney": -1,
+    "ProjectileMass": 0, "ProjectileDrag": 0, "ProjectileBounciness": 0, "ProjectileBehaviourTimeout": 0,
+}
 
 
 def game_dir(argv=None):
@@ -150,6 +167,28 @@ class Game:
                         self.components(child, out)
         return out
 
+    def attachment_fits(self, comps):
+        """{WeaponAttachmentSlot name: [item ids]} for a weapon prefab's components.
+
+        Weapon.GetCompatibleAttachments: each WeaponAttachmentVisual offers its
+        attachment, or every color its laser sight swapper lists. Insurance is
+        not on the prefab; the game adds it to every weapon but throwables.
+        """
+        fits = {}
+        for c in comps:
+            if c.type.name != "MonoBehaviour" or self.cls(c) != "WeaponAttachmentVisual":
+                continue
+            ct = c.read_typetree()
+            ad = self.get(c, ct.get("attachmentDefinition"))
+            sw = self.get(c, ct.get("laserSightSwapper"))
+            ids = [e["itemId"]["value"] for e in sw.read_typetree()["entries"]] if sw else \
+                [ad.read_typetree()["id"]["value"]] if ad else []
+            slot = self.enums["WeaponAttachmentSlot"].get(ct["attachmentSlot"])
+            for i in ids:
+                if i in self.items and i not in fits.setdefault(slot, []):
+                    fits[slot].append(i)
+        return fits
+
     # ---------- item text ----------
 
     def name(self, item):
@@ -248,8 +287,22 @@ class Game:
         ench = self.enchants.get(item["appliesEnchantment"]["value"])
         if not ench:
             return None, []
+        lines = self.modifier_lines(ench["modifiersApplied"])
+        if not ench["CostsDurability"]:
+            lines.append({"key": "NoExtraDurabilityCost", "attribute": None, "value": None, "modType": None,
+                          "text": self.text("ItemDescriptions/Label_NoExtraDurabilityCost")})
+        return ench, [l for l in lines if l["text"]]
+
+    def modifier_lines(self, mods):
+        """ItemDescription's lines for a list of weapon modifiers (ItemAttributes).
+
+        Oils list theirs in an enchantment's modifiersApplied, and
+        attachments in modifiersOnAttachToItem; the tooltip words both alike.
+        Each line has key, attribute, value, modType, and text, and the list
+        leaves out attributes the tooltip hides.
+        """
         lines = []
-        for m in ench["modifiersApplied"]:
+        for m in mods:
             a = self.item_attrs.get(m["attribute"])
             key = self.enums["ItemAttributes"].get(m["attribute"], str(m["attribute"]))
             if not a or not a["showInItemDescription"]:
@@ -268,11 +321,9 @@ class Game:
                 else:
                     val = ("+" if m["value"] >= 0 else "") + self._num(m["value"]) + a["unitMeasure"]
                 text = f"{label}: {val}{a['overrideUnitName']}"
-            lines.append({"key": key, "attribute": m["attribute"], "value": m["value"], "modType": m["modType"], "text": text})
-        if not ench["CostsDurability"]:
-            lines.append({"key": "NoExtraDurabilityCost", "attribute": None, "value": None, "modType": None,
-                          "text": self.text("ItemDescriptions/Label_NoExtraDurabilityCost")})
-        return ench, [l for l in lines if l["text"]]
+            lines.append({"key": key, "attribute": m["attribute"], "value": m["value"], "modType": m["modType"],
+                          "text": text})
+        return lines
 
     def item_attr_info(self, attr_id):
         """How the tooltip words a weapon attribute, for a page that totals several modifiers."""

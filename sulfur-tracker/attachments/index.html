@@ -1,0 +1,295 @@
+<!doctype html>
+<!-- SULFUR weapon attachments. Attachments come from attachments-data.js,
+     which build_attachments.py generates from the installed game's files. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SULFUR Attachments</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3c5 8 9 12 9 17a9 9 0 0 1-18 0c0-5 4-9 9-17z' fill='%237d6b00'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #7d6b00; --accent-soft: #7d6b0018; --accent-2: #8e2a5c; --accent-2-soft: #8e2a5c1c;
+    --good: #2f7d3a; --bad: #b0303f;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #e8d44a; --accent-soft: #e8d44a1f; --accent-2: #f07ab0; --accent-2-soft: #f07ab022;
+      --good: #7fd08a; --bad: #f08a96;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #e8d44a; --accent-soft: #e8d44a1f; --accent-2: #f07ab0; --accent-2-soft: #f07ab022;
+    --good: #7fd08a; --bad: #f08a96;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; letter-spacing: .3px; }
+  h1 span { color: var(--accent); }
+  h2 { font-family: Georgia, serif; font-weight: 600; font-size: 19px; margin: 22px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  h2 small { color: var(--muted); font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px; font-weight: 400; }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .bar-r { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 6px 0 12px; }
+  .search { flex: 1 1 220px; max-width: 340px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; }
+  .search:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .chip b { font-weight: 600; margin-left: 3px; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .meta { color: var(--muted); font-size: 13px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  @media (max-width: 420px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-content: start; min-width: 0; }
+  .card > img { width: 44px; height: 44px; border-radius: 8px; background: var(--panel-2); object-fit: contain; padding: 3px; }
+  .card h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .card h3 a { color: inherit; text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  ul.eff { margin: 4px 0 0; padding: 0; list-style: none; font-size: 13px; }
+  ul.eff li { padding-left: 16px; position: relative; }
+  ul.eff li::before { position: absolute; left: 2px; font-weight: 700; }
+  ul.eff li.good { color: var(--good); } ul.eff li.good::before { content: "+"; }
+  ul.eff li.bad { color: var(--bad); } ul.eff li.bad::before { content: "-"; }
+  ul.eff li.side { color: var(--muted); } ul.eff li.side::before { content: "~"; }
+  .desc { margin: 4px 0 0; font-size: 13px; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
+
+  /* The picked oils and their total sit beside the list on a wide screen, above it on a narrow one. */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } .layout > aside { order: -1; } }
+  aside.stack { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+  @media (max-width: 1000px) { aside.stack { position: static; max-height: none; } }
+  aside.stack h2 { margin: 0 0 6px; font-size: 17px; justify-content: space-between; }
+  .picked { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+  .picked li { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  .picked li img { width: 22px; height: 22px; object-fit: contain; }
+  .picked li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .x { border: 0; background: none; color: var(--muted); padding: 0 4px; font-size: 16px; line-height: 1; }
+  .x:hover { color: var(--bad); }
+  .slot-empty { color: var(--muted); font-style: italic; }
+  .stack .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  ul.eff li small { color: var(--muted); font-weight: 400; }
+  .card { position: relative; }
+  .pick { position: absolute; top: 8px; right: 8px; padding: 1px 9px; font-size: 12px; }
+  .pick[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .pick:disabled { opacity: .45; cursor: not-allowed; }
+  .card h3 { padding-right: 56px; }
+  table.finals { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.finals th { text-align: left; color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--line); padding: 2px 4px; }
+  table.finals td { padding: 2px 4px; border-bottom: 1px solid var(--line); }
+  table.finals tr.good td:last-child { color: var(--good); font-weight: 600; }
+  table.finals tr.bad td:last-child { color: var(--bad); font-weight: 600; }
+  table.finals tr.side td:last-child { font-weight: 600; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 24px; }
+  .foot a { color: inherit; }
+  .slotrow { display: grid; grid-template-columns: 62px 22px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+  .slotrow .slot-name { color: var(--muted); font-size: 12px; }
+  .warn { color: var(--bad); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>SUL<span>FUR</span> Attachments</h1>
+      <p class="sub" id="sub">Every weapon attachment, by slot</p>
+    </div>
+    <div class="bar-r">
+      <a class="btn" href="../recipes/index.html">Recipes</a>
+      <a class="btn" href="../weapons/index.html">Weapons</a>
+      <a class="btn" href="../scrolls/index.html">Scrolls</a>
+      <a class="btn" href="../oils/index.html">Oils</a>
+      <a class="btn" href="../gear/index.html">Armor &amp; Trinkets</a>
+      <a class="btn" href="../index.html">Achievements</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="chips" id="groups" role="group" aria-label="Slot"></div>
+  <div class="controls">
+    <input class="search" id="q" type="search" placeholder="Search attachments or effects, such as recoil" aria-label="Search attachments">
+    <button class="chip" id="clean" aria-pressed="false" title="Only attachments with no drawback">No drawback</button>
+    <select id="sort" aria-label="Sort">
+      <option value="name">Sort: name</option>
+      <option value="sell">Sort: sell value</option>
+    </select>
+    <span class="meta" id="count"></span>
+  </div>
+  <div class="layout">
+    <div id="list"></div>
+    <aside class="stack" id="stack" aria-live="polite"></aside>
+  </div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script src="attachments-data.js"></script>
+<script src="../weapons/weapons-data.js"></script>
+<script src="../oils/oils-data.js"></script>
+<script src="../stack.js"></script>
+<script src="../weapon-panel.js"></script>
+<script>
+(() => {
+  const D = window.SULFUR_ATTACHMENTS;
+  // The data file is built from the installed game.
+  if (!D) {
+    document.querySelector(".wrap").insertAdjacentHTML("beforeend", `<p class="empty">No attachment data yet. It is read from your SULFUR install: run <code>py -I sulfur-tracker/attachments/build_attachments.py</code>, then reload.</p>`);
+    return;
+  }
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const P = window.SulfurWeaponPanel;
+
+  const LS = "sulfur-attachments-v1";
+  const st = { groups: [], clean: false, sort: "name", picked: {} };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(LS)) || {}); } catch {}
+  // A saved slot or attachment can outlive a game update; drop any the data no longer has.
+  st.groups = (Array.isArray(st.groups) ? st.groups : []).filter(g => D.slots.includes(g));
+  const byKey = new Map(D.attachments.map(a => [a.key, a]));
+  // A gun takes one attachment per slot.
+  const picked = {};
+  for (const s of D.slots) if (byKey.get(st.picked?.[s])?.slot === s) picked[s] = st.picked[s];
+  st.picked = picked;
+  if (!["name", "sell"].includes(st.sort)) st.sort = "name";
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch {} };
+  if (st.theme) document.documentElement.dataset.theme = st.theme;
+
+  const clean = a => !a.effects.some(e => e.kind === "bad");
+  const fitsWeapon = a => { const w = P?.weapon(); return !w || P.fits(w, a); };
+
+  const renderGroups = () => {
+    const counts = {};
+    D.attachments.filter(fitsWeapon).forEach(a => counts[a.slot] = (counts[a.slot] || 0) + 1);
+    const all = D.attachments.filter(fitsWeapon).length;
+    $("groups").innerHTML = [`<button class="chip" data-g="" aria-pressed="${!st.groups.length}">All<b>${all}</b></button>`]
+      .concat(D.slots.map(g => `<button class="chip" data-g="${esc(g)}" aria-pressed="${st.groups.includes(g)}">${esc(g)}<b>${counts[g] || 0}</b></button>`)).join("");
+    $("clean").setAttribute("aria-pressed", st.clean);
+  };
+
+  const pickBtn = a => {
+    const on = st.picked[a.slot] === a.key;
+    const swap = !on && st.picked[a.slot];
+    return `<button class="btn pick" data-pick="${esc(a.key)}" aria-pressed="${on}" ${swap ? `title="Replaces ${esc(byKey.get(st.picked[a.slot]).name)} in the ${esc(a.slot)} slot"` : ""}>${on ? "Added" : swap ? "Swap" : "Add"}</button>`;
+  };
+
+  // The picked attachments, one per slot, and what they add up to on one gun,
+  // with the oils page's picks when that box is ticked.
+  function renderStack() {
+    const wp = P ? P.render("oils") : { html: "", extra: [], weapon: null };
+    const w = wp.weapon;
+    const chosen = D.slots.map(s => byKey.get(st.picked[s])).filter(Boolean);
+    const counted = chosen.filter(a => !w || P.fits(w, a));
+    const mods = counted.flatMap(a => a.mods || []).concat(wp.extra.flatMap(o => o.mods || []));
+    const rows = SulfurStack.combine(mods, P ? P.attrs : D.attrs);
+    const order = { good: 0, bad: 1, side: 2 };
+    rows.sort((a, b) => order[a.kind] - order[b.kind]);
+    const slotRows = D.slots.map(s => {
+      const a = byKey.get(st.picked[s]);
+      const none = w && !(w.fits?.[s] || []).length;
+      if (!a) return `<li class="slotrow"><span class="slot-name">${esc(s)}</span><span></span><span class="slot-empty">${none ? `The ${esc(w.name)} has no ${esc(s.toLowerCase())} slot` : "Empty"}</span><span></span></li>`;
+      const bad = w && !P.fits(w, a);
+      return `<li class="slotrow"><span class="slot-name">${esc(s)}</span>${a.img ? `<img src="${esc(a.img)}" alt="">` : "<span></span>"}
+        <span title="${esc(a.name)}">${esc(a.name)}${bad ? `<br><span class="warn">Doesn't fit the ${esc(w.name)}; not counted</span>` : ""}</span>
+        <button class="x" data-unpick="${esc(s)}" title="Remove ${esc(a.name)}" aria-label="Remove ${esc(a.name)}">&times;</button></li>`;
+    }).join("");
+    const extra = wp.extra.map(o => `<li>${o.img ? `<img src="../oils/${esc(o.img)}" alt="">` : ""}<span title="${esc(o.name)}">${esc(o.name)}</span></li>`).join("");
+    $("stack").innerHTML = `${wp.html}
+      <h2>One gun's attachments <small>${chosen.length}/${D.slots.length}</small></h2>
+      <ul class="picked">${slotRows}</ul>
+      ${chosen.length ? `<button class="btn" id="unpick-all">Clear</button>` : ""}
+      ${extra ? `<h2 style="margin-top:10px;font-size:15px">Oils</h2><ul class="picked">${extra}</ul>` : ""}
+      ${mods.length ? `<h2 style="margin-top:12px">Total</h2>
+        ${rows.length ? `<ul class="eff">${rows.map(r => `<li class="${r.kind}">${esc(r.text)}${r.n > 1 ? ` <small>(${r.n} sources)</small>` : ""}${r.clamped ? ` <small>(the game caps this sum)</small>` : ""}</li>`).join("")}</ul>`
+          : `<p class="meta">These attachments list no effect.</p>`}`
+      : `<p class="note">Add one attachment per slot to see what they do together on one gun.</p>`}
+      ${P ? P.table(w, mods) : ""}
+      <p class="note">Totals stack as the game does, with oils and attachments alike: flat values add, percents add into
+        one multiplier, and the few multiplying percents multiply on top. A gun takes one attachment per slot, and only
+        the ones its model can show; pick a weapon to see which.</p>`;
+  }
+
+  const card = a => {
+    const n = a.weapons.length;
+    return `<div class="card">
+    ${pickBtn(a)}
+    ${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : "<span></span>"}
+    <div style="min-width:0"><h3><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a>
+      ${a.quality !== "Rare" ? `<span class="tag">${esc(a.quality)}</span>` : ""}</h3>
+      <div class="meta">${esc(a.sell)} sulf &middot; ${esc(a.grid)} grid &middot; fits ${n} weapon${n === 1 ? "" : "s"}</div>
+      ${a.effects.length ? `<ul class="eff">${a.effects.map(e => `<li class="${esc(e.kind)}">${esc(e.text)}</li>`).join("")}</ul>` : ""}
+      ${a.desc ? `<p class="desc">${esc(a.desc)}</p>` : ""}
+      ${a.colors.length ? `<p class="desc meta">Comes in ${a.colors.length} colors: ${esc(a.colors.join(", "))}</p>` : ""}
+      ${a.flavor ? `<p class="desc meta"><i>${esc(a.flavor)}</i></p>` : ""}
+    </div></div>`;
+  };
+
+  function render() {
+    const q = $("q").value.trim().toLowerCase();
+    const w = P?.weapon();
+    const list = D.attachments.filter(a => (!st.groups.length || st.groups.includes(a.slot)) && (!st.clean || clean(a)) &&
+      fitsWeapon(a) && (!q || [a.name, a.desc, ...a.effects.map(e => e.text)].join(" ").toLowerCase().includes(q)));
+    const cmp = st.sort === "sell" ? (a, b) => b.sell - a.sell || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name);
+    list.sort(cmp);
+    const html = D.slots.map(g => {
+      const items = list.filter(a => a.slot === g);
+      return items.length ? `<section><h2>${esc(g)} <small>${items.length} attachment${items.length > 1 ? "s" : ""}</small></h2><div class="cards">${items.map(card).join("")}</div></section>` : "";
+    }).join("");
+    $("list").innerHTML = html || `<div class="empty">No attachment matches.</div>`;
+    const hidden = w ? D.attachments.length - D.attachments.filter(fitsWeapon).length : 0;
+    $("count").textContent = `${list.length} of ${D.attachments.length} attachments` + (hidden ? `; ${hidden} don't fit the ${w.name}` : "");
+  }
+
+  const all = () => { renderGroups(); render(); renderStack(); };
+  $("groups").addEventListener("click", e => {
+    const b = e.target.closest("[data-g]"); if (!b) return;
+    const g = b.dataset.g;
+    if (!g) st.groups = [];
+    else st.groups = st.groups.includes(g) ? st.groups.filter(x => x !== g) : st.groups.concat(g);
+    save(); renderGroups(); render();
+  });
+  $("list").addEventListener("click", e => {
+    const b = e.target.closest("[data-pick]"); if (!b) return;
+    const a = byKey.get(b.dataset.pick);
+    if (st.picked[a.slot] === a.key) delete st.picked[a.slot]; else st.picked[a.slot] = a.key;
+    save(); render(); renderStack();
+  });
+  $("stack").addEventListener("click", e => {
+    if (e.target.closest("#unpick-all")) { st.picked = {}; save(); render(); renderStack(); return; }
+    const b = e.target.closest("[data-unpick]");
+    if (b) { delete st.picked[b.dataset.unpick]; save(); render(); renderStack(); }
+  });
+  if (P) P.bind($("stack"), "oils", all);
+  $("clean").addEventListener("click", () => { st.clean = !st.clean; save(); renderGroups(); render(); });
+  $("sort").addEventListener("change", () => { st.sort = $("sort").value; save(); render(); });
+  $("q").addEventListener("input", render);
+  $("theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    st.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = st.theme; save();
+  });
+
+  $("sort").value = st.sort;
+  $("sub").textContent = `${D.attachments.length} weapon attachments read from the game files (${D.version ? "version " + D.version + ", " : ""}built ${D.built})`;
+  $("foot").innerHTML = `Drag an attachment onto a gun to fit it. Effects are the text the game's tooltip shows, plus the fire-mode ` +
+    `and muzzle-flash changes it hides: <b style="color:var(--good)">+</b> marks a benefit, <b style="color:var(--bad)">-</b> a drawback, and ~ a side effect. ` +
+    `Attachment names link to the <a href="https://sulfur.wiki.gg/" target="_blank" rel="noopener">SULFUR wiki</a>. ` +
+    `Rebuild after a game update with <code>py -I build_attachments.py</code>; rebuild the weapons too, since each gun's slots come from its data.`;
+  all();
+})();
+</script>
+</body>
+</html>

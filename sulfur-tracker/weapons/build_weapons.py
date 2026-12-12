@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))  # -I leaves the script folder off the path
-from game_files import WIKI_SEARCH, Game, game_dir  # noqa: E402
+from game_files import WEAPON_DIRECTION, WIKI_SEARCH, Game, game_dir  # noqa: E402
 
 OUT = HERE / "weapons-data.js"
 ICONS = HERE / "icons"
@@ -37,6 +37,17 @@ TYPES = {
 TYPE_DAMAGE = {"AssaultRifle": 1.2, "Revolver": 1.6, "Rifle": 2.0, "Sniper": 2.0}
 # ItemStats.SetProjectileAmountFromDefault fires 3 projectiles for the Augusta.
 PELLETS = {"Weapon_Augusta": 3}
+# ItemStats.ActivateAndSetDefaultWeaponAttributes: attributes every weapon
+# starts with, besides Damage, RPM, Spread, and ProjectileAmount.
+DEFAULT_ATTRS = {
+    "KickMultiplier": 1, "ProjectileScale": 1, "ReloadSpeed": 1, "ProjectileBounciness": 1,
+    "ConsumeAmmoChance": 1, "ConsumeExtraAmmoChance": 0, "AimMovingBonus": 1, "ItemStat_JumpPower": 1,
+    "ItemStat_MoveSpeed": 1, "ItemStat_LootChanceMultiplier": 1, "ProjectileTimeScale": 1,
+    "ProjectileGravityFactor": 1, "ProjectileTrailLength": 1, "DurabilityLoss": 1,
+}
+# The WeaponAttachmentSlot names the pages show, in order. Insurance fits
+# every gun but the Wakizashi (InventoryItem.IsAttachmentCompatible).
+SLOTS = {"Sight": "Sight", "Laser": "Laser", "Muzzle": "Muzzle", "ChamberModule": "Chamber", "Insurance": "Insurance"}
 # Holdable.cs: move speed multiplier for each HoldableWeightClass.
 WEIGHT_SPEED = {"Knife": 1.0, "Pistol": 0.95, "SMG": 0.88, "Rifle": 0.8, "Sniper": 0.75, "Bigga": 0.65}
 
@@ -86,7 +97,7 @@ def main():
     calibers = {t["id"]: t for t in (o.read_typetree() for o in game.scripts("CaliberType"))}
 
     ICONS.mkdir(exist_ok=True)
-    weapons, skipped = [], []
+    weapons, skipped, attr_ids = [], [], {}
     for o in bundle.scripts("WeaponSO"):
         t = o.read_typetree()
         wtype = E["WeaponTypes"].get(t["weaponType"], "None")
@@ -105,6 +116,7 @@ def main():
         else:
             per = cal["baseDamage"] * TYPE_DAMAGE.get(wtype, 1.0) * t["damageMultiplier"]
         pellets = PELLETS.get(key, cal["numberOfProjectiles"] if cal else 1)
+        per_f = round(per, 4)
         per = int(round(per, 3))  # the game truncates a float32 product
         dmg = str(per)
         if pellets > 1:
@@ -123,7 +135,10 @@ def main():
         per_round = False
         slots, animators = set(), []
         prefab = bundle.get(o, t["prefab"])
-        for c in bundle.components(prefab) if prefab else []:
+        comps = bundle.components(prefab) if prefab else []
+        fits = {SLOTS[k]: [game.items[i]["m_Name"] for i in ids]
+                for k, ids in game.attachment_fits(comps).items() if k in SLOTS}
+        for c in comps:
             if c.type.name == "Animator":
                 animators.append(c)
             elif c.type.name == "MonoBehaviour":
@@ -138,12 +153,26 @@ def main():
             if reload:
                 break
 
+        if key != "Weapon_Wakizashi":
+            fits["Insurance"] = ["Attachment_Insurance"]
+
+        # ItemStats.SetBaseAttributes: the values the weapon's modifiers act on.
+        base = {"Damage": per_f, "RPM": t["rpm"], "ProjectileAmount": pellets, "MaxDurability": t["maxDurability"],
+                **DEFAULT_ATTRS}
+        if attrs.get("Spread") is not None:
+            base["Spread"] = attrs["Spread"]
+        for b in t["baseAttributes"]:
+            base.setdefault(E["ItemAttributes"].get(b["attribute"], str(b["attribute"])), b["value"])
+        for k in base:
+            if k in E["ItemAttributes"].values():
+                attr_ids[k] = next(i for i, n in E["ItemAttributes"].items() if n == k)
+
         icon = game.save_icon(t["id"]["value"], ICONS)
         img = icon and f"icons/{icon}"
 
         size = t["inventorySize"]
         w = {
-            "name": name, "type": TYPES[wtype], "url": WIKI_SEARCH + name.replace(" ", "+"), "img": img,
+            "name": name, "key": key, "type": TYPES[wtype], "url": WIKI_SEARCH + name.replace(" ", "+"), "img": img,
             "quality": game.quality(t),
             "ammo": None if melee or not cal else cal["label"],
             "mode": None if melee else ("Automatic" if attrs.get("FullAuto", 0) > 0 else "Semi-Automatic"),
@@ -158,6 +187,10 @@ def main():
             "grid": f"{size['x']}x{size['y']}", "cells": size["x"] * size["y"],
             "slots": (len(slots) + 1) if slots else None,  # + the Insurance slot every gun has
             "reload": reload,
+            # For the oil and attachment pages: base attribute values, the kick
+            # power that KickMultiplier scales, and the attachments each slot takes.
+            "base": {k: round(v, 4) for k, v in base.items()}, "kick": recoil,
+            "fits": {sl: fits[sl] for sl in SLOTS.values() if sl in fits},
             "notes": [lang[f"Items/{key}_description"].strip()] if melee and lang.get(f"Items/{key}_description") else None,
         }
         weapons.append(w)
@@ -165,7 +198,9 @@ def main():
     order = list(TYPES.values())
     weapons.sort(key=lambda w: w["name"].lower())
     data = {"source": "SULFUR game files", "version": game.version, "built": date.today().isoformat(),
-            "types": [x for x in order if any(w["type"] == x for w in weapons)], "weapons": weapons}
+            "types": [x for x in order if any(w["type"] == x for w in weapons)],
+            "attrs": {k: {**game.item_attr_info(i), "dir": WEAPON_DIRECTION.get(k, 0)} for k, i in sorted(attr_ids.items())},
+            "weapons": weapons}
     OUT.write_text(
         "// Generated by build_weapons.py from the installed SULFUR game files. Do not edit by hand.\n"
         "window.SULFUR_WEAPONS = " + json.dumps(data, ensure_ascii=False, indent=0) + ";\n",

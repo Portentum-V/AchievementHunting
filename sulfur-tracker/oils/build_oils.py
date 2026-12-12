@@ -20,25 +20,12 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))  # -I leaves the script folder off the path
-from game_files import WIKI_SEARCH, Game, game_dir  # noqa: E402
+from game_files import WEAPON_DIRECTION, WIKI_SEARCH, Game, game_dir  # noqa: E402
 
 OUT = HERE / "oils-data.js"
 ICONS = HERE / "icons"
 
-# Which way each weapon attribute helps the player: +1 when more is better,
-# -1 when less is better, 0 when it is neither (a side effect, such as
-# heavier bullets). A boolean attribute that switches something off counts
-# as a drawback when the oil sets it.
-DIRECTION = {
-    "Damage": 1, "CritChance": 1, "ProjectileAmount": 1, "RPM": 1, "ReloadSpeed": 1, "MaxDurability": 1,
-    "ProjectileTimeScale": 1, "ProjectileScale": 1, "ProjectileBounce": 1, "ProjectilePenetration": 1,
-    "KnockbackPower": 1, "ProjectileForce": 1, "ItemStat_MoveSpeed": 1, "ItemStat_JumpPower": 1,
-    "ItemStat_LootChanceMultiplier": 1, "AimMovingBonus": 1, "EnchantmentAddRandomOilAttributes": 1,
-    "Spread": -1, "KickMultiplier": -1, "ConsumeAmmoChance": -1, "DurabilityLoss": -1,
-    "EnchantmentDurabilityCost": -1, "ConsumeExtraAmmoChance": -1,
-    "DisableADS": -1, "DisableLootOrgans": -1, "DisableLootMoney": -1,
-    "ProjectileMass": 0, "ProjectileDrag": 0, "ProjectileBounciness": 0, "ProjectileBehaviourTimeout": 0,
-}
+DIRECTION = WEAPON_DIRECTION
 # The game tags each oil with its main effect (the ItemTag enum's Oil* flags).
 # These are the page's groups, in order, with the name each gets.
 TAG_GROUPS = [

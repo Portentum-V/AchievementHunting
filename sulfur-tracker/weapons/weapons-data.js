@@ -2,7 +2,7 @@
 window.SULFUR_WEAPONS = {
 "source": "SULFUR game files",
 "version": "1.0.7",
-"built": "2026-11-21",
+"built": "2026-12-11",
 "types": [
 "Pistol",
 "Revolver",
@@ -14,9 +14,212 @@ window.SULFUR_WEAPONS = {
 "Sniper rifle",
 "Melee"
 ],
+"attrs": {
+"AimMovingBonus": {
+"label": "Accuracy when moving",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ConsumeAmmoChance": {
+"label": "Ammo consume chance",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": -1
+},
+"ConsumeExtraAmmoChance": {
+"label": "Chance to consume extra ammo",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": -1
+},
+"Damage": {
+"label": "Damage",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"DurabilityLoss": {
+"label": "Durability Loss",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": -1
+},
+"ExtraDamage_LeftGun": {
+"label": "Extra Damage Left Gun",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 0
+},
+"FullAuto": {
+"label": "",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": true,
+"inc": "Makes weapon automatic",
+"dec": "Makes weapon non-automatic",
+"dir": 1
+},
+"ItemStat_JumpPower": {
+"label": "Jump power",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ItemStat_LootChanceMultiplier": {
+"label": "Loot Chance",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ItemStat_MoveSpeed": {
+"label": "Move speed",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"KickCompensation": {
+"label": "Kick Compensation",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 0
+},
+"KickMultiplier": {
+"label": "Recoil",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": -1
+},
+"MaxDurability": {
+"label": "Max Durability",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ProjectileAmount": {
+"label": "Projectile amount",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ProjectileBounciness": {
+"label": "Bullet bounciness",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 0
+},
+"ProjectileGravityFactor": {
+"label": "Amount of gravity",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 0
+},
+"ProjectileScale": {
+"label": "Bullet size",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ProjectileTimeScale": {
+"label": "Bullet speed",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ProjectileTrailLength": {
+"label": "Trail length",
+"pct": true,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 0
+},
+"RPM": {
+"label": "RPM",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"ReloadSpeed": {
+"label": "Reload speed",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": 1
+},
+"Spread": {
+"label": "Spread",
+"pct": false,
+"factor": false,
+"unit": "",
+"unitName": "",
+"bool": false,
+"dir": -1
+}
+},
 "weapons": [
 {
 "name": ".357 Balthazar",
+"key": "Weapon_Balthazar",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=.357+Balthazar",
 "img": "icons/Weapon_Balthazar.png",
@@ -36,10 +239,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.33,
+"base": {
+"Damage": 200.0,
+"RPM": 80,
+"ProjectileAmount": 1,
+"MaxDurability": 2500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 20.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_WarmageCompensator",
+"Attachment_HauklandFlashHider",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "1889 Mario",
+"key": "Weapon_Mario",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=1889+Mario",
 "img": "icons/Weapon_Mario.png",
@@ -59,10 +336,84 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 2.35,
+"base": {
+"Damage": 40.0,
+"RPM": 500,
+"ProjectileAmount": 8,
+"MaxDurability": 2500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 4.0,
+"KickCompensation": 0.0
+},
+"kick": 10.0,
+"fits": {
+"Sight": [
+"Attachment_HuntingScope",
+"Attachment_CompactSight",
+"Attachment_SniperScope",
+"Attachment_ReflexSight",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_HolographicSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Arbiter 2",
+"key": "Weapon_Arbiter2",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Arbiter+2",
 "img": "icons/Weapon_Arbiter2.png",
@@ -82,10 +433,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.67,
+"base": {
+"Damage": 40.0,
+"RPM": 45,
+"ProjectileAmount": 8,
+"MaxDurability": 1800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 10.0,
+"KickCompensation": 0.0025
+},
+"kick": 30.0,
+"fits": {
+"Sight": [
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_WarmageCompensator",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Augusta",
+"key": "Weapon_Augusta",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Augusta",
 "img": "icons/Weapon_Augusta.png",
@@ -105,10 +530,68 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 4,
 "reload": 3.17,
+"base": {
+"Damage": 50.0,
+"RPM": 500,
+"ProjectileAmount": 3,
+"MaxDurability": 1800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 5.0,
+"KickCompensation": 0.0
+},
+"kick": 0.30000001192092896,
+"fits": {
+"Sight": [
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_AssaultScope",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Beck 8",
+"key": "Weapon_Beck",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Beck+8",
 "img": "icons/Weapon_Beck.png",
@@ -128,10 +611,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.5,
+"base": {
+"Damage": 66.0,
+"RPM": 800,
+"ProjectileAmount": 1,
+"MaxDurability": 2250.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 0.0,
+"KickCompensation": 0.08
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_CompactSight",
+"Attachment_AssaultScope",
+"Attachment_HolographicSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Blackwater",
+"key": "Weapon_Blackwater",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=Blackwater",
 "img": "icons/Weapon_Blackwater.png",
@@ -151,10 +709,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.17,
+"base": {
+"Damage": 320.0,
+"RPM": 200,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 35.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Bo",
+"key": "Weapon_Bo",
 "type": "Melee",
 "url": "https://sulfur.wiki.gg/index.php?search=Bo",
 "img": "icons/Weapon_Bo.png",
@@ -174,12 +806,39 @@ window.SULFUR_WEAPONS = {
 "cells": 7,
 "slots": null,
 "reload": null,
+"base": {
+"Damage": 100.0,
+"RPM": 0,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1
+},
+"kick": null,
+"fits": {
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": [
 "Applies Stun on enemies with attacks from the Main Stance. Blocks one Melee attack while in the Secondary Stance. Blocks any amount of ranged attacks during the spin of the attack in the Secondary Stance."
 ]
 },
 {
 "name": "Breacher 8",
+"key": "Weapon_Breacher8",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Breacher+8",
 "img": "icons/Weapon_Breacher8.png",
@@ -199,10 +858,81 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 4,
 "reload": null,
+"base": {
+"Damage": 40.0,
+"RPM": 60,
+"ProjectileAmount": 8,
+"MaxDurability": 1200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 10.0,
+"KickCompensation": 0.3
+},
+"kick": 20.0,
+"fits": {
+"Sight": [
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Bronco 89",
+"key": "Weapon_Bronco",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Bronco+89",
 "img": "icons/Weapon_Bronco.png",
@@ -222,10 +952,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 8.13,
+"base": {
+"Damage": 90.0,
+"RPM": 80,
+"ProjectileAmount": 1,
+"MaxDurability": 2500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.25
+},
+"kick": 4.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Catacoil Rapid X",
+"key": "Weapon_Catacoil",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Catacoil+Rapid+X",
 "img": "icons/Weapon_Catacoil.png",
@@ -245,10 +1049,66 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 3,
 "reload": 2.73,
+"base": {
+"Damage": 60.0,
+"RPM": 893,
+"ProjectileAmount": 1,
+"MaxDurability": 3300.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.0
+},
+"kick": 0.30000001192092896,
+"fits": {
+"Sight": [
+"Attachment_ReconScope",
+"Attachment_CompactSight",
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_ReflexSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Cavalier",
+"key": "Weapon_Cavalier",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Cavalier",
 "img": "icons/Weapon_Cavalier.png",
@@ -268,10 +1128,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 1.97,
+"base": {
+"Damage": 60.0,
+"RPM": 400,
+"ProjectileAmount": 1,
+"MaxDurability": 2700.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 3.0,
+"FullAuto": 0.0,
+"KickCompensation": 0.08
+},
+"kick": 1.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Chat-Pardeur 98",
+"key": "Weapon_Chat-Pardeur98",
 "type": "LMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Chat-Pardeur+98",
 "img": "icons/Weapon_Chat-Pardeur98.png",
@@ -291,10 +1226,85 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 4.53,
+"base": {
+"Damage": 120.0,
+"RPM": 400,
+"ProjectileAmount": 1,
+"MaxDurability": 3200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.625
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Chimera Rapid",
+"key": "Weapon_ChimeraRapid",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Chimera+Rapid",
 "img": "icons/Weapon_ChimeraRapid.png",
@@ -314,10 +1324,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 2.47,
+"base": {
+"Damage": 80.0,
+"RPM": 750,
+"ProjectileAmount": 1,
+"MaxDurability": 2800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.08
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Corpsemaker",
+"key": "Weapon_Corpsemaker",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Corpsemaker",
 "img": "icons/Weapon_Corpsemaker.png",
@@ -337,10 +1422,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 1.83,
+"base": {
+"Damage": 96.0,
+"RPM": 666,
+"ProjectileAmount": 1,
+"MaxDurability": 3200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_AssaultScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "CYB47",
+"key": "Weapon_CYB47",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=CYB47",
 "img": "icons/Weapon_CYB47.png",
@@ -360,10 +1520,69 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 4,
 "reload": 3.17,
+"base": {
+"Damage": 60.0,
+"RPM": 500,
+"ProjectileAmount": 1,
+"MaxDurability": 4000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.0
+},
+"kick": 0.30000001192092896,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "D4RT",
+"key": "Weapon_D4RT",
 "type": "Sniper rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=D4RT",
 "img": "icons/Weapon_D4RT.png",
@@ -383,10 +1602,65 @@ window.SULFUR_WEAPONS = {
 "cells": 12,
 "slots": 3,
 "reload": 2.5,
+"base": {
+"Damage": 500.0,
+"RPM": 100,
+"ProjectileAmount": 1,
+"MaxDurability": 4000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.0,
+"KickCompensation": 0.2
+},
+"kick": 0.30000001192092896,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Death's Toll",
+"key": "Weapon_DeathsToll",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=Death's+Toll",
 "img": "icons/Weapon_DeathsToll.png",
@@ -406,10 +1680,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 0.92,
+"base": {
+"Damage": 192.0,
+"RPM": 72,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 20.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Deathstar PG",
+"key": "Weapon_DeathStar",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Deathstar+PG",
 "img": "icons/Weapon_DeathStar.png",
@@ -429,10 +1777,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.5,
+"base": {
+"Damage": 96.0,
+"RPM": 450,
+"ProjectileAmount": 1,
+"MaxDurability": 3600.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 5.0,
+"KickCompensation": 0.0,
+"FullAuto": 0.0
+},
+"kick": 2.5,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Dolphin 99",
+"key": "Weapon_Dolphin99",
 "type": "Sniper rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Dolphin+99",
 "img": "icons/Weapon_Dolphin99.png",
@@ -452,10 +1875,84 @@ window.SULFUR_WEAPONS = {
 "cells": 12,
 "slots": 5,
 "reload": 5.33,
+"base": {
+"Damage": 500.0,
+"RPM": 100,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"KickCompensation": 0.2
+},
+"kick": 8.0,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_WarmageCompensator",
+"Attachment_Suppressor762",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_A12CMuzzleBrake",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Drifter 9",
+"key": "Weapon_Drifter9",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Drifter+9",
 "img": "icons/Weapon_Drifter9.png",
@@ -475,10 +1972,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.52,
+"base": {
+"Damage": 60.0,
+"RPM": 350,
+"ProjectileAmount": 1,
+"MaxDurability": 3300.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 3.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.0
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_ReflexSight",
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Duhar",
+"key": "Weapon_Duhar",
 "type": "LMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Duhar",
 "img": "icons/Weapon_Duhar.png",
@@ -498,10 +2070,85 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 2.83,
+"base": {
+"Damage": 100.0,
+"RPM": 1400,
+"ProjectileAmount": 1,
+"MaxDurability": 2500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"KickCompensation": 0.2,
+"FullAuto": 1.0
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Farsight",
+"key": "Weapon_Farsight",
 "type": "Rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Farsight",
 "img": "icons/Weapon_Farsight.png",
@@ -521,10 +2168,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": null,
+"base": {
+"Damage": 176.0,
+"RPM": 450,
+"ProjectileAmount": 1,
+"MaxDurability": 2000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0,
+"FullAuto": 0.0
+},
+"kick": 2.5,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_CompactSight",
+"Attachment_AssaultScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Ferryman",
+"key": "Weapon_Ferryman",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Ferryman",
 "img": "icons/Weapon_Ferryman.png",
@@ -544,10 +2266,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 4.0,
+"base": {
+"Damage": 300.0,
+"RPM": 580,
+"ProjectileAmount": 1,
+"MaxDurability": 2000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.2,
+"FullAuto": 1.0
+},
+"kick": 12.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Flicker",
+"key": "Weapon_FlickerZip",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Flicker",
 "img": "icons/Weapon_FlickerZip.png",
@@ -567,10 +2364,84 @@ window.SULFUR_WEAPONS = {
 "cells": 1,
 "slots": 5,
 "reload": 2.83,
+"base": {
+"Damage": 60.0,
+"RPM": 200,
+"ProjectileAmount": 1,
+"MaxDurability": 800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 3.0,
+"KickCompensation": 0.0
+},
+"kick": 10.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_AssaultScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Flock 76",
+"key": "Weapon_Flock",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Flock+76",
 "img": "icons/Weapon_Flock.png",
@@ -590,10 +2461,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 2.83,
+"base": {
+"Damage": 40.0,
+"RPM": 470,
+"ProjectileAmount": 8,
+"MaxDurability": 2100.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 7.0,
+"KickCompensation": 0.08,
+"FullAuto": 1.0
+},
+"kick": 17.0,
+"fits": {
+"Sight": [
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_ReflexSight",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor556",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Fox Chase",
+"key": "Weapon_FoxChase",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Fox+Chase",
 "img": "icons/Weapon_FoxChase.png",
@@ -613,10 +2559,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 1.82,
+"base": {
+"Damage": 96.0,
+"RPM": 820,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Gravekeeper",
+"key": "Weapon_Gravekeeper",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Gravekeeper",
 "img": "icons/Weapon_Gravekeeper.png",
@@ -636,10 +2657,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.33,
+"base": {
+"Damage": 80.0,
+"RPM": 300,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.25
+},
+"kick": 4.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_CompactSight",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_Suppressor9mm",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Hell 'N' Back",
+"key": "Weapon_HellnBack",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Hell+'N'+Back",
 "img": "icons/Weapon_HellnBack.png",
@@ -659,10 +2754,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.08,
+"base": {
+"Damage": 100.0,
+"RPM": 450,
+"ProjectileAmount": 1,
+"MaxDurability": 2000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"KickCompensation": 0.0,
+"ExtraDamage_LeftGun": 0.5
+},
+"kick": 12.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_ReflexSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_WarmageCompensator",
+"Attachment_HauklandFlashHider",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Impala Gravita",
+"key": "Weapon_ImpalaGravita",
 "type": "Sniper rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Impala+Gravita",
 "img": "icons/Weapon_ImpalaGravita.png",
@@ -682,10 +2852,81 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 4,
 "reload": 3.02,
+"base": {
+"Damage": 400.0,
+"RPM": 100,
+"ProjectileAmount": 1,
+"MaxDurability": 2200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.0,
+"KickCompensation": 0.2
+},
+"kick": 20.0,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReconScope",
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReflexSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Katana",
+"key": "Weapon_Katana",
 "type": "Melee",
 "url": "https://sulfur.wiki.gg/index.php?search=Katana",
 "img": "icons/Weapon_Katana.png",
@@ -705,12 +2946,39 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": null,
 "reload": null,
+"base": {
+"Damage": 75.0,
+"RPM": 0,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1
+},
+"kick": null,
+"fits": {
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": [
 "Will block one melee attack with the Secondary Stance. The thrust attack from the Secondary stance will induce a Bleed effect on the enemy."
 ]
 },
 {
 "name": "Klein Bauer",
+"key": "Weapon_KleinBauer",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Klein+Bauer",
 "img": "icons/Weapon_KleinBauer.png",
@@ -730,10 +2998,82 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 4,
 "reload": 3.17,
+"base": {
+"Damage": 60.0,
+"RPM": 2400,
+"ProjectileAmount": 1,
+"MaxDurability": 6500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 5.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Knop .22",
+"key": "Weapon_Knop",
 "type": "Rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Knop+.22",
 "img": "icons/Weapon_Knop.png",
@@ -753,10 +3093,84 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 1.08,
+"base": {
+"Damage": 120.0,
+"RPM": 480,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Longboy",
+"key": "Weapon_Longboy",
 "type": "Sniper rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Longboy",
 "img": "icons/Weapon_Longboy.png",
@@ -776,10 +3190,84 @@ window.SULFUR_WEAPONS = {
 "cells": 14,
 "slots": 5,
 "reload": 6.02,
+"base": {
+"Damage": 400.0,
+"RPM": 100,
+"ProjectileAmount": 1,
+"MaxDurability": 1200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"KickCompensation": 0.2
+},
+"kick": 8.0,
+"fits": {
+"Sight": [
+"Attachment_CompactSight",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_AssaultScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_WarmageCompensator",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "M11A2 Fisk",
+"key": "Weapon_M11Ramshack",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=M11A2+Fisk",
 "img": "icons/Weapon_M11Ramshack.png",
@@ -799,10 +3287,85 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 2.0,
+"base": {
+"Damage": 96.0,
+"RPM": 740,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_CompactSight",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_HolographicSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "M182 Pierre-Fusil",
+"key": "Weapon_PierreFusil",
 "type": "Rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=M182+Pierre-Fusil",
 "img": "icons/Weapon_PierreFusil.png",
@@ -822,10 +3385,85 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 2.17,
+"base": {
+"Damage": 200.0,
+"RPM": 350,
+"ProjectileAmount": 1,
+"MaxDurability": 2200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.0,
+"FullAuto": 0.0,
+"KickCompensation": 0.35
+},
+"kick": 5.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_Suppressor762",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "M3 Termite",
+"key": "Weapon_Termite",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=M3+Termite",
 "img": "icons/Weapon_Termite.png",
@@ -845,10 +3483,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 1.83,
+"base": {
+"Damage": 66.0,
+"RPM": 800,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 0.0,
+"KickCompensation": 0.08
+},
+"kick": 1.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_ReconScope",
+"Attachment_HolographicSight",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_WarmageCompensator",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Majordome",
+"key": "Weapon_Majordome",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Majordome",
 "img": "icons/Weapon_Majordome.png",
@@ -868,10 +3581,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 1.75,
+"base": {
+"Damage": 40.0,
+"RPM": 350,
+"ProjectileAmount": 8,
+"MaxDurability": 2200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 4.0,
+"KickCompensation": 0.08,
+"FullAuto": 0.0
+},
+"kick": 17.0,
+"fits": {
+"Sight": [
+"Attachment_CompactSight",
+"Attachment_AssaultScope",
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Mossman",
+"key": "Weapon_Mossman",
 "type": "Shotgun",
 "url": "https://sulfur.wiki.gg/index.php?search=Mossman",
 "img": "icons/Weapon_Mossman.png",
@@ -891,10 +3679,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 3.67,
+"base": {
+"Damage": 40.0,
+"RPM": 80,
+"ProjectileAmount": 8,
+"MaxDurability": 2400.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 5.0,
+"KickCompensation": 0.5
+},
+"kick": 15.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Neuraxis F22",
+"key": "Weapon_NeuraxisF22",
 "type": "LMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Neuraxis+F22",
 "img": "icons/Weapon_NeuraxisF22.png",
@@ -914,10 +3776,69 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 4,
 "reload": 36.32,
+"base": {
+"Damage": 50.0,
+"RPM": 400,
+"ProjectileAmount": 1,
+"MaxDurability": 4200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 20.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.0
+},
+"kick": 0.30000001192092896,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Nightlily 318",
+"key": "Weapon_LilyOfTheNight",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Nightlily+318",
 "img": "icons/Weapon_LilyOfTheNight.png",
@@ -937,10 +3858,85 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 4.28,
+"base": {
+"Damage": 105.6,
+"RPM": 850,
+"ProjectileAmount": 1,
+"MaxDurability": 1500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Nunchaku",
+"key": "Weapon_Nunchaku",
 "type": "Melee",
 "url": "https://sulfur.wiki.gg/index.php?search=Nunchaku",
 "img": "icons/Weapon_Nunchaku.png",
@@ -960,12 +3956,39 @@ window.SULFUR_WEAPONS = {
 "cells": 3,
 "slots": null,
 "reload": null,
+"base": {
+"Damage": 60.0,
+"RPM": 0,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1
+},
+"kick": null,
+"fits": {
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": [
 "Gripping, and transitions between stances can be used as timed parries. Any successful parry or strike will  add to a damage multiplier that counts down over time, encouraging frantic combat. Parrying also stuns!"
 ]
 },
 {
 "name": "P38 Dirk",
+"key": "Weapon_Dirk",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=P38+Dirk",
 "img": "icons/Weapon_Dirk.png",
@@ -985,10 +4008,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.92,
+"base": {
+"Damage": 60.0,
+"RPM": 450,
+"ProjectileAmount": 1,
+"MaxDurability": 2000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_CompactSight",
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension2i",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_WarmageCompensator",
+"Attachment_HauklandFlashHider",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Palehorse Topclipper",
+"key": "Weapon_PalehorseTopclipper",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=Palehorse+Topclipper",
 "img": "icons/Weapon_PalehorseTopclipper.png",
@@ -1008,10 +4105,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 2.57,
+"base": {
+"Damage": 128.0,
+"RPM": 80,
+"ProjectileAmount": 1,
+"MaxDurability": 2800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.25
+},
+"kick": 9.0,
+"fits": {
+"Sight": [
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Ploika Compact",
+"key": "Weapon_PloikaC",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Ploika+Compact",
 "img": "icons/Weapon_PloikaC.png",
@@ -1031,10 +4202,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 1.83,
+"base": {
+"Damage": 60.0,
+"RPM": 1500,
+"ProjectileAmount": 1,
+"MaxDurability": 3900.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 5.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.05
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Ramshack",
+"key": "Weapon_RamshackOld_NOT_USED",
 "type": "Rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Ramshack",
 "img": "icons/Weapon_RamshackOld_NOT_USED.png",
@@ -1054,10 +4300,43 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 2,
 "reload": 2.83,
+"base": {
+"Damage": 160.0,
+"RPM": 350,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.0
+},
+"kick": null,
+"fits": {
+"Muzzle": [
+"Attachment_Suppressor762"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Rektor 100rd",
+"key": "Weapon_Rektor",
 "type": "LMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Rektor+100rd",
 "img": "icons/Weapon_Rektor.png",
@@ -1077,10 +4356,85 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 6.08,
+"base": {
+"Damage": 100.0,
+"RPM": 800,
+"ProjectileAmount": 1,
+"MaxDurability": 3400.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 4.0,
+"FullAuto": 1.0,
+"KickCompensation": 0.7
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Ripox Mowlock",
+"key": "Weapon_Mowlock",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Ripox+Mowlock",
 "img": "icons/Weapon_Mowlock.png",
@@ -1100,10 +4454,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 4.0,
+"base": {
+"Damage": 66.0,
+"RPM": 470,
+"ProjectileAmount": 1,
+"MaxDurability": 5000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 1.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_CompactSight",
+"Attachment_ReconScope",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Rokua .308",
+"key": "Weapon_Rokua",
 "type": "Sniper rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Rokua+.308",
 "img": "icons/Weapon_Rokua.png",
@@ -1123,10 +4552,84 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 2.25,
+"base": {
+"Damage": 200.0,
+"RPM": 210,
+"ProjectileAmount": 1,
+"MaxDurability": 3500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.0,
+"KickCompensation": 0.35
+},
+"kick": 5.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_Suppressor762",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor556",
+"Attachment_Suppressor9mm",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Sai",
+"key": "Weapon_Sai",
 "type": "Melee",
 "url": "https://sulfur.wiki.gg/index.php?search=Sai",
 "img": "icons/Weapon_Sai.png",
@@ -1146,12 +4649,39 @@ window.SULFUR_WEAPONS = {
 "cells": 2,
 "slots": null,
 "reload": null,
+"base": {
+"Damage": 75.0,
+"RPM": 0,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1
+},
+"kick": null,
+"fits": {
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": [
 "Will block two melee attacks with the Main Stance, and two ranged projectile with the Secondary Stance. Does a weak Stun when released from the Secondary Stance."
 ]
 },
 {
 "name": "Salamander",
+"key": "Weapon_Salamander",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Salamander",
 "img": "icons/Weapon_Salamander.png",
@@ -1171,10 +4701,84 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 2.25,
+"base": {
+"Damage": 120.0,
+"RPM": 170,
+"ProjectileAmount": 1,
+"MaxDurability": 2000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"KickCompensation": 0.2
+},
+"kick": 15.0,
+"fits": {
+"Sight": [
+"Attachment_ReflexSight",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReconScope",
+"Attachment_AssaultScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_BreznikBMDTactical",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Snut .38",
+"key": "Weapon_Snut38",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=Snut+.38",
 "img": "icons/Weapon_Snut38.png",
@@ -1194,10 +4798,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 3.23,
+"base": {
+"Damage": 96.0,
+"RPM": 80,
+"ProjectileAmount": 1,
+"MaxDurability": 3300.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"KickCompensation": 0.0
+},
+"kick": 5.0,
+"fits": {
+"Sight": [
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_SuppressorCan",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Socom 9",
+"key": "Weapon_Socom9",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Socom+9",
 "img": "icons/Weapon_Socom9.png",
@@ -1217,10 +4895,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 1.67,
+"base": {
+"Damage": 60.0,
+"RPM": 600,
+"ProjectileAmount": 1,
+"MaxDurability": 2200.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_ReflexSight",
+"Attachment_HolographicSight",
+"Attachment_CompactSight",
+"Attachment_AssaultScope",
+"Attachment_ReconScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Socom ACR",
+"key": "Weapon_SocomACR",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Socom+ACR",
 "img": "icons/Weapon_SocomACR.png",
@@ -1240,10 +4992,84 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 3.83,
+"base": {
+"Damage": 72.0,
+"RPM": 900,
+"ProjectileAmount": 1,
+"MaxDurability": 4700.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.05
+},
+"kick": 1.5,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Songbird",
+"key": "Weapon_Songbird",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Songbird",
 "img": "icons/Weapon_Songbird.png",
@@ -1263,10 +5089,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.67,
+"base": {
+"Damage": 60.0,
+"RPM": 950,
+"ProjectileAmount": 1,
+"MaxDurability": 4700.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 3.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.05
+},
+"kick": 2.5,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Star & Witness",
+"key": "Weapon_StarAndWitness",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Star+&+Witness",
 "img": "icons/Weapon_StarAndWitness.png",
@@ -1286,10 +5187,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 3.33,
+"base": {
+"Damage": 60.0,
+"RPM": 600,
+"ProjectileAmount": 1,
+"MaxDurability": 2100.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"KickCompensation": 0.0
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_ReconScope",
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReflexSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_Suppressor762",
+"Attachment_SuppressorCan",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Tailor Marksman MKII",
+"key": "Weapon_TailorMarksman",
 "type": "Rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Tailor+Marksman+MKII",
 "img": "icons/Weapon_TailorMarksman.png",
@@ -1309,10 +5284,84 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 4.03,
+"base": {
+"Damage": 160.0,
+"RPM": 80,
+"ProjectileAmount": 1,
+"MaxDurability": 2800.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.0,
+"KickCompensation": 0.0
+},
+"kick": 10.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Terrier URB.",
+"key": "Weapon_TerrierURB",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Terrier+URB.",
 "img": "icons/Weapon_TerrierURB.png",
@@ -1332,10 +5381,84 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.42,
+"base": {
+"Damage": 104.0,
+"RPM": 800,
+"ProjectileAmount": 1,
+"MaxDurability": 3700.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"KickCompensation": 0.0
+},
+"kick": 5.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_GunCrank"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Type 80 Typhoon",
+"key": "Weapon_Typhoon",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Type+80+Typhoon",
 "img": "icons/Weapon_Typhoon.png",
@@ -1355,10 +5478,85 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 3.0,
+"base": {
+"Damage": 120.0,
+"RPM": 575,
+"ProjectileAmount": 1,
+"MaxDurability": 2700.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.625
+},
+"kick": 4.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_CompactSight",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_Suppressor762",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BreznikBMDTactical",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMD",
+"Attachment_Suppressor9mm"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Unknown",
+"key": "Weapon_Unknown",
 "type": "Pistol",
 "url": "https://sulfur.wiki.gg/index.php?search=Unknown",
 "img": "icons/Weapon_Unknown.png",
@@ -1378,10 +5576,65 @@ window.SULFUR_WEAPONS = {
 "cells": 2,
 "slots": 3,
 "reload": 2.85,
+"base": {
+"Damage": 50.0,
+"RPM": 600,
+"ProjectileAmount": 1,
+"MaxDurability": 4000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.0,
+"KickCompensation": 0.0
+},
+"kick": 0.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_SniperScope",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Valet",
+"key": "Weapon_Valet",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Valet",
 "img": "icons/Weapon_Valet.png",
@@ -1401,10 +5654,85 @@ window.SULFUR_WEAPONS = {
 "cells": 4,
 "slots": 5,
 "reload": 2.18,
+"base": {
+"Damage": 72.0,
+"RPM": 600,
+"ProjectileAmount": 1,
+"MaxDurability": 3000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.08
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Vrede",
+"key": "Weapon_Vrede",
 "type": "SMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Vrede",
 "img": "icons/Weapon_Vrede.png",
@@ -1424,10 +5752,85 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 5,
 "reload": 2.0,
+"base": {
+"Damage": 60.0,
+"RPM": 800,
+"ProjectileAmount": 1,
+"MaxDurability": 3900.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.08
+},
+"kick": 2.0,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_ShroudedBarrelExtension",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_A12CMuzzleBrake",
+"Attachment_HauklandFlashHider",
+"Attachment_WarmageCompensator",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BarrelExtension2i"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Wakizashi",
+"key": "Weapon_Wakizashi",
 "type": "Melee",
 "url": "https://sulfur.wiki.gg/index.php?search=Wakizashi",
 "img": "icons/Weapon_Wakizashi.png",
@@ -1447,10 +5850,33 @@ window.SULFUR_WEAPONS = {
 "cells": 3,
 "slots": null,
 "reload": null,
+"base": {
+"Damage": 75.0,
+"RPM": 0,
+"ProjectileAmount": 1,
+"MaxDurability": 1000.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1
+},
+"kick": null,
+"fits": {},
 "notes": null
 },
 {
 "name": "Warpig",
+"key": "Weapon_Warpig",
 "type": "LMG",
 "url": "https://sulfur.wiki.gg/index.php?search=Warpig",
 "img": "icons/Weapon_Warpig.png",
@@ -1470,10 +5896,85 @@ window.SULFUR_WEAPONS = {
 "cells": 10,
 "slots": 5,
 "reload": 4.15,
+"base": {
+"Damage": 80.0,
+"RPM": 600,
+"ProjectileAmount": 1,
+"MaxDurability": 3500.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 2.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.625
+},
+"kick": 3.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Wingman",
+"key": "Weapon_Wingman",
 "type": "Assault rifle",
 "url": "https://sulfur.wiki.gg/index.php?search=Wingman",
 "img": "icons/Weapon_Wingman.png",
@@ -1493,10 +5994,85 @@ window.SULFUR_WEAPONS = {
 "cells": 8,
 "slots": 5,
 "reload": 4.17,
+"base": {
+"Damage": 120.0,
+"RPM": 500,
+"ProjectileAmount": 1,
+"MaxDurability": 3300.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"FullAuto": 1.0,
+"KickCompensation": 0.25
+},
+"kick": 5.0,
+"fits": {
+"Sight": [
+"Attachment_AssaultScope",
+"Attachment_HolographicSight",
+"Attachment_ReconScope",
+"Attachment_ReflexSight",
+"Attachment_HuntingScope",
+"Attachment_SniperScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Muzzle": [
+"Attachment_ShroudedBarrelExtension",
+"Attachment_ImprovisedBarrelExtension",
+"Attachment_SuppressorCan",
+"Attachment_Suppressor762",
+"Attachment_Suppressor9mm",
+"Attachment_Suppressor556",
+"Attachment_BarrelExtension2i",
+"Attachment_BarrelExtension4i",
+"Attachment_BarrelExtension6i",
+"Attachment_BreznikBMDTactical",
+"Attachment_BreznikBMD",
+"Attachment_HauklandFlashHider",
+"Attachment_A12CMuzzleBrake",
+"Attachment_WarmageCompensator"
+],
+"Chamber": [
+"Attachment_PrimingBolt"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 },
 {
 "name": "Wyatt PULSAR",
+"key": "Weapon_WyattPulsar",
 "type": "Revolver",
 "url": "https://sulfur.wiki.gg/index.php?search=Wyatt+PULSAR",
 "img": "icons/Weapon_WyattPulsar.png",
@@ -1516,6 +6092,60 @@ window.SULFUR_WEAPONS = {
 "cells": 6,
 "slots": 3,
 "reload": 2.77,
+"base": {
+"Damage": 80.0,
+"RPM": 200,
+"ProjectileAmount": 1,
+"MaxDurability": 3600.0,
+"KickMultiplier": 1,
+"ProjectileScale": 1,
+"ReloadSpeed": 1,
+"ProjectileBounciness": 1,
+"ConsumeAmmoChance": 1,
+"ConsumeExtraAmmoChance": 0,
+"AimMovingBonus": 1,
+"ItemStat_JumpPower": 1,
+"ItemStat_MoveSpeed": 1,
+"ItemStat_LootChanceMultiplier": 1,
+"ProjectileTimeScale": 1,
+"ProjectileGravityFactor": 1,
+"ProjectileTrailLength": 1,
+"DurabilityLoss": 1,
+"Spread": 1.5,
+"KickCompensation": 0.2
+},
+"kick": 1.5,
+"fits": {
+"Sight": [
+"Attachment_HolographicSight",
+"Attachment_HuntingScope",
+"Attachment_ReflexSight",
+"Attachment_AssaultScope",
+"Attachment_SniperScope",
+"Attachment_ReconScope",
+"Attachment_CompactSight"
+],
+"Laser": [
+"Attachment_LaserSightBone",
+"Attachment_LaserSightDenimBlue",
+"Attachment_LaserSightGold",
+"Attachment_LaserSightGreen",
+"Attachment_LaserSightLightBlue",
+"Attachment_LaserSightLime",
+"Attachment_LaserSightMagenta",
+"Attachment_LaserSightOrange",
+"Attachment_LaserSightPoop",
+"Attachment_LaserSightPurple",
+"Attachment_LaserSightRed",
+"Attachment_LaserSightRosePink",
+"Attachment_LaserSightTangerine",
+"Attachment_LaserSightTeal",
+"Attachment_LaserSightYellow"
+],
+"Insurance": [
+"Attachment_Insurance"
+]
+},
 "notes": null
 }
 ]
