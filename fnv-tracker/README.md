@@ -272,7 +272,10 @@ A script that checks the trait leaves no mark the builder can read.
 Each location shows the symbol of its map marker type. A card names the
 achievements a marker counts toward and ticks the ones Steam shows unlocked.
 Click a marker, or its row in the list, to mark it found. The list counts
-what you found, and a search box filters both the list and the map.
+what you found, and a search box filters both the list and the map. On the
+Free map tab, the box in each list heading shows or hides that layer, as the
+Layers menu does. The foot of the list holds the found filter and the mod
+switches.
 
 An item inside a building sits at the building's outside door. A unique item
 that an NPC carries sits where the NPC stands.

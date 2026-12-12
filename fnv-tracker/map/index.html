@@ -159,7 +159,14 @@
   details.lay { margin-top: 8px; }
   details.lay > summary { cursor: pointer; font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
   details.lay > summary small { color: var(--muted); font-weight: 500; font-size: 12px; }
-  details.lay > summary .off { color: var(--muted); font-weight: 400; font-size: 12px; font-style: italic; }
+  details.lay > summary .layon { margin: 0; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  details.lay.off > summary { color: var(--muted); font-weight: 500; }
+  details.lay.off > summary .sw { opacity: .45; }
+  .lgroup { margin: 14px 0 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .sideopts { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: 13px; }
+  .sideopts label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  .sideopts small { color: var(--muted); }
+  .sideopts input { margin: 0; accent-color: var(--accent); }
   ul.items { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 1px; }
   ul.items li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; align-items: start; font-size: 13px; padding: 2px 4px; border-radius: 6px; }
   ul.items li.sel { background: var(--accent-soft); }
@@ -596,19 +603,37 @@
   function renderFree() {
     const on = opt.layersFree;
     let html = `<input class="q" id="q" type="search" placeholder="Search names and places" value="${esc(opt.q)}" aria-label="Search">`;
+    let group = "";
     for (const L of LAYERS) {
       const all = ALL.filter(it => it.layer === L.id && onMap(it) && modOn(it));
       if (!all.length) continue;
       const rows = all.filter(it => matchQ(it) && !(opt.hideFound && opt.found[it.id]));
       const f = all.filter(it => opt.found[it.id]).length;
       if (opt.q && !rows.length) continue;
-      html += `<details class="lay" data-lay="${L.id}" ${opt.open[L.id] || opt.q ? "open" : ""}><summary>${swatch(L)}${esc(L.label)}
-        <small>${f}/${all.length} ${L.done}</small>${on[L.id] ? "" : `<span class="off">hidden on the map</span>`}</summary>
+      if (L.group !== group) html += `<h4 class="lgroup">${esc(group = L.group)}</h4>`;
+      // The box in the heading shows or hides the layer on the map, as in the Layers menu.
+      html += `<details class="lay${on[L.id] ? "" : " off"}" data-lay="${L.id}" ${opt.open[L.id] || opt.q ? "open" : ""}><summary>
+        <input type="checkbox" class="layon" data-layon="${L.id}" ${on[L.id] ? "checked" : ""} title="Show on the map" aria-label="Show ${esc(L.label)} on the map">${swatch(L)}${esc(L.label)}
+        <small>${f}/${all.length} ${L.done}</small></summary>
         <ul class="items">${rows.map(it => `<li class="${opt.found[it.id] ? "done" : ""}${selItem === it.id ? " sel" : ""}"><input type="checkbox" data-found="${esc(it.id)}" ${opt.found[it.id] ? "checked" : ""} aria-label="${L.done}">
           <span><button data-item="${esc(it.id)}">${esc(it.name)}</button>${it.place || it.note || it.mod ? `<small>${esc([it.place, it.note, modNote(it)].filter(Boolean).join("; "))}</small>` : ""}</span></li>`).join("")}</ul></details>`;
     }
+    html += `<div class="sideopts"><label><input type="checkbox" data-sidehide ${opt.hideFound ? "checked" : ""}> Hide found and discovered</label>`
+      + Object.entries(MODS).sort((a, b) => b[1] - a[1]).map(([m, n]) => `<label><input type="checkbox" data-mod="${esc(m)}" ${opt.hideMods[m] ? "" : "checked"}>
+        Show what ${esc(m)} adds <small>${n}</small></label>`).join("") + `</div>`;
     $("#side").innerHTML = html;
     $("#side").classList.remove("edit-on");
+  }
+  // Layer, found and mod switches change the same settings from the Layers menu or the list.
+  function setLayer(id, on) {
+    const ls = layersOn();
+    if (on) ls[id] = true; else delete ls[id];
+    afterSwitch();
+  }
+  function afterSwitch() {
+    saveOpt();
+    if (selItem && !shownItem(BYID.get(selItem))) closeCard();
+    keepScroll(() => render(false));
   }
 
   function render(refit) {
@@ -719,11 +744,10 @@
   });
   $("#pop").addEventListener("change", ev => {
     const l = ev.target.dataset.layer;
-    if (l) { const on = layersOn(); if (ev.target.checked) on[l] = true; else delete on[l]; }
+    if (l) { setLayer(l, ev.target.checked); return; }
     else if (ev.target.id === "optHideFound") opt.hideFound = ev.target.checked;
     else if (ev.target.dataset.mod) { if (ev.target.checked) delete opt.hideMods[ev.target.dataset.mod]; else opt.hideMods[ev.target.dataset.mod] = true; }
-    saveOpt(); if (selItem && !shownItem(BYID.get(selItem))) closeCard();
-    keepScroll(() => render(false));
+    afterSwitch();
   });
   document.addEventListener("click", ev => { const d = $("#layers"); if (d.open && !d.contains(ev.target)) d.open = false; });
 
@@ -789,6 +813,8 @@
   });
 
   $("#side").addEventListener("click", ev => {
+    const lay = ev.target.closest("[data-layon]");
+    if (lay) { ev.preventDefault(); setLayer(lay.dataset.layon, !layersOn()[lay.dataset.layon]); return; }
     const mv = ev.target.closest("[data-mv]");
     if (mv) { moveStep(mv.dataset.mkey, +mv.dataset.mv); return; }
     if (ev.target.closest("[data-act=reset]")) { delete opt.order[curPlan().id]; saveOpt(); keepScroll(() => render(false)); return; }
@@ -823,6 +849,8 @@
   });
   $("#side").addEventListener("change", ev => {
     if (ev.target.dataset.found) { setFound(ev.target.dataset.found, ev.target.checked); return; }
+    if (ev.target.hasAttribute("data-sidehide")) { opt.hideFound = ev.target.checked; afterSwitch(); return; }
+    if (ev.target.dataset.mod) { if (ev.target.checked) delete opt.hideMods[ev.target.dataset.mod]; else opt.hideMods[ev.target.dataset.mod] = true; afterSwitch(); return; }
     const key = ev.target.dataset.step; if (key === undefined) return;
     store.plan = load().plan || store.plan;
     const m = store.plan[curPlan().id] ||= {};
