@@ -62,11 +62,12 @@ window.GUIDE = {
     { id: "single", label: "One save, four branches",
       note: "One Hardcore run. Do everything that is not a faction ending first, make the hub save, then reload it once per ending. Steam keeps each unlock after you reload.",
       stages: [
-        { title: "Goodsprings", steps: [
+        { title: "Goodsprings", fixed: true, steps: [
           { text: "Doc Mitchell's door: say yes to Hardcore. Difficulty does not matter; Very Easy is fine", ach: ["a31", "a30"], at: ["Goodsprings"] },
           { text: "Cemetery snow globe, Ringo's caravan deck, start collecting Sunset Sarsaparilla star caps", ach: ["a10", "a24", "a50"], at: ["Goodsprings Cemetery", "Goodsprings"] },
         ] },
         { title: "Road to Vegas", note: "One loop: south along the border, up Highway 95, east to the dam, then north to Vegas and west to Jacobstown. The Map page draws it.", steps: [
+          { text: "Optional early detour: Elite Riot Gear (DT 22, +10 Guns, +5% critical chance) and its helmet (+5 Speech, +2 Perception) lie on a dead NCR sniper beside the Third Street Municipal Building in the Divide, near the Municipal Sewers doors. Enter the Divide through the Canyon Wreckage. Lonesome Road expects level 25+, so sneak past its enemies, then leave the way you came", at: ["Canyon Wreckage"] },
           { text: "Primm: repair ED-E. Mojave Outpost: recruit Cass (Speech or Barter 50)", ach: ["a04", "a05"], at: ["Primm", "Mojave Outpost"] },
           { text: "Novac: recruit Boone. Come Fly With Me (REPCONN). That Lucky Old Sun (HELIOS One)", ach: ["a05", "a42", "a48"], at: ["Novac", "REPCONN Test Site", "HELIOS One"] },
           { text: "Boulder City: finish They Went That-a-Way. Hoover Dam visitor center snow globe", ach: ["a32", "a10"], at: ["Boulder City", "Hoover Dam"] },
@@ -92,7 +93,7 @@ window.GUIDE = {
           { text: "GRA: three 1-star, two 2-star (White Line Nightmare, Vault 13's Revenge) and three 3-star challenges", ach: ["a73", "a75"] },
           { text: "Carry a 9 iron or Nephi's golf driver; keep How Little We Know unfinished" },
         ] },
-        { title: "Last step before the save", steps: [
+        { title: "Last step before the save", fixed: true, steps: [
           { text: "Confront Benny at the Tops. Kill him with his gun Maria for Talk About Owned, the third 2-star challenge", ach: ["a33", "a74"], at: ["The Strip"] },
         ] },
         { save: "Hub save",
@@ -131,12 +132,12 @@ window.GUIDE = {
     { id: "split", label: "Hardcore speed run, then full run",
       note: "Two characters. A short Hardcore run takes only the Hardcore achievement and what lies on its path. A normal full run then follows the one-save plan without Hardcore. Lower risk; costs one replay of the opening.",
       stages: [
-        { run: "Run 1: Hardcore speed run", title: "Start", steps: [
+        { run: "Run 1: Hardcore speed run", title: "Start", fixed: true, steps: [
           { text: "Doc Mitchell's door: say yes to Hardcore. Pick Very Easy", ach: ["a31", "a30"] },
           { text: "Main quest: follow Benny to Boulder City", ach: ["a32"] },
           { text: "Confront Benny at the Tops", ach: ["a33"] },
         ] },
-        { run: "Run 1: Hardcore speed run", title: "Wild Card", note: "The shortest route to an ending. Keep Hardcore on the whole way.", steps: [
+        { run: "Run 1: Hardcore speed run", title: "Wild Card", fixed: true, note: "The shortest route to an ending. Keep Hardcore on the whole way.", steps: [
           { text: "Ace in the Hole, Change in Management, You and What Army?, Side Bets, Finishing Touches", ach: ["a37"] },
           { text: "Win the Battle of Hoover Dam; Hardcore unlocks at the ending", ach: ["a41"] },
         ] },
@@ -167,7 +168,7 @@ window.GUIDE = {
     { id: "maxbuild", label: "Max build (all achievements)",
       note: "The one-save route with the Build page's \"Skilled, Charisma 1 (tier-list perks)\" preset's creation, implants and Lonesome Road point added at the right stages: no Intense Training, no Comprehension or Educated, and every skill to 100 at level 50. Creation, the seven SPECIAL implants and the Lonesome Road point give permanent S7 P7 E9 C2 I7 A8 L8, enough for every perk the preset takes; chems and gear cover the higher dialogue checks. Read every skill book and reach the level cap, or some skills stay short of 100. No achievement needs a perk. The route calls out the four recommended perks that help one (Black Widow or Lady Killer, Strong Back, Explorer, Terrifying Presence); pick the rest from the preset on the Build page. Details, book list and the perk-by-level plan are on the build page; the Map page draws the route. Vanilla rules plus all DLC; skip Agua Fria, which lowers the level cap.",
       stages: [
-        { title: "Goodsprings", steps: [
+        { title: "Goodsprings", fixed: true, steps: [
           { text: "Doc Mitchell's door: say yes to Hardcore. Difficulty does not matter; Very Easy is fine", ach: ["a31", "a30"], at: ["Goodsprings"] },
           "Creation screen: SPECIAL S6 P6 E8 C1 I6 A6 L7, traits Skilled (+5 every skill, -10% XP) and Wild Wasteland, tags Guns, Speech, Science. Never take Logan's Loophole or Four Eyes",
           { text: "Cemetery snow globe, Ringo's caravan deck, start collecting Sunset Sarsaparilla star caps", ach: ["a10", "a24", "a50"], at: ["Goodsprings Cemetery", "Goodsprings"] },
@@ -175,6 +176,7 @@ window.GUIDE = {
           "Recommended perk, level 2: Black Widow or Lady Killer. Its dialogue options count as checks toward Outstanding Orator (50 dialogue checks)",
         ] },
         { title: "Road to Vegas", note: "One loop: south along the border, up Highway 95, east to the dam, then north to Vegas and west to Jacobstown. The Map page draws it.", steps: [
+          { text: "Optional early detour: Elite Riot Gear (DT 22, +10 Guns, +5% critical chance) and its helmet (+5 Speech, +2 Perception) lie on a dead NCR sniper beside the Third Street Municipal Building in the Divide, near the Municipal Sewers doors. Enter the Divide through the Canyon Wreckage. Lonesome Road expects level 25+, so sneak past its enemies, then leave the way you came", at: ["Canyon Wreckage"] },
           { text: "Primm: repair ED-E, Barter book in the Bison Steve gift shop. Mojave Outpost: recruit Cass (Speech or Barter 50), Explosives book in the barracks", ach: ["a04", "a05"], at: ["Primm", "Mojave Outpost"] },
           { text: "Books: Nipton Road reststop (Unarmed), Nipton town hall (Science), Camp Searchlight church basement (Sneak)", at: ["Nipton Road Reststop", "Nipton", "Camp Searchlight"] },
           { text: "Novac: recruit Boone, Medicine book in Ranger Andy's bungalow. Come Fly With Me (REPCONN). That Lucky Old Sun (HELIOS One)", ach: ["a05", "a42", "a48"], at: ["Novac", "REPCONN Test Site", "HELIOS One"] },
@@ -220,7 +222,7 @@ window.GUIDE = {
           { text: "GRA: three 1-star, two 2-star (White Line Nightmare, Vault 13's Revenge) and three 3-star challenges", ach: ["a73", "a75"] },
           { text: "Carry a 9 iron or Nephi's golf driver; keep How Little We Know unfinished" },
         ] },
-        { title: "Last step before the save", steps: [
+        { title: "Last step before the save", fixed: true, steps: [
           { text: "Confront Benny at the Tops. Kill him with his gun Maria for Talk About Owned, the third 2-star challenge", ach: ["a33", "a74"], at: ["The Strip"] },
         ] },
         { save: "Hub save",

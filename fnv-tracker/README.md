@@ -114,9 +114,23 @@ it needs.
 
 "Your perks" shows each perk slot with the perk's art and in-game
 description. Click a slot to pick its perk. The picker lists the perks you
-can take at that level, with art, description, effect and requirements. A
-toggle adds the rest, each with what it lacks and the first level the build
-meets it. "Level by level" comes last, as a read-only table of every
+can take at that level, with art, description, effect and requirements.
+
+Below them, "Open if you move skill points" lists perks that lack only
+skill points. A perk appears there when another split of the points
+earned by that level meets it, and every other pick still meets its own.
+Each card shows the points it needs, such as "Repair 29 to 45 (+16)". Pick
+one, and the planner spends those points first, ahead of the priority
+order.
+
+A toggle adds the rest. Each shows what it lacks and the first level the
+build meets it. It also shows the first level that moving skill points
+would open it.
+
+"Hide" on a card removes that perk from the picker for every build. The
+"Hidden perks" list at the bottom brings one back, or all of them. A
+slot's current pick always shows. The browser keeps the list with your
+builds. "Level by level" comes last, as a read-only table of every
 level-up.
 
 **Perks** shows every perk as a card: art, in-game description, effect,
@@ -224,16 +238,62 @@ show one stage, a pin to find its steps, or a place button to find its pin.
 The square button shows the whole route. Ticks share the Playthrough page's
 store, so a step ticked on one page shows ticked on the other.
 
-The pins come from the game's map markers. Freeside, the Strip and Vault 3
-lie in their own worldspaces, so the page averages nearby markers for them
-and marks them approximate. The projection onto the map image is a hand
+Edit order moves steps with the arrow buttons or by dragging, within a stage
+or into the next one. A stage that `guide.js` marks `fixed: true` keeps its
+order: Goodsprings, the last step before the hub save, and the speed run.
+Saves and branches never move. A moved step keeps its tick, because the
+tick key names the stage the step came from. Only this page keeps the
+edited order; the Playthrough page shows the plan's own order. Reset order
+restores it.
+
+The Free map tab drops the route, and its menu opens each DLC worldspace on
+its own map. Layers add markers from the game files:
+
+- Collectibles: locations, skill books and the Old World Blues recipes for
+  them, skill magazines, unique weapons and armor, and Sink upgrade holotapes.
+- Achievements: snow globes, star bottle caps, companions, Caravan players,
+  casinos, quest givers and DLC entrances.
+- DLC achievements: Sink personality holotapes, warheads, eyebot circuit
+  boards and commissary terminals.
+
+Each location shows the symbol of its map marker type. A card names the
+achievements a marker counts toward and ticks the ones Steam shows unlocked.
+Click a marker, or its row in the list, to mark it found. The list counts
+what you found, and a search box filters both the list and the map.
+
+An item inside a building sits at the building's outside door. A unique item
+that an NPC carries sits where the NPC stands.
+
+Quest rewards and shop stock have no place in the world, so the Items page
+lists them instead.
+
+The pins come from the game's map markers. Freeside, the Strip and the other
+city areas lie in their own worldspaces. The game shows each one on the world map
+with the scale and offset in its ONAM record, and the builder does the same. Two records miss by about two cells: the
+Westside and Boulder City. For those two, the offset comes from the doors
+that lead out into the Mojave. The projection onto the map image is a hand
 fit: towns on a road land on that road to within about one cell.
 
-`map/build_map.py` reads the installed game:
+The DLC world map textures follow no single offset rule: the doors between
+their worldspaces disagree with every reading of ONAM. So the builder draws
+each DLC worldspace itself. Its relief comes from the LAND heights, and its
+building outlines come from each placed object's bounding box (OBND). A spot
+on those maps is exact by construction.
+
+`map/build_map.py` reads the installed game. Run `items/build_items.py`
+first, because the unique flags come from `items/items-data.js`:
 
 ```
 py -I fnv-tracker/map/build_map.py
+py -I fnv-tracker/map/build_map.py --mo2 D:/Games/MO2 --profile Default
 ```
 
-It writes `map/map-data.js` (committed) and `map/worldmap.jpg`, which git
-ignores, as with the icons.
+The second form reads a Mod Organizer 2 profile. It takes the load order and
+the enabled mods, and it reads each plugin from the highest-priority mod that
+holds it. Each marker and item a mod adds carries that mod's name, and the
+Layers menu lists those mods with a switch for each. A worldspace a mod adds
+gets its own map, such as the towns of Long 15 and Dry Wells. The committed
+`map-data.js` comes from the second form, run on a Viva New Vegas setup.
+
+It writes `map/map-data.js` (committed), plus `map/worldmap.jpg` and one
+`map/dlc-*.jpg` per DLC worldspace, which git ignores, as with the icons.

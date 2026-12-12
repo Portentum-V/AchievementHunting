@@ -152,7 +152,8 @@ window.GUIDE = {
   plans: [{ id: "single", label: "One save", note: "...",  // the playthrough page;
     stages: [                       // several plans show as tabs
       { title: "Act 1", run: "Run 1", note: "...",           // run: optional group heading
-        steps: ["text", { text: "...", ach: ["a_hatcrown"] }] },
+        fixed: true,                // optional: a route editor keeps these steps in place
+        steps: ["text", { text: "...", ach: ["a_hatcrown"], at: ["Goodsprings"] }] }, // at: map places
       { save: "Hub save", note: "...",                       // a save checkpoint
         before: ["prerequisite", ...],                       // checklist
         avoid: [{ text: "Kill the king", locks: ["a_end1"] }] }, // what not to do, and its cost

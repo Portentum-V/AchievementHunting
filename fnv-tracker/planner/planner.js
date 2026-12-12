@@ -61,9 +61,10 @@
   // ---------- Builds ----------
   const LS = "fnv-build-v1";
   const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
-  let st = Object.assign({ builds: [], active: null, compare: [], colors: {} }, load());
+  // hidden: perks you never want offered in the perk picker, for every build.
+  let st = Object.assign({ builds: [], active: null, compare: [], colors: {}, hidden: [] }, load());
   // The reference tab shares this key; re-read before writing so neither tab loses the other's fields.
-  const save = () => { const f = load(); for (const k of ["builds", "active", "compare", "colors", "goal", "pl"]) f[k] = st[k]; try { localStorage.setItem(LS, JSON.stringify(f)); } catch {} };
+  const save = () => { const f = load(); for (const k of ["builds", "active", "compare", "colors", "goal", "pl", "hidden"]) f[k] = st[k]; try { localStorage.setItem(LS, JSON.stringify(f)); } catch {} };
   const uid = () => Math.random().toString(36).slice(2, 9);
 
   // A level-plan entry such as "Intense Training (Luck 6 to 7)" or "Action Boy/Girl" names a perk.
@@ -177,9 +178,13 @@
     let skilledBonus = 0;
     const raw = s => base(s) + (tags.has(s) ? 15 : 0) + traitSkill[s] + skilledBonus + spent[s] + bookPts[s];
     const val = s => Math.max(0, Math.min(100, raw(s)));
-    // Foresight: a first pass without spending finds each skill's final value from SPECIAL,
-    // tags, traits and books. Spending then stops where those would push the skill past 100.
-    const ahead = !pre && b.alloc?.foresight !== false ? simulate(b, true).other : null;
+    // A first pass without spending finds each skill's value from SPECIAL, tags, traits and books
+    // alone, level by level. Foresight stops spending where those would push a skill past 100,
+    // and the reserve below uses the pass to keep later perks' skill requirements reachable.
+    const prePass = pre ? null : simulate(b, true);
+    const ahead = prePass && b.alloc?.foresight !== false ? prePass.other : null;
+    const sched = prePass ? reqSchedule(b.picks, prePass.rows) : [];
+    const cum = prePass ? cumPoints(prePass.rows) : null;
     const target = s => Math.min(100, b.alloc?.targets?.[s] ?? 100);
     const room = s => ahead ? Math.max(0, 100 - ahead[s] - spent[s]) : Infinity;
     const ranks = {}, implants = new Set();
@@ -199,6 +204,22 @@
           for (const [k, n] of Object.entries(p?.req?.skills || {})) need[k] = Math.max(need[k] || 0, n);
         }
         for (const [k, n] of Object.entries(need)) if (k in spent) { const g = Math.max(0, Math.min(left, n - raw(k))); spent[k] += g; left -= g; }
+        // Reserve: when later picks need more skill points than the levels between now and them
+        // will earn, spend the shortfall now, earliest pick first. A plan that meets its
+        // requirements without it never reaches this branch.
+        if (sched.length && left > 0) {
+          let deficit = 0;
+          for (const e of sched) if (e.L >= L) {
+            const rem = Object.entries(e.R).reduce((n, [k, v]) => n + Math.max(0, v - spent[k]), 0);
+            deficit = Math.max(deficit, rem - (cum[e.L] - cum[L]));
+          }
+          let give = Math.min(left, deficit);
+          for (const e of sched) {
+            if (give <= 0) break;
+            if (e.L < L) continue;
+            for (const [k, v] of Object.entries(e.R)) { const g = Math.min(give, Math.max(0, v - spent[k])); spent[k] += g; give -= g; left -= g; }
+          }
+        }
         if (b.alloc?.mode === "even") {
           while (left > 0) {
             const c = SKILLS.filter(s => raw(s) < target(s) && room(s) > 0).sort((x, y) => raw(x) - raw(y))[0];
@@ -211,6 +232,8 @@
         unspent += left; row.unspent = left;
         row.spPre = { ...sp };
         row.skPre = Object.fromEntries(SKILLS.map(s => [s, val(s)]));
+        // Each skill without any spent points: what no allocation can change at this level-up.
+        row.fixed = Object.fromEntries(SKILLS.map(s => [s, raw(s) - spent[s]]));
 
         const pick = b.picks[L];
         if (pick && L % 2 === 0) {
@@ -280,7 +303,7 @@
       row.done = SKILLS.filter(s => row.skills[s] >= 100).length;
       rows.push(row);
     }
-    if (pre) return { other: Object.fromEntries(SKILLS.map(s => [s, raw(s)])) };
+    if (pre) return { other: Object.fromEntries(SKILLS.map(s => [s, raw(s)])), rows };
     const last = rows[rows.length - 1];
     const over = SKILLS.reduce((n, s) => n + Math.max(0, raw(s) - 100), 0);
     const allAt = rows.find(r => r.done === SKILLS.length)?.L || null;
@@ -297,7 +320,42 @@
     const open = PERKS.filter(p => p.level <= cap && Object.entries(p.req?.special || {}).every(([k, n]) => last.sp[k] >= n)
       && Object.entries(p.req?.skills || {}).every(([k, n]) => last.skills[k] >= n)).length;
     const targetsMet = SP.filter(s => last.sp[s.key] >= s.target).length;
-    return { b, cap, rows, last, allAt, over, unspent, free, problems, checks, checksBoost, mag, open, targetsMet, implants: implants.size, implantLimit: base0.E, booksRead: Object.values(read).reduce((a, c) => a + c, 0) };
+    return { b, cap, rows, last, allAt, over, unspent, free, problems, checks, checksBoost, mag, open, targetsMet, implants: implants.size, implantLimit: base0.E, booksRead: Object.values(read).reduce((a, c) => a + c, 0), preRows: prePass.rows };
+  }
+
+  // ---------- Skill requirements as deadlines ----------
+  // Points are fungible across levels: a point earned at level 6 can go into any skill, so a perk
+  // at level 20 can draw on every level-up from 2 to 20. Each pick with a skill requirement is a
+  // deadline; R holds the points each skill must have received by then, on top of what SPECIAL,
+  // tags, traits and books give without spending (row.fixed from the no-spending pass).
+  function reqSchedule(picks, preRows) {
+    const at = Object.fromEntries(preRows.map(r => [r.L, r]));
+    const R = {}, out = [];
+    for (const L of Object.keys(picks).map(Number).sort((x, y) => x - y)) {
+      const p = PERK[picks[L]?.perk], r = at[L];
+      if (!p || !r?.fixed || L % 2) continue;
+      let any = false;
+      for (const [k, n] of Object.entries(p.req?.skills || {})) if (k in r.fixed) { R[k] = Math.max(R[k] || 0, n - r.fixed[k]); any = true; }
+      if (any) out.push({ L, R: { ...R } });
+    }
+    return out;
+  }
+  // Skill points earned through each level (level-ups 2 to L).
+  function cumPoints(preRows) {
+    const cum = { 1: 0 };
+    let n = 0;
+    for (const r of preRows) { n += r.pts || 0; cum[r.L] = n; }
+    return cum;
+  }
+  // Can some allocation meet every pick's skill requirements? Earliest deadline first is optimal
+  // here: points earned by a deadline must cover every requirement due by then.
+  function reqFeasible(picks, preRows) {
+    const cum = cumPoints(preRows);
+    for (const e of reqSchedule(picks, preRows)) {
+      const need = Object.values(e.R).reduce((n, v) => n + Math.max(0, v), 0);
+      if (need > cum[e.L]) return { ok: false, L: e.L, short: need - cum[e.L] };
+    }
+    return { ok: true };
   }
 
   // ---------- Charts ----------
@@ -454,7 +512,7 @@
         <div class="row2"><label>Strategy <select data-act="mode"><option value="priority" ${b.alloc?.mode !== "even" ? "selected" : ""}>Priority order</option>
           <option value="even" ${b.alloc?.mode === "even" ? "selected" : ""}>Lowest skill first</option></select></label>
           <label title="Stop spending on a skill where later books, SPECIAL and tags will carry it to 100"><input type="checkbox" data-act="foresight" ${b.alloc?.foresight !== false ? "checked" : ""}> Spend with foresight</label></div>
-        <div class="note">Each level first pays for the skill requirements of the perks you take at that level and the next. With foresight, no point is spent where a later book or SPECIAL raise would push the skill past 100.</div>
+        <div class="note">Each level first pays for the skill requirements of the perks you take at that level and the next. When a later perk needs more points than the levels before it will earn, the shortfall is spent early, earliest perk first. With foresight, no point is spent where a later book or SPECIAL raise would push the skill past 100.</div>
         ${b.alloc?.mode === "even" ? "" : `<ol class="order">${(b.alloc?.order || SKILLS).map((k, i, a) => `<li><span>${esc(k)}</span>
           <button data-act="up" data-i="${i}" ${i ? "" : "disabled"} aria-label="Raise ${esc(k)}">^</button>
           <button data-act="down" data-i="${i}" ${i < a.length - 1 ? "" : "disabled"} aria-label="Lower ${esc(k)}">v</button>
@@ -714,24 +772,59 @@
   // are spent, as the game does: requirements, the level, "below" limits and ranks left.
   let pickL = null;
   const dlg = () => $("#perkPick");
-  function pickOptions(s, L) {
+  // Perks that change skill points or SPECIAL on their own: swapping one in or out changes what
+  // the no-spending pass sees, so the feasibility test reruns it.
+  const SHAPERS = new Set(["Intense Training", "Tag!", "Educated", "Comprehension"]);
+  // Could some allocation of skill points meet this perk's skill requirements at level L, while
+  // every other pick keeps meeting its own? Returns the extra points each short skill needs.
+  function shiftFit(s, p, L) {
+    const b = s.b, picks = { ...b.picks, [L]: { perk: p.name } };
+    const rows = SHAPERS.has(p.name) || SHAPERS.has(b.picks[L]?.perk) ? simulate({ ...b, picks }, true).rows : s.preRows;
+    return reqFeasible(picks, rows).ok;
+  }
+  // The first perk level from L on where moving skill points opens this perk; SPECIAL, level and
+  // "below" limits must hold there already.
+  function shiftAt(s, p, from) {
+    const mx = String(p.req?.other || "").match(/^(\w+) (?:below|less than) (\d+)/i);
+    const lim = mx && SPEC_LIMIT[mx[1].toLowerCase()];
+    const lvlMax = mx && mx[1].toLowerCase() === "level" ? Number(mx[2]) : Infinity;
+    for (const r of s.rows) {
+      if (r.L < from || r.L % 2 || r.L < (p.level || 1) || r.L >= lvlMax) continue;
+      if (!Object.entries(p.req?.special || {}).every(([k, n]) => r.spPre[k] >= n)) continue;
+      if (lim && r.spPre[lim] >= Number(mx[2])) continue;
+      if (shiftFit(s, p, r.L)) return r.L;
+    }
+    return null;
+  }
+  function pickOptions(s, L, skip = new Set()) {
     const r = s.rows.find(x => x.L === L), b = s.b;
-    const used = {};
-    for (const [lv, pk] of Object.entries(b.picks)) if (pk?.perk && Number(lv) !== L) used[pk.perk] = (used[pk.perk] || 0) + 1;
-    return PERKS.map(p => {
-      const miss = [], chips = [];
+    // Ranks this build takes in other slots: before this level they set the rank number here;
+    // after it they still count toward the perk's rank limit.
+    const others = {};
+    for (const [lv, pk] of Object.entries(b.picks)) if (pk?.perk && Number(lv) !== L) (others[pk.perk] ||= []).push(Number(lv));
+    for (const k in others) others[k].sort((x, y) => x - y);
+    return PERKS.filter(p => !skip.has(p.name)).map(p => {
+      const miss = [], chips = [], short = [];
       const chip = (ok, text) => { chips.push(`<span class="req ${ok ? "ok" : ""}">${esc(text)}</span>`); if (!ok) miss.push(text); };
       if (p.level > 1) chip(L >= p.level, `Level ${p.level}`);
       for (const [k, n] of Object.entries(p.req?.special || {})) chip(r.spPre[k] >= n, `${SNAME[k]} ${n}`);
-      for (const [k, n] of Object.entries(p.req?.skills || {})) chip(r.skPre[k] >= n, `${k} ${n}`);
+      for (const [k, n] of Object.entries(p.req?.skills || {})) { chip(r.skPre[k] >= n, `${k} ${n}`); if (r.skPre[k] < n) short.push({ k, n, have: r.skPre[k] }); }
       const mx = String(p.req?.other || "").match(/^(\w+) (?:below|less than) (\d+)/i);
       const lim = mx && SPEC_LIMIT[mx[1].toLowerCase()];
       if (lim) chip(r.spPre[lim] < Number(mx[2]), p.req.other);
       else if (mx && mx[1].toLowerCase() === "level") chip(L < Number(mx[2]), p.req.other);
       else if (p.req?.other) chips.push(`<span class="req txt">${esc(p.req.other)}</span>`);
-      const max = p.ranks || 1, had = used[p.name] || 0;
-      if (had >= max) miss.push(`all ${max} rank${max > 1 ? "s" : ""} taken`);
-      return { p, chips, miss, had, max, at: miss.length ? readyAt(s, p) : L };
+      const max = p.ranks || 1, lv = others[p.name] || [], had = lv.filter(x => x < L).length, after = lv.filter(x => x > L);
+      // Every rank already sits in other slots: say where, rather than what it "needs".
+      const full = lv.length >= max ? (max === 1 ? `already taken at level ${lv[0]}` : `all ${max} ranks already taken, at levels ${lv.join(", ")}`) : "";
+      if (full) miss.push(full);
+      // Only skills stand in the way: test whether a different allocation gets there.
+      const onlySkills = short.length > 0 && miss.length === short.length;
+      const shift = onlySkills && shiftFit(s, p, L) ? short : null;
+      const at = miss.length ? readyAt(s, p) : L;
+      // For the rest, the earliest level moving points would open it, when that beats this build.
+      const movedAt = !shift && miss.length && had + after.length < max && Object.keys(p.req?.skills || {}).length ? shiftAt(s, p, L + 2) : null;
+      return { p, chips, miss, had, after, max, full, at, shift, movedAt: movedAt && (at === null || movedAt < at) ? movedAt : null };
     });
   }
   function renderPicker(s) {
@@ -739,14 +832,28 @@
     const L = pickL, cur = s.b.picks[L]?.perk;
     const q = ($("#ppQ").value || "").trim().toLowerCase();
     $("#ppAll").checked = !!st.ppAll;
-    let opts = pickOptions(s, L).filter(o => !q || [o.p.name, pdesc(o.p.name), o.p.effect, o.p.note].join(" ").toLowerCase().includes(q));
-    const can = opts.filter(o => !o.miss.length), cannot = opts.filter(o => o.miss.length)
-      .sort((a, b) => (a.at ?? 99) - (b.at ?? 99) || a.p.name.localeCompare(b.p.name));
-    $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take`;
-    const card = o => {
-      const info = INFO[o.p.name] || {}, no = o.miss.length > 0;
-      const rank = o.max > 1 ? `rank ${Math.min(o.had + 1, o.max)} of ${o.max}` : "";
-      const why = no ? `<span class="bad">needs ${esc(o.miss.join(", "))}${o.at ? `; this build meets it at level ${o.at}` : "; this build never meets it"}</span>` : "";
+    // Hidden perks stay out of every list, except the slot's current pick.
+    const hidden = new Set((st.hidden || []).filter(n => PERK[n] && n !== cur));
+    const match = p => !q || [p.name, pdesc(p.name), p.effect, p.note].join(" ").toLowerCase().includes(q);
+    let opts = pickOptions(s, L, hidden).filter(o => match(o.p));
+    const can = opts.filter(o => !o.miss.length), moved = opts.filter(o => o.shift), cannot = opts.filter(o => o.miss.length && !o.shift)
+      .sort((a, b) => (a.full ? 999 : a.movedAt ?? a.at ?? 99) - (b.full ? 999 : b.movedAt ?? b.at ?? 99) || a.p.name.localeCompare(b.p.name));
+    $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take, ${moved.length} more by moving skill points` + (hidden.size ? `, ${hidden.size} hidden` : "");
+    const card = o => `<div class="poptw">${optButton(o)}${o.p.name === cur ? "" : `<button class="btn phide" data-act="ppHide" data-perk="${esc(o.p.name)}" title="Hide ${esc(o.p.name)} from the picker for every build" aria-label="Hide ${esc(o.p.name)}">Hide</button>`}</div>`;
+    const hiddenList = [...hidden].filter(n => match(PERK[n])).sort();
+    const hiddenBlock = hidden.size ? `<details class="pphidden" ${ppHidOpen ? "open" : ""}><summary>Hidden perks (${hidden.size}${q ? `, ${hiddenList.length} match the search` : ""})</summary>
+      <div class="phlist">${hiddenList.map(n => `<span class="phitem">${picon(n, 20)}${esc(n)} <button class="btn" data-act="ppUnhide" data-perk="${esc(n)}" aria-label="Unhide ${esc(n)}">Unhide</button></span>`).join("")}</div>
+      <button class="btn" data-act="ppUnhideAll">Unhide all</button></details>` : "";
+    const optButton = o => {
+      const info = INFO[o.p.name] || {}, no = o.miss.length > 0 && !o.shift;
+      // The rank this pick would be, counting only earlier picks; later ones are named.
+      const rank = [o.max > 1 && !o.full ? `rank ${o.had + 1} of ${o.max}` : "",
+        o.after.length && o.had + o.after.length < o.max ? `also at level${o.after.length > 1 ? "s" : ""} ${o.after.join(", ")}` : ""].filter(Boolean).join(", ");
+      const why = o.shift
+        ? `<span class="warnt">move points: ${esc(o.shift.map(x => `${x.k} ${x.have} to ${x.n} (+${x.n - x.have})`).join(", "))}</span>`
+        : o.full ? `<span class="bad">${esc(o.full)}</span>`
+        : no ? `<span class="bad">needs ${esc(o.miss.join(", "))}${o.at ? `; this build meets it at level ${o.at}` : "; this build never meets it"}</span>`
+          + (o.movedAt ? ` <span class="warnt">moving skill points opens it at level ${o.movedAt}</span>` : "") : "";
       return `<button class="popt ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""}" data-act="choose" data-perk="${esc(o.p.name)}">
         ${picon(o.p.name, 48) || `<div class="noicon"></div>`}<div style="min-width:0">
         <div class="ptitle">${esc(o.p.name)} <small>${[o.p.name === cur ? "current pick" : "", rank, o.p.dlc].filter(Boolean).map(esc).join(" - ")}</small></div>
@@ -757,9 +864,14 @@
     $("#ppBody").innerHTML =
       (cur ? `<div><button class="btn" data-act="choose" data-perk="">Clear this slot</button></div>` : "") +
       `<h4>You can take at level ${L} (${can.length})</h4>` + (can.map(card).join("") || `<p class="muted">None${q ? " match the search" : ""}.</p>`) +
+      `<h4>Open if you move skill points (${moved.length})</h4>` +
+      (moved.length ? `<p class="note">Your skill points as planned fall short, but a different split of the points you earn by level ${L} meets the requirement, and every other perk you picked still meets its own. Pick one and the planner spends the points it needs first, ahead of your priority order; skills you were raising instead get there later.</p>` + moved.map(card).join("")
+        : `<p class="muted">None${q ? " match the search" : ""}.</p>`) +
       (st.ppAll ? `<h4>Not yet (${cannot.length}), by the level this build meets them</h4>` + (cannot.map(card).join("") || `<p class="muted">None.</p>`)
-        : cannot.length ? `<p class="muted">${cannot.length} more perk${cannot.length > 1 ? "s" : ""} need something this level lacks. Tick "Show perks you can't take yet" to see them.</p>` : "");
+        : cannot.length ? `<p class="muted">${cannot.length} more perk${cannot.length > 1 ? "s" : ""} need something this level lacks. Tick "Show perks you cannot take yet" to see them, with the level moving skill points would open each one.</p>` : "") +
+      hiddenBlock;
   }
+  let ppHidOpen = false;
   function openPicker(L) {
     pickL = L;
     $("#ppQ").value = "";
@@ -924,6 +1036,18 @@
     const b = active(), act = t.dataset.act;
     if (act === "slot") return openPicker(Number(t.dataset.l));
     if (act === "ppClose") return closePicker();
+    // Hide and unhide re-render the picker in place, keeping its scroll position.
+    if (act === "ppHide" || act === "ppUnhide" || act === "ppUnhideAll") {
+      const set = new Set(st.hidden || []);
+      if (act === "ppHide") set.add(t.dataset.perk);
+      if (act === "ppUnhide") set.delete(t.dataset.perk);
+      if (act === "ppUnhideAll") set.clear();
+      st.hidden = [...set].sort(); save();
+      const y = $("#ppBody").scrollTop, d = dlg().scrollTop;
+      renderPicker(render.sims[0]);
+      $("#ppBody").scrollTop = y; dlg().scrollTop = d;
+      return;
+    }
     if (act === "choose") {
       const L = pickL;
       if (!t.dataset.perk) delete b.picks[L]; else if (b.picks[L]?.perk !== t.dataset.perk) b.picks[L] = { perk: t.dataset.perk };
@@ -1008,6 +1132,8 @@
   $("#perkPick").addEventListener("close", () => { host.querySelector(`.pslot[data-l="${pickL}"]`)?.focus({ preventScroll: true }); });
   // A click on the backdrop (outside the dialog box) closes it.
   $("#perkPick").addEventListener("click", e => { if (e.target === e.currentTarget) closePicker(); });
+  // toggle does not bubble; catch it on the way down to remember the hidden list's open state.
+  $("#ppBody").addEventListener("toggle", e => { if (e.target.classList?.contains("pphidden")) ppHidOpen = e.target.open; }, true);
 
   render();
 })();
