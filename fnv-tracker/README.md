@@ -255,6 +255,19 @@ its own map. Layers add markers from the game files:
   casinos, quest givers and DLC entrances.
 - DLC achievements: Sink personality holotapes, warheads, eyebot circuit
   boards and commissary terminals.
+- Counter achievements: dialogue checks per NPC, and locks and locked
+  terminals per place with their levels. Pickpocket targets are NPCs who
+  carry a key or a unique weapon or armor.
+- Services: workbenches, reloading benches and campfires, merchants with what
+  they sell and whether they repair, free beds, water, and Wild Wasteland
+  encounters.
+
+A dialogue check is a line that tests one of your skills, SPECIAL stats or
+perks, and names its speaker. The map counts such lines per speaker, from the
+dialogue conditions in the game files. A free bed is a bed with no owner. The
+Wild Wasteland layer covers only what hangs off the trait's enable marker.
+A script that checks the trait leaves no mark the builder can read.
+`map/playthrough_layers.py` builds these layers.
 
 Each location shows the symbol of its map marker type. A card names the
 achievements a marker counts toward and ticks the ones Steam shows unlocked.

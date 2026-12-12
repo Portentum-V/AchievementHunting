@@ -315,10 +315,20 @@
     { id: "sinkholo", group: "Achievements", label: "Sink personality holotapes", glyph: "H", color: "#c9e88a", done: "found" },
     { id: "warheads", group: "Achievements", label: "Warheads", glyph: "N", color: "#ff9d5c", done: "detonated" },
     { id: "eyebot", group: "Achievements", label: "Eyebot circuit boards", glyph: "E", color: "#c8c8ff", done: "found" },
-    { id: "commissary", group: "Achievements", label: "Commissary terminals", glyph: "$", color: "#b8e0b0", done: "done" },
+    { id: "commissary", group: "Achievements", label: "Commissary terminals", glyph: "R", color: "#b8e0b0", done: "done" },
+    { id: "checks", group: "Achievements", label: "Dialogue checks", glyph: "\u201c", color: "#ffb3a7", done: "done" },
+    { id: "locks", group: "Achievements", label: "Locks", glyph: "L", color: "#e6d58c", done: "picked" },
+    { id: "terminals", group: "Achievements", label: "Locked terminals", glyph: ">", color: "#7fe3c4", done: "hacked" },
+    { id: "pickpocket", group: "Achievements", label: "Pickpocket targets", glyph: "P", color: "#d4a5ff", done: "done" },
+    { id: "crafting", group: "Services", label: "Workbenches and campfires", glyph: "\u2692", color: "#e8a87c", done: "used" },
+    { id: "merchants", group: "Services", label: "Merchants", glyph: "$", color: "#9fe0a0", done: "visited" },
+    { id: "beds", group: "Services", label: "Free beds", glyph: "Z", color: "#b0c4ff", done: "used" },
+    { id: "water", group: "Services", label: "Water", glyph: "~", color: "#7cc8ff", done: "used" },
+    { id: "wildwasteland", group: "Services", label: "Wild Wasteland", glyph: "?", color: "#ff8fc8", done: "seen" },
     { id: "sinkupgrades", group: "Collectibles", label: "Sink upgrade holotapes", glyph: "U", color: "#a3d9ff", done: "found" },
   ];
-  LAYERS.sort((a, b) => (a.group === b.group ? 0 : a.group === "Collectibles" ? -1 : 1));
+  const GROUPS = ["Collectibles", "Achievements", "Services"];
+  LAYERS.sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));
   const LAYER = Object.fromEntries(LAYERS.map(l => [l.id, l]));
   // A Mojave location keeps its plain id, so found marks from before the DLC maps still count.
   const ALL = [

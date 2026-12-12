@@ -43,7 +43,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "items"))
+sys.path.insert(0, str(HERE))
 import build_items as bi  # noqa: E402  (the item builder's plugin, BSA and DDS readers)
+import playthrough_layers  # noqa: E402  (checks, crafting, merchants, beds, water, locks, terminals, ...)
 
 OUT = HERE / "map-data.js"
 ITEMS_JS = HERE.parent / "items" / "items-data.js"
@@ -74,7 +76,8 @@ MAP_LABELS = {"NVDLC04DivideVistaWorld": "The Divide entrance", "NVDLC04DivideWo
 # Layer ids, in the order the map lists them.
 LAYERS = ["books", "magazines", "snowglobes", "starcaps", "weapons", "armor",
           "companions", "caravan", "casinos", "quests", "dlc",
-          "sinkholo", "sinkupgrades", "warheads", "eyebot", "commissary"]
+          "sinkholo", "sinkupgrades", "warheads", "eyebot", "commissary",
+          "checks", "locks", "terminals", "pickpocket", "crafting", "merchants", "beds", "water", "wildwasteland"]
 # Achievement layers. The page names the achievements from the Steam snapshot.
 COMPANIONS = [("CraigBoone", "a04 a05"), ("RoseofSharonCassidy", "a04 a05"), ("NVCompanionEdEDdisabled", "a04 a05"),
               ("Veronica", "a04 a05"), ("RaulTejada", "a04 a05"), ("VFSArcadeGannon", "a04 a05"),
@@ -611,6 +614,8 @@ def collectibles(game, where, maps, data_dir):
         r[8] = (["a50"] if r[1] == "starcaps" else ["a10"] if r[1] == "snowglobes" and r[0] == "mojave"
                 else ["a66"] if r[1] == "eyebot" else [])
     rows += achievement_rows(game, where, maps, cache, data_dir)
+    rows += playthrough_layers.rows(data_dir, present(data_dir), fields, game, where, maps, cache, ref_spot, actor_row,
+                                    {g for g, lay in layer.items() if lay in ("weapons", "armor")})
     return rows
 
 
@@ -701,7 +706,8 @@ def main():
             kept.append(r)
     kept.sort(key=lambda r: (LAYERS.index(r[1]), r[2].lower(), r[0], r[5], r[6]))
     for r in kept:  # the mod that adds the placed ref, or the item itself
-        mod = mod_of_id(int(r[6], 16)) if re.fullmatch(r"[0-9A-F]{8}", r[6]) else None
+        hexid = re.search(r"([0-9A-F]{8})$", r[6])
+        mod = mod_of_id(int(hexid.group(1), 16)) if hexid else None
         r += tag(mod)
     # Drop relief maps left over from earlier runs.
     for old in HERE.glob("dlc-*.jpg"):
