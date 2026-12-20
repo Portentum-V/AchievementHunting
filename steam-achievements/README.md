@@ -178,6 +178,7 @@ window.GUIDE = {
 - `..\bg3-tracker` - Baldur's Gate 3 (tips from bg3.wiki and Steam community guides).
 - `..\dawnwalker-tracker` - The Blood of Dawnwalker (tips from the IGN wiki).
 - `..\dragonwilds-tracker` - RuneScape: Dragonwilds (tips from the RuneScape: Dragonwilds wiki).
+- `..\drunkengoddess-tracker` - Drunken Goddess Reflux (tips from Steam community guides and discussions, the fan wikis, NiaMeowDB, Whisper of the House and cubiq).
 - `..\dwarves-tracker` - Dwarves: Glory, Death and Loot (tips from the developer's patch notes and forum answers, Steam community guides and the Dwarves Companion App).
 - `..\expedition33-tracker` - Clair Obscur: Expedition 33 (tips from PowerPyx, Push Square, Game8, the Fextralife wiki, SeekingTech and the patch notes).
 - `..\fnv-tracker` - Fallout: New Vegas (tips from the Fallout Wiki and Steam community guides and discussions).

@@ -23,6 +23,7 @@ game details included.
 | `bg3-tracker` | Baldur's Gate 3 | bg3.wiki, Steam community guides |
 | `dawnwalker-tracker` | The Blood of Dawnwalker | IGN wiki |
 | `dragonwilds-tracker` | RuneScape: Dragonwilds | RuneScape: Dragonwilds wiki |
+| `drunkengoddess-tracker` | Drunken Goddess Reflux | Steam community guides and discussions, fan wikis, NiaMeowDB, Whisper of the House, cubiq |
 | `dwarves-tracker` | Dwarves: Glory, Death and Loot | Developer patch notes and forum answers, Steam community guides, Dwarves Companion App |
 | `expedition33-tracker` | Clair Obscur: Expedition 33 | PowerPyx, Push Square, Game8, Fextralife, SeekingTech, patch notes |
 | `fnv-tracker` | Fallout: New Vegas | Fallout Wiki, Steam community guides and discussions |
