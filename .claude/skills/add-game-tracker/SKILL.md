@@ -62,6 +62,8 @@ to add the queued games:
    message. The user asked for this split: agents research, and you validate.
    - Name the hard remaining achievements in the brief's "Research"
      paragraph, so the agent spends its effort there.
+   - Check each account fact in the pulled list before the brief states it.
+     Example: which house of a set of four is already unlocked.
    - Do not research the same game yourself while the agent runs.
 
 5. **Validate each guide** when its agent reports back. Do not take the

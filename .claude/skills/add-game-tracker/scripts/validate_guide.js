@@ -79,6 +79,15 @@ for (const c of cats) if (!perCat[c]) warn.push(`empty category: ${c}`);
 for (const [, f] of Object.entries(g.flags || {}))
   if (!["accent", "accent2"].includes(f.tone)) errors.push(`flag tone must be accent or accent2: ${f.label}`);
 if (g.highlight && !flags.has(g.highlight.flag)) errors.push(`highlight flag ${g.highlight.flag} is not defined`);
+// A "Missables left" card counts the flag, while the banner counts every missable deadline.
+// When the card claims to count missables, the two sets must match, or the page shows two numbers.
+if (g.highlight && /missab/i.test(`${g.highlight.flag} ${g.highlight.label}`)) {
+  const ents = Object.entries(g.achievements || {});
+  const flagged = ents.filter(([, a]) => a.flag === g.highlight.flag).map(([k]) => k);
+  const deadlines = ents.filter(([, a]) => typeof a.missable === "string" && a.missable).map(([k]) => k);
+  const diff = [...flagged.filter(k => !deadlines.includes(k)), ...deadlines.filter(k => !flagged.includes(k))];
+  if (diff.length) errors.push(`highlight "${g.highlight.label}" counts flag ${g.highlight.flag}, but the missable deadlines differ on: ${diff.join(", ")}`);
+}
 // colors are optional (the template has defaults), but a new game should pick its own.
 if (!g.colors) warn.push("no colors: the page uses the template defaults");
 else for (const mode of ["light", "dark"])
