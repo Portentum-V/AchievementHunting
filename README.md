@@ -16,6 +16,7 @@ game details included.
 
 | Folder | Game | Guide source |
 | --- | --- | --- |
+| `amalur-tracker` | Kingdoms of Amalur: Reckoning | Amalur Wiki, Steam community guides and discussions, GamePressure, TrueAchievements |
 | `atlyss-tracker` | ATLYSS | ATLYSS Wiki and patch notes, Last Word on Gaming, GamerBlurb |
 | `avatar-tracker` | Avatar: Frontiers of Pandora | PowerPyx, Steam community guides, Avatar Wiki |
 | `barony-tracker` | Barony | Barony source code, Steam community guides, Barony wikis, V5.0 patch notes |
@@ -25,6 +26,7 @@ game details included.
 | `dwarves-tracker` | Dwarves: Glory, Death and Loot | Developer patch notes and forum answers, Steam community guides, Dwarves Companion App |
 | `expedition33-tracker` | Clair Obscur: Expedition 33 | PowerPyx, Push Square, Game8, Fextralife, SeekingTech, patch notes |
 | `fnv-tracker` | Fallout: New Vegas | Fallout Wiki, Steam community guides and discussions |
+| `hogwarts-tracker` | Hogwarts Legacy | PowerPyx, Game8, Hogwarts Legacy Wiki, Fextralife, Portkey Games support |
 | `homefront-tracker` | Homefront | DualShockers, Stratege.ru, hXcHector, TrueAchievements, Steam community guides |
 | `hzd-tracker` | Horizon Zero Dawn Complete Edition | PowerPyx, Horizon Wiki, Fextralife, Steam discussions |
 | `intravenous2-tracker` | Intravenous 2 | Steam community guides and discussions, Intravenous Wiki, patch notes |
@@ -39,6 +41,7 @@ game details included.
 | `schedule1-tracker` | Schedule I | Schedule I wiki, patch notes, Steam community guides, Sportskeeda, 3DJuegos |
 | `scritchy-tracker` | Scritchy Scratchy | Steam community guides, discussions and patch notes |
 | `shadowofwar-tracker` | Middle-earth: Shadow of War | PowerPyx, Steam community guides, GamePressure, Shadow of War wiki |
+| `starfield-tracker` | Starfield | Bethesda, Starfield wikis, Steam community guides, TrophiesHunter, Dayngls, NightlyGamingBinge |
 | `sulfur-tracker` | SULFUR | SULFUR wiki, Steam community guides and patch notes |
 | `timberborn-tracker` | Timberborn | Timberborn Wiki, developer patch notes and forum answers, Steam community guides |
 | `valheim-tracker` | Valheim | Steam community guide and its tracking sheet |

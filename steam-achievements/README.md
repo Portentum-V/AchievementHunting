@@ -171,6 +171,7 @@ window.GUIDE = {
 
 ## Used by
 
+- `..\amalur-tracker` - Kingdoms of Amalur: Reckoning (tips from the Amalur Wiki, Steam community guides and discussions, GamePressure and TrueAchievements).
 - `..\atlyss-tracker` - ATLYSS (tips from the ATLYSS Wiki and its patch notes, Last Word on Gaming and GamerBlurb).
 - `..\avatar-tracker` - Avatar: Frontiers of Pandora (tips from PowerPyx, Steam community guides and the Avatar Wiki).
 - `..\barony-tracker` - Barony (tips from the Barony source code, Steam community guides, the Barony wikis and the V5.0 patch notes).
@@ -180,6 +181,7 @@ window.GUIDE = {
 - `..\dwarves-tracker` - Dwarves: Glory, Death and Loot (tips from the developer's patch notes and forum answers, Steam community guides and the Dwarves Companion App).
 - `..\expedition33-tracker` - Clair Obscur: Expedition 33 (tips from PowerPyx, Push Square, Game8, the Fextralife wiki, SeekingTech and the patch notes).
 - `..\fnv-tracker` - Fallout: New Vegas (tips from the Fallout Wiki and Steam community guides and discussions).
+- `..\hogwarts-tracker` - Hogwarts Legacy (tips from PowerPyx, Game8, the Hogwarts Legacy Wiki, Fextralife and Portkey Games support).
 - `..\homefront-tracker` - Homefront (tips from DualShockers, Stratege.ru, hXcHector, TrueAchievements and Steam community guides).
 - `..\hzd-tracker` - Horizon Zero Dawn Complete Edition (tips from PowerPyx, the Horizon Wiki, Fextralife and Steam discussions).
 - `..\intravenous2-tracker` - Intravenous 2 (tips from Steam community guides and discussions, the Intravenous Wiki and the patch notes).
@@ -194,6 +196,7 @@ window.GUIDE = {
 - `..\schedule1-tracker` - Schedule I (tips from the Schedule I wiki, patch notes, Steam community guides, Sportskeeda and 3DJuegos).
 - `..\scritchy-tracker` - Scritchy Scratchy (tips from Steam community guides, discussions and patch notes).
 - `..\shadowofwar-tracker` - Middle-earth: Shadow of War (tips from PowerPyx, Steam community guides, GamePressure and the Shadow of War wiki).
+- `..\starfield-tracker` - Starfield (tips from Bethesda, the Starfield wikis, Steam community guides, TrophiesHunter, Dayngls and NightlyGamingBinge).
 - `..\sulfur-tracker` - SULFUR (tips from the SULFUR wiki, Steam community guides and patch notes).
 - `..\timberborn-tracker` - Timberborn (tips from the Timberborn Wiki, the developer's patch notes and forum answers, and Steam community guides).
 - `..\valheim-tracker` - Valheim (tips from a Steam community guide and its tracking sheet).
