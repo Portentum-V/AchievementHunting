@@ -15,11 +15,13 @@ its own map, so the page can show or hide each mod's additions.
 
 Run items/build_items.py first: the unique flags come from items/items-data.js.
 
-The Mojave map is wasteland_nv_2048_no_map.dds from Fallout - Textures2.bsa. Its
-2048-pixel square is not the cell range in the WastelandNV MNAM record, so the
-projection below was fitted by hand: towns that sit on a road (Novac, Nipton,
-Camp Searchlight, the 188, Boulder City, Mojave Outpost) land on the texture's
-roads to within about one cell. Freeside, the Strip and the other city worldspaces
+The Mojave map is wasteland_nv_1024_no_map.dds from Fallout - Textures2.bsa, the
+texture the WastelandNV record names (ICON) and the Pip-Boy draws. The 2048 file
+beside it is an unused early draft with older roads. The 1024 texture is scaled up
+to 2048 pixels. Its square is not the cell range in the MNAM record, so the
+projection below was fitted by hand to a Pip-Boy screenshot and the texture's cell
+grid (13.3 pixels a cell at 1024): Primm lands on its airstrip, Hoover Dam on the
+dam, Black Mountain on its switchbacks and Boulder City in its streets. Freeside, the Strip and the other city worldspaces
 have their own coordinates; their WRLD ONAM record gives the scale and offset the
 game uses to draw them on the world map.
 
@@ -31,6 +33,7 @@ bounding box (OBND), turned and scaled as placed.
 
 An item inside a building sits at the building's outside door.
 """
+import hashlib
 import json
 import math
 import re
@@ -48,12 +51,15 @@ import build_items as bi  # noqa: E402  (the item builder's plugin, BSA and DDS 
 import playthrough_layers  # noqa: E402  (checks, crafting, merchants, beds, water, locks, terminals, ...)
 
 OUT = HERE / "map-data.js"
+QUESTS_JS = HERE.parent / "quests" / "quests-data.js"
+CHALLENGES_JS = HERE.parent / "challenges" / "challenges-data.js"
 ITEMS_JS = HERE.parent / "items" / "items-data.js"
 WASTELAND = 0x0DA726  # FalloutNV.esm WRLD WastelandNV
-TEXTURE = r"textures\interface\worldmap\wasteland_nv_2048_no_map.dds"
+TEXTURE = r"textures\interface\worldmap\wasteland_nv_1024_no_map.dds"
+MAP_PX = 2048  # the texture is scaled up to this size
 CELL = 4096.0
 # Mojave map pixel = (cell - C0) * SX across, (R0 - cell) * SY down.
-SX, C0, SY, R0 = 25.0, -42.5, 21.5, 54.25
+SX, C0, SY, R0 = 26.6, -568 / 13.3, 26.82, 590.5 / 13.41
 
 # Places the plan names that have no marker of their own in the Mojave worldspace. Each
 # sits at the middle of its own worldspace's doors, moved onto the Mojave map; Vault 3 is a
@@ -74,10 +80,10 @@ MAP_LABELS = {"NVDLC04DivideVistaWorld": "The Divide entrance", "NVDLC04DivideWo
               "NVDLC04NukeNCR": "Long 15 (nuked)", "NVDLC04NukeLegion": "Dry Wells (nuked)"}
 
 # Layer ids, in the order the map lists them.
-LAYERS = ["books", "magazines", "snowglobes", "starcaps", "weapons", "armor",
+LAYERS = ["questlog", "books", "magazines", "snowglobes", "starcaps", "weapons", "armor",
           "companions", "caravan", "casinos", "quests", "dlc",
           "sinkholo", "sinkupgrades", "warheads", "eyebot", "commissary",
-          "checks", "locks", "terminals", "pickpocket", "crafting", "merchants", "beds", "water", "wildwasteland"]
+          "checks", "locks", "terminals", "pickpocket", "crafting", "merchants", "beds", "water", "storage", "wildwasteland"]
 # Achievement layers. The page names the achievements from the Steam snapshot.
 COMPANIONS = [("CraigBoone", "a04 a05"), ("RoseofSharonCassidy", "a04 a05"), ("NVCompanionEdEDdisabled", "a04 a05"),
               ("Veronica", "a04 a05"), ("RaulTejada", "a04 a05"), ("VFSArcadeGannon", "a04 a05"),
@@ -420,6 +426,66 @@ def relief(data_dir, m, game):
     return True
 
 
+def buildings(data_dir, game, maps):
+    """Doors into interiors on every map, and Mojave building outlines near those doors.
+
+    Returns ({map id: [(x, y, name)]} with DLC doors still in raw units, [[x1, y1, ... x4, y4]]
+    in Mojave map pixels). The outlines are each placed static's rotated bounding box (OBND),
+    kept when it stands within NEAR units of a door into a building; the DLC relief maps draw
+    their own outlines."""
+    NEAR = 1500.0
+    doors = defaultdict(list)
+    near = defaultdict(set)  # (world, grid x, grid y) of Mojave-map doors, for the outline filter
+    for rid, dest in game.doors.items():
+        r, d = game.refs.get(rid), game.refs.get(dest)
+        if not r or not d or r[5]:
+            continue
+        w = outside_world(game, r)
+        if w is None or outside_world(game, d) is not None:
+            continue  # only outside doors that lead inside
+        spot = maps.spot(w, r[3], r[4])
+        if not spot:
+            continue
+        name = game.full.get(d[1]) or game.edid.get(d[1], "")
+        doors[spot[0]].append((spot[1], spot[2], name))
+        if spot[0] == "mojave":
+            near[w, int(r[3] // NEAR), int(r[4] // NEAR)].add(rid)
+    bounds = object_bounds(data_dir)
+    shapes, seen = [], set()
+    for name in present(data_dir):
+        plugin = bi.Plugin(data_dir / name, present(data_dir))
+        for t, gid, flags, subs, cell, world in plugin.records({"WRLD", "CELL", "REFR"}):
+            if t != "REFR" or gid in seen or flags & 0x820:  # deleted or initially disabled
+                continue
+            w = world or (game.cell.get(cell, (0, False))[0])
+            if w != WASTELAND and w not in maps.tf:
+                continue
+            d = fields(subs)
+            if "NAME" not in d or len(d.get("DATA", b"")) < 24:
+                continue
+            bb = bounds.get(plugin.gid(bi.u32(d["NAME"])))
+            if not bb:
+                continue
+            x, y, _z, _rx, _ry, rz = struct.unpack_from("<6f", d["DATA"], 0)
+            gx, gy = int(x // NEAR), int(y // NEAR)
+            if not any((w, gx + i, gy + j) in near for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                continue
+            scale = struct.unpack_from("<f", d["XSCL"], 0)[0] if "XSCL" in d else 1.0
+            bx1, by1, bx2, by2 = (v * scale for v in bb)
+            if (bx2 - bx1) * (by2 - by1) < 300 * 300 or max(bx2 - bx1, by2 - by1) > 0.6 * CELL:
+                continue  # clutter, or a cliff or a whole block
+            seen.add(gid)
+            c, s_ = math.cos(rz), math.sin(rz)
+            poly = []
+            for lx, ly in ((bx1, by1), (bx2, by1), (bx2, by2), (bx1, by2)):
+                wx, wy = x + lx * c + ly * s_, y - lx * s_ + ly * c
+                if w != WASTELAND:
+                    wx, wy = to_wasteland(maps.tf, w, wx, wy)
+                poly += list(project(wx, wy))
+            shapes.append(poly)
+    return doors, shapes
+
+
 _BOUNDS = {}
 
 
@@ -632,6 +698,57 @@ def texture(data_dir):
     return None
 
 
+# The add-ons with no worldspace of their own, named for lists grouped by source.
+PACKS = {"GunRunnersArsenal.esm": "Gun Runners' Arsenal", "CaravanPack.esm": "Courier's Stash", "ClassicPack.esm": "Courier's Stash",
+         "MercenaryPack.esm": "Courier's Stash", "TribalPack.esm": "Courier's Stash"}
+
+
+def src_of(gid):
+    """The base game, the DLC or the mod a record comes from."""
+    plugin = bi.LOAD_ORDER[gid >> 24]
+    return DLC_GROUPS.get(plugin) or PACKS.get(plugin) or mod_of_id(gid) or (
+        "Base game" if bi.LOAD_ORDER[gid >> 24] == "FalloutNV.esm" else bi.LOAD_ORDER[gid >> 24].rsplit(".", 1)[0])
+
+
+def write_challenges():
+    """challenges/challenges-data.js: every challenge, with its reward and what unlocks it."""
+    order = ["Base game", *DLC_GROUPS.values()]
+    order.append("Gun Runners' Arsenal")
+    rows = [dict({k: v for k, v in c.items() if k != "gid"}, src=src_of(c["gid"])) for c in playthrough_layers.CHALLENGES]
+    rows.sort(key=lambda r: (order.index(r["src"]) if r["src"] in order else len(order), r["src"], not r["perks"], r["name"].lower()))
+    CHALLENGES_JS.parent.mkdir(exist_ok=True)
+    CHALLENGES_JS.write_text(
+        "// Generated by build_map.py from the installed game and its MO2 mods. Do not edit by hand.\n"
+        "// Each challenge: id, edid, name, desc, count (the target), kind (the CHAL type), repeats, the perks,\n"
+        "// XP and items its completion script grants, src, and after: the challenges whose completion unlocks it.\n"
+        "// scripted: a quest or other script unlocks it. never: it starts locked and nothing unlocks it.\n"
+        "window.FNV_CHALLENGES = [\n%s\n];\n" % ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in rows),
+        encoding="utf-8", newline="\n")
+    print("challenges: %d, %d grant a perk" % (len(rows), sum(1 for r in rows if r["perks"])))
+
+
+def write_quests(by_id):
+    """quests/quests-data.js: every quest the Pip-Boy lists, grouped by the game, DLC or mod that adds it."""
+    rows = []
+    for q in playthrough_layers.QUESTS:
+        start = q["start"] if q["start"] and (q["start"][0] == "mojave" or q["start"][0] in by_id) else None
+        rows.append(dict(id=q["id"], name=q["name"], src=src_of(q["gid"]), main=q["main"], edid=q["edid"],
+                         map=start[0] if start else None, place=start[1] if start else None, objs=q["objs"]))
+    order = ["Base game", *DLC_GROUPS.values()]
+    rows.sort(key=lambda r: (order.index(r["src"]) if r["src"] in order else len(order), r["src"], not r["main"], r["edid"].lower()))
+    QUESTS_JS.parent.mkdir(exist_ok=True)
+    QUESTS_JS.write_text(
+        "// Generated by build_map.py from the installed game and its MO2 mods. Do not edit by hand.\n"
+        "// Each quest: id (the map marker's id), name, src (base game, DLC or mod), main, edid, map and place of\n"
+        "// its first objective's target, and objs: [objective text, [places it points to]] in the game's order.\n"
+        "window.FNV_QUESTS = [\n%s\n];\n" % ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in rows),
+        encoding="utf-8", newline="\n")
+    by_src = defaultdict(int)
+    for r in rows:
+        by_src[r["src"]] += 1
+    print("quests: %d, %d with a marker; %s" % (len(rows), sum(1 for r in rows if r["map"]), dict(by_src)))
+
+
 def tag(mod):
     return [mod] if mod else []
 
@@ -675,6 +792,7 @@ def main():
         if marks:
             maps.map_of(world)
     out_maps = []
+    doors, shapes = buildings(data_dir, game, maps)
     decoded = texture(data_dir)
     if decoded is None:
         sys.exit("The world map texture was not found in the archives")
@@ -682,10 +800,15 @@ def main():
     from PIL import Image
     img = Image.new("RGBA", (w, h))
     img.putdata([px for row in rows for px in row])
-    img.convert("RGB").save(HERE / "worldmap.jpg", quality=88)
-    out_maps.append(dict(id="mojave", label="Mojave Wasteland", group="Base game", image="worldmap.jpg", w=w, h=h,
+    img = img.convert("RGB").resize((MAP_PX, MAP_PX), Image.LANCZOS)
+    w = h = MAP_PX
+    img.save(HERE / "worldmap.jpg", quality=90)
+    # A content hash on the link, so a browser drops its cached copy when the image changes.
+    ver = hashlib.md5((HERE / "worldmap.jpg").read_bytes()).hexdigest()[:8]
+    out_maps.append(dict(id="mojave", label="Mojave Wasteland", group="Base game", image="worldmap.jpg?v=" + ver, w=w, h=h,
                          markers=[[n, *project(*found[n][:2]), int(n in DERIVED), found[n][2]] + tag(maps.mark_mod.get((WASTELAND, n)))
-                                  for n in sorted(found)]))
+                                  for n in sorted(found)],
+                         doors=[[x, y, n] for x, y, n in doors.get("mojave", [])], shapes=shapes))
     by_id = {}
     groups = list(DLC_GROUPS.values())
     for world, m in sorted(maps.dlc.items(), key=lambda kv: (groups.index(kv[1]["group"]) if kv[1]["group"] in groups else 99,
@@ -696,7 +819,8 @@ def main():
         by_id[m["id"]] = m
         out_maps.append(dict(id=m["id"], label=m["label"], group=m["group"], image=m["image"], w=m["w"], h=m["h"],
                              markers=[[n, *dlc_px(m, x, y), 0, t] + tag(maps.mark_mod.get((world, n)) or m["mod"])
-                                      for n, x, y, t in sorted(m["marks"])]))
+                                      for n, x, y, t in sorted(m["marks"])],
+                             doors=[[*dlc_px(m, x, y), n] for x, y, n in doors.get(m["id"], [])], shapes=[]))
     kept = []
     for r in items:
         if r[0] == "mojave":
@@ -717,13 +841,18 @@ def main():
     def map_js(m):
         marks = ",\n".join("    " + json.dumps(k, ensure_ascii=True) for k in m["markers"])
         head = {k: m[k] for k in ("id", "label", "group", "image", "w", "h")}
-        return "  {%s,\n   markers: [\n%s\n  ]}" % (json.dumps(head, ensure_ascii=True)[1:-1], marks)
+        doors_js = json.dumps([[round(x, 1), round(y, 1), n] for x, y, n in m.get("doors", [])], ensure_ascii=True, separators=(",", ":"))
+        shapes_js = json.dumps([[round(v, 1) for v in sh] for sh in m.get("shapes", [])], separators=(",", ":"))
+        return "  {%s,\n   markers: [\n%s\n  ],\n   doors: %s,\n   shapes: %s}" % (
+            json.dumps(head, ensure_ascii=True)[1:-1], marks, doors_js, shapes_js)
     OUT.write_text(
         "// Generated by build_map.py from the installed game. Do not edit by hand.\n"
         "// maps: the Mojave on the game's world map texture, then one relief map per DLC worldspace.\n"
         "// Each marker: [name, x, y, own worldspace, type, mod?], in the map's pixels. A Mojave place in its own\n"
         "// worldspace (Freeside, the Strip, Vault 3) sits where the game draws that worldspace.\n"
         "// Each item: [map, layer, name, x, y, place, id, note, achievement keys, mod?]. Indoors, the outside door.\n"
+        "// doors: [x, y, interior name] for each outside door into a building. shapes: the Mojave's building\n"
+        "// outlines near those doors, as four corners [x1, y1, ... x4, y4]; the DLC relief maps draw their own.\n"
         "window.FNV_MAP = {\n types: %s,\n maps: [\n%s\n ],\n items: [\n%s\n ]\n};\n"
         % (json.dumps(MARKER_TYPES), ",\n".join(map_js(m) for m in out_maps),
            ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in kept)), encoding="utf-8", newline="\n")
@@ -735,8 +864,11 @@ def main():
         for k in m["markers"]:
             if len(k) > 5:
                 mods[k[5]] += 1
+    write_quests(by_id)
+    write_challenges()
     if mods:
         print("added by mods:", dict(sorted(mods.items(), key=lambda kv: -kv[1])))
+    print("buildings: %d Mojave outlines, doors %s" % (len(shapes), {m["id"]: len(m["doors"]) for m in out_maps[:1]}))
     for m in out_maps:
         n = sum(1 for r in kept if r[0] == m["id"])
         print("%-34s %-16s %4dx%-4d %3d markers %4d items" % (m["label"], m["group"], m["w"], m["h"], len(m["markers"]), n))

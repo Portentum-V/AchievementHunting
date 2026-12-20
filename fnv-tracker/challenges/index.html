@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- Fallout: New Vegas challenges. challenges-data.js comes from build_map.py, which reads every CHAL record
+     and its completion script (the perk, XP and items it grants) from the installed game and its MO2 mods. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: New Vegas Challenges</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l3.8 8 8.7 1-6.4 6 1.7 8.6L16 22.4 8.2 26.6 9.9 18 3.5 12l8.7-1z' fill='%23a0522d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #a0522d; --accent-soft: #a0522d1c; --accent-2: #2f6b8f; --accent-2-soft: #2f6b8f1c;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+      --ok: #5cc186; --ok-soft: #5cc18620;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+    --ok: #5cc186; --ok-soft: #5cc18620;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+  .search { flex: 1 1 240px; max-width: 360px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .search:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .chip b { font-weight: 600; margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .tgl { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--muted); }
+  .meta { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+  .src { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin: 12px 0; }
+  .src > h2 { margin: 0; padding: 8px 14px; background: var(--panel-2); border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line);
+    font: 600 18px Georgia, "Times New Roman", serif; display: flex; gap: 8px; align-items: baseline; }
+  .src > h2 small { margin-left: auto; font: 13px "Segoe UI", system-ui, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .src h3 { margin: 10px 14px 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  ul.ql { list-style: none; margin: 0; padding: 0 0 6px; }
+  .q { border-top: 1px solid var(--line); padding: 5px 14px; }
+  .q:first-child { border-top: 0; }
+  .qh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .qh input { margin: 0; transform: translateY(2px); }
+  .qh .nm { font-weight: 650; }
+  .q.done .nm { color: var(--muted); text-decoration: line-through; }
+  .q .d { color: var(--muted); font-size: 13px; }
+  .q .n { font-variant-numeric: tabular-nums; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); }
+  .q .perk { font-size: 12.5px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 6px; padding: 0 7px; }
+  .q .rw { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .q .why { color: var(--muted); font-size: 12.5px; margin: 1px 0 0 26px; }
+  .q.never { opacity: .6; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .foot code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fallout: New Vegas <span>Challenges</span></h1>
+      <p class="sub">Every challenge in the game files, its DLC and your mods, with the perk, XP or items it grants.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="../">Achievements</a>
+      <a class="btn" href="../playthrough/index.html">Playthrough</a>
+      <a class="btn" href="../map/index.html">Map</a>
+      <a class="btn" href="../planner/index.html">Build</a>
+      <a class="btn" href="../quests/index.html">Quests</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="q" type="search" placeholder="Search challenges and rewards" aria-label="Search">
+    <div class="row" id="srcs"></div>
+    <div class="row">
+      <button class="chip" id="perks">Grant a perk<b id="nPerks"></b></button>
+      <label class="tgl"><input type="checkbox" id="hideDone"> Hide done</label>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+
+  <div class="foot">Built by <code>py -I fnv-tracker/map/build_map.py --mo2 D:/Games/MO2</code> from your installed game and mods.
+    The count is the challenge's target. A challenge that repeats starts over when you finish it, and a perk it grants gains a rank each time.
+    A challenge that starts locked opens when the one it names is done. "Never opens" means it starts locked and no script in the game files unlocks it.
+    The Max build route lists every challenge that grants a perk: a tick here and a tick on that step are the same mark.</div>
+</div>
+
+<script src="challenges-data.js"></script>
+<script src="../guide.js"></script>
+<script src="../route-links.js"></script>
+<script>
+(() => {
+  const C = window.FNV_CHALLENGES;
+  const G = window.GUIDE || {};
+  const RL = window.RouteLinks;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Theme: shared with the tracker's other pages through the achievement page's store.
+  const ts = () => { try { return JSON.parse(localStorage.getItem(RL.LS)) || {}; } catch { return {}; } };
+  if (ts().theme) document.documentElement.dataset.theme = ts().theme;
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const t = ts(); t.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = t.theme;
+    try { localStorage.setItem(RL.LS, JSON.stringify(t)); } catch {}
+  });
+  if (!C) { $("#list").innerHTML = `<div class="empty">challenges-data.js is missing. Run <code>py -I fnv-tracker/map/build_map.py</code>.</div>`; return; }
+
+  // Done marks: the map store's found[id], or a ticked route step that names the challenge.
+  let done = {};
+  const reload = () => { const st = RL.stores(); done = Object.fromEntries(C.filter(c => RL.done(c.id, st.found, st.plan)).map(c => [c.id, true])); };
+  // This page's own view settings.
+  const PS = "fnv-challenges-v1";
+  const opt = Object.assign({ q: "", src: "", perks: false, hideDone: false }, (() => { try { return JSON.parse(localStorage.getItem(PS)) || {}; } catch { return {}; } })());
+  const saveOpt = () => { try { localStorage.setItem(PS, JSON.stringify(opt)); } catch {} };
+
+  const SRCS = [...new Set(C.map(c => c.src))];
+  const text = c => [c.name, c.desc, c.kind, ...c.perks, ...c.items].join(" ").toLowerCase();
+  const shown = c => (!opt.src || c.src === opt.src) && (!opt.perks || c.perks.length) && !(opt.hideDone && done[c.id])
+    && (!opt.q || text(c).includes(opt.q.toLowerCase()));
+  const num = n => n.toLocaleString("en-US");
+  const reward = c => [c.xp ? `${num(c.xp)} XP` : "", ...c.items].filter(Boolean).join(", ");
+
+  function row(c) {
+    const why = c.never ? "Never opens: it starts locked and nothing in the game files unlocks it."
+      : c.after.length ? `Opens after ${c.after.join(" or ")}.` : "";
+    return `<li class="q${done[c.id] ? " done" : ""}${c.never ? " never" : ""}"><div class="qh">
+      <input type="checkbox" data-done="${esc(c.id)}" ${done[c.id] ? "checked" : ""} aria-label="${esc(c.name)} done">
+      <span class="nm">${esc(c.name)}</span>
+      <span class="n" title="Target count">${num(c.count)}${c.repeats ? ", repeats" : ""}</span>
+      <span class="d">${esc(c.desc)}</span>
+      ${c.perks.map(p => `<span class="perk">Perk: ${esc(p)}</span>`).join("")}
+      <span class="rw">${esc(reward(c))}</span></div>
+      ${why ? `<div class="why">${esc(why)}</div>` : ""}</li>`;
+  }
+
+  function render() {
+    $("#srcs").innerHTML = [["", "All", C.length], ...SRCS.map(s => [s, s, C.filter(c => c.src === s).length])]
+      .map(([v, l, n]) => `<button class="chip" data-src="${esc(v)}" aria-pressed="${opt.src === v}">${esc(l)}<b>${n}</b></button>`).join("");
+    $("#perks").setAttribute("aria-pressed", opt.perks);
+    $("#nPerks").textContent = C.filter(c => c.perks.length).length;
+    $("#hideDone").checked = opt.hideDone;
+    const list = C.filter(shown);
+    const perkC = C.filter(c => c.perks.length);
+    $("#meta").textContent = `${C.filter(c => done[c.id]).length} of ${C.length} challenges done; ${perkC.filter(c => done[c.id]).length} of the ${perkC.length} that grant a perk; ${list.length} shown.`;
+    $("#list").innerHTML = SRCS.map(s => {
+      const cs = list.filter(c => c.src === s);
+      if (!cs.length) return "";
+      const all = C.filter(c => c.src === s);
+      const perk = cs.filter(c => c.perks.length), rest = cs.filter(c => !c.perks.length);
+      return `<section class="src"><h2>${esc(s)}<small>${all.filter(c => done[c.id]).length} of ${all.length} done</small></h2>
+        ${perk.length ? `<h3>Grant a perk</h3><ul class="ql">${perk.map(row).join("")}</ul>` : ""}
+        ${rest.length ? `<h3>XP and items</h3><ul class="ql">${rest.map(row).join("")}</ul>` : ""}</section>`;
+    }).join("") || `<div class="empty">No challenge matches.</div>`;
+  }
+
+  let qTimer;
+  $("#q").value = opt.q;
+  $("#q").addEventListener("input", ev => { clearTimeout(qTimer); qTimer = setTimeout(() => { opt.q = ev.target.value; saveOpt(); render(); }, 150); });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-src],#perks"); if (!b) return;
+    if (b.id === "perks") opt.perks = !opt.perks; else opt.src = b.dataset.src;
+    saveOpt(); render();
+  });
+  document.addEventListener("change", ev => {
+    if (ev.target.dataset.done) { RL.set(ev.target.dataset.done, ev.target.checked); reload(); render(); }
+    else if (ev.target.id === "hideDone") { opt.hideDone = ev.target.checked; saveOpt(); render(); }
+  });
+  // Ticks made on the map or the Playthrough page in another tab show up here.
+  addEventListener("storage", ev => { if (ev.key === RL.MS || ev.key === RL.LS) { reload(); render(); } });
+  addEventListener("pageshow", () => { reload(); render(); });
+  reload(); render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+"""Watch Fallout: New Vegas while you play and feed the build planner.
+
+    py -I fnv-tracker/live/fnv_live.py [--mo2 D:/Games/MO2] [--profile Default] [--watch]
+
+By default it reads the newest save once, prints it and exits. --watch keeps running and
+updates on every new save.
+
+It reads, and never writes, the newest save in the MO2 profile's saves folder: level, XP,
+karma, SPECIAL at creation, implants, tag skills, level-up points and book points per skill,
+perks and traits, misc stats, and the placed skill books that have changed (taken). From
+these it computes each skill's total, the number the Pip-Boy shows without magazines, chems
+and gear.
+
+Perks are grouped by source. A level perk shows the level of the first save that has it, so
+a level-up you never saved at shows under the next saved level.
+
+Each run rewrites live-data.js beside this script (window.FNV_LIVE); the planner page
+reloads it every few seconds. The file holds your character, so .gitignore keeps it out.
+"""
+import json
+import re
+import struct
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "planner"))
+from fos import Save, SPECIAL_AV, SKILL_AV  # noqa: E402
+import build_perks as bp  # noqa: E402
+
+OUT = HERE / "live-data.js"
+CACHE = HERE / "perk-cache.json"
+MAP_DATA = HERE.parent / "map" / "map-data.js"
+BUILD_DATA = HERE.parent / "planner" / "build-data.js"
+BASE_PLUGINS = {"falloutnv.esm", "deadmoney.esm", "honesthearts.esm", "oldworldblues.esm",
+                "lonesomeroad.esm", "gunrunnersarsenal.esm", "classicpack.esm", "mercenarypack.esm",
+                "tribalpack.esm", "caravanpack.esm"}
+# Companion perks, by name: the game adds them while that companion follows you.
+COMPANION_PERKS = {"Enhanced Sensors": "ED-E", "Spotter": "Boone", "Whiskey Rose": "Cass",
+                   "Scribe Assistant": "Veronica", "Stealth Girl": "Lily", "Regulator": "Raul",
+                   "Search and Mark": "Rex", "Better Healing": "Arcade"}
+SOURCE_ORDER = ["level", "trait", "implant", "challenge", "companion", "other", "mod"]
+CACHE_VERSION = 2
+# Each skill's governing SPECIAL.
+GOV = {"Barter": "C", "Energy Weapons": "P", "Explosives": "P", "Guns": "A", "Lockpick": "P",
+       "Medicine": "I", "Melee Weapons": "S", "Repair": "I", "Science": "I", "Sneak": "A",
+       "Speech": "C", "Survival": "E", "Unarmed": "E"}
+
+
+def args():
+    a, opt = sys.argv[1:], {"--mo2": "D:/Games/MO2", "--profile": "Default", "--data": bp.DEFAULT_DATA}
+    for k in list(opt):
+        if k in a:
+            opt[k] = a[a.index(k) + 1]
+    opt["--watch"] = "--watch" in a
+    return opt
+
+
+def find_plugin(name, mo2, data):
+    """A plugin file from the MO2 mods folder, else the game's Data folder."""
+    for f in (Path(mo2) / "mods").glob("*/" + name):
+        return f
+    f = Path(data) / name
+    return f if f.exists() else None
+
+
+def perk_table(save, mo2, data):
+    """{runtime form id: (editor id, name, trait, playable, owning plugin)} for every perk in
+    the save's plugins, cached."""
+    key = "%d|%s" % (CACHE_VERSION, "|".join(save.plugins))
+    try:
+        c = json.loads(CACHE.read_text(encoding="utf-8"))
+        if c.get("key") == key:
+            return {int(k): tuple(v) for k, v in c["perks"].items()}
+    except (OSError, ValueError):
+        pass
+    out, case = {}, {n.lower(): n for n in save.plugins}
+    for i, name in enumerate(save.plugins):
+        path = find_plugin(name, mo2, data)
+        if not path:
+            continue
+        try:
+            for _t, gid, subs in bp.read_records(path, {"PERK"}):
+                owner, local = gid.split(":")
+                rid = save.runtime_id(owner, int(local, 16))
+                f = {}
+                for st, sd in subs:
+                    if st == "PRKE":
+                        break  # perk effects follow; their DATA is not the header
+                    f.setdefault(st, sd)
+                # DATA: trait, minimum level, ranks, playable, hidden.
+                dat = f.get("DATA", b"\0" * 5)
+                if rid is not None:
+                    out[rid] = (bp.zstr(f.get("EDID", b"")), bp.zstr(f.get("FULL", b"")),
+                                dat[0], dat[3] if len(dat) > 3 else 0, case.get(owner, owner))
+        except (OSError, ValueError) as e:
+            print("  skipped %s: %s" % (name, e))
+    CACHE.write_text(json.dumps({"key": key, "perks": {str(k): v for k, v in out.items()}}), encoding="utf-8")
+    return out
+
+
+HISTORY = {}  # (save path, mtime) -> (character name, level, perk ids)
+
+
+def perk_levels(saves, name, perk_ids):
+    """{perk id: level of the first save of this character that has it}, oldest save first."""
+    first = {}
+    for f in sorted(saves, key=lambda f: f.stat().st_mtime):
+        k = (f, f.stat().st_mtime)
+        if k not in HISTORY:
+            try:
+                s = Save(f)
+                HISTORY[k] = (s.name, s.level, [fid for fid, _r in s.perks(perk_ids)])
+            except (OSError, ValueError, IndexError, struct.error):
+                continue
+        who, lvl, ids = HISTORY[k]
+        if who == name:
+            for fid in ids:
+                first.setdefault(fid, lvl)
+    return first
+
+
+def perk_source(edid, name, trait, playable, owner):
+    """Where a perk came from: (kind, detail)."""
+    if trait:
+        return "trait", ""
+    if owner.lower() not in BASE_PLUGINS:
+        return "mod", owner.rsplit(".", 1)[0]
+    if playable:
+        return "level", ""
+    if edid.startswith("Implant"):
+        return "implant", ""
+    if "Challenge" in edid:
+        return "challenge", ""
+    if name in COMPANION_PERKS:
+        return "companion", COMPANION_PERKS[name]
+    return "other", ""
+
+
+def book_counts():
+    """{skill: number of skill books in the base game and DLC}, from the planner's build data."""
+    # The file is JavaScript with comments, so parse only the "books" array.
+    try:
+        txt = BUILD_DATA.read_text(encoding="utf-8")
+        start = txt.index('"books": [') + len('"books": ')
+        books, _end = json.JSONDecoder().raw_decode(txt, start)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for b in books:
+        out[b["skill"]] = out.get(b["skill"], 0) + 1
+    return out
+
+
+def book_refs():
+    """[(runtime id, skill book name, place)] for the placed skill books on the map."""
+    if not MAP_DATA.exists():
+        return []
+    txt = MAP_DATA.read_text(encoding="utf-8")
+    pat = r'\["([^"]+)", "books", "((?:[^"\\]|\\.)*)", [-\d.]+, [-\d.]+, "((?:[^"\\]|\\.)*)", "([0-9A-F]{8})"'
+    return [(int(i, 16), n, p) for _m, n, p, i in re.findall(pat, txt)]
+
+
+def snapshot(save_path, mo2, data):
+    s = Save(save_path)
+    temp, perm, _dmg = s.actor_values()
+    table = perk_table(s, mo2, data)
+    have = s.perks(set(table))
+    first = perk_levels(save_path.parent.glob("*.fos"), s.name, {fid for fid, _r in have})
+    perks = []
+    for fid, r in have:
+        edid, name, trait, playable, owner = table[fid]
+        kind, detail = perk_source(edid, name, trait, playable, owner)
+        perks.append({"id": "%08X" % fid, "edid": edid, "name": name, "rank": r, "source": kind,
+                      "from": detail, "level": first.get(fid, s.level)})
+    perks.sort(key=lambda p: (SOURCE_ORDER.index(p["source"]), p["level"], p["name"] or p["edid"]))
+    skilled = sum(1 for p in perks if p["edid"].lower().endswith("traitskilled"))  # NVDLC03TraitSkilled
+    books = book_refs()
+    taken = set(s.changed([b[0] for b in books]))
+    av_name = {i: k for k, i in SKILL_AV.items()}
+    # At level 1 the override list holds character-creation values, not level-up points.
+    lp = s.level_points() if s.level > 1 else {}
+    level_pts = {k: lp.get(i, 0) for k, i in SKILL_AV.items()}
+    tags = [av_name[i] for i in s.tags() if i in av_name]
+    sp = {k: (s.special() or {}).get(k, 0) + perm[i] for k, i in SPECIAL_AV.items()}
+    # Skill = 2 + 2 x governing SPECIAL + ceil(Luck / 2), +15 tagged, + level-up points
+    # + permanent modifiers (Skilled, books). SPECIAL here includes implants.
+    totals = {k: 2 + 2 * sp[GOV[k]] + -(-sp["L"] // 2) + (15 if k in tags else 0) + level_pts[k] + perm[i]
+              for k, i in SKILL_AV.items()}
+    return {
+        "updated": datetime.now(timezone.utc).isoformat(),
+        "save": {"file": save_path.name, "mtime": datetime.fromtimestamp(save_path.stat().st_mtime, timezone.utc).isoformat(),
+                 "number": s.number, "name": s.name, "level": s.level, "location": s.location,
+                 "playtime": s.playtime, "karmaTitle": s.karma_title, "xp": perm[24], "karma": perm[23]},
+        "creation": s.special(),
+        "implants": {k: perm[i] for k, i in SPECIAL_AV.items()},
+        "specialTemp": {k: temp[i] for k, i in SPECIAL_AV.items()},
+        "skilledBonus": 5 * skilled,
+        # Permanent skill modifiers: the Skilled trait's +5 plus every skill book read.
+        "skillPerm": {k: perm[i] for k, i in SKILL_AV.items()},
+        "skillTemp": {k: temp[i] for k, i in SKILL_AV.items()},
+        "tags": tags,
+        "levelPoints": level_pts,
+        "skillTotal": totals,
+        "bookCounts": {k: n for k, n in book_counts().items() if k in SKILL_AV},
+        "booksTaken": [{"id": "%08X" % i, "name": n, "place": p} for i, n, p in books if i in taken],
+        "perks": perks,
+        "stats": s.stats,
+    }
+
+
+def write(snap):
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text("// Written by fnv_live.py from your newest save. Do not commit.\n"
+                   "window.FNV_LIVE = " + json.dumps(snap, indent=1) + ";\n", encoding="utf-8")
+    tmp.replace(OUT)
+
+
+def report(snap):
+    sv = snap["save"]
+    print("\n%s  %s, level %d, %s (save %d, %s)" % (time.strftime("%H:%M:%S"), sv["name"], sv["level"],
+                                                   sv["location"], sv["number"], sv["file"]))
+    sk = snap["skilledBonus"]
+    # A book gives +3, or +4 once you have Comprehension. The save keeps only each skill's sum,
+    # so with Comprehension the books read per skill and the maximum are estimates (~).
+    comp = any((p["name"] or p["edid"]) == "Comprehension" for p in snap["perks"])
+    per, mark = (4, "~") if comp else (3, "")
+    counts = snap.get("bookCounts", {})
+    print("  %-15s %5s  %-18s %6s" % ("skill", "total", "books: pts (read)", "levels"))
+    sums = [0, 0, 0, 0, 0]  # book points, max book points, books read, books, level points
+    for name, mod in snap["skillPerm"].items():
+        pts = round(mod - sk)
+        n = counts.get(name, 0)
+        read = min(n, round(pts / per) if comp else pts // 3)
+        top = pts + (n - read) * per
+        tot = snap["skillTotal"][name]
+        tag = " tag" if name in snap["tags"] else ""
+        books = "+%d/%s%d (%s%d/%d)" % (pts, mark, top, mark, read, n)
+        print("  %-15s %5.0f  %-18s %6.0f%s" % (name, tot, books, snap["levelPoints"][name], tag))
+        for i, x in enumerate((pts, top, read, n, snap["levelPoints"][name])):
+            sums[i] += x
+    books = "+%d/%s%d (%s%d/%d)" % (sums[0], mark, sums[1], mark, sums[2], sums[3])
+    print("  %-15s %5s  %-18s %6.0f" % ("all skills", "", books, sums[4]))
+    # Level is the first save that has the perk; traits and mod perks come with the character.
+    print("\n  %-10s %5s  %s" % ("source", "level", "perk"))
+    for p in snap["perks"]:
+        name = (p["name"] or p["edid"]) + (" (rank %d)" % p["rank"] if p["rank"] > 1 else "")
+        lvl = "" if p["source"] in ("trait", "mod") else p["level"]
+        print("  %-10s %5s  %s%s" % (p["source"], lvl, name, " (%s)" % p["from"] if p["from"] else ""))
+
+
+def main():
+    opt = args()
+    mo2 = Path(opt["--mo2"])
+    saves = mo2 / "profiles" / opt["--profile"] / "saves"
+    if opt["--watch"]:
+        print("Watching %s. Ctrl+C stops." % saves)
+    last = None
+    while True:
+        fos = max(saves.glob("*.fos"), key=lambda f: f.stat().st_mtime, default=None)
+        if fos:
+            key = (fos, fos.stat().st_mtime)
+            # Wait until the game has finished writing the save.
+            if key != last and time.time() - fos.stat().st_mtime > 1:
+                try:
+                    snap = snapshot(fos, mo2, opt["--data"])
+                    write(snap)
+                    report(snap)
+                    last = key
+                except (OSError, ValueError, IndexError) as e:
+                    print("  could not read %s yet: %s" % (fos.name, e))
+        if not opt["--watch"]:
+            if not fos:
+                print("No saves in %s" % saves)
+            return
+        time.sleep(2)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

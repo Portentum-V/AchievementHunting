@@ -222,6 +222,20 @@
   .popt.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .popt.no { border-style: dashed; }
   .popt.no .ptitle { color: var(--muted); }
+  /* Perks whose level requirement is first met at this slot: a tint, since the left edge shows the category. */
+  .popt.newlvl { background: var(--accent-2-soft); }
+  /* Perk categories: a stripe on the left edge plus a labelled chip, so color is never the only cue. */
+  :root { --cat-damage: #c0392b; --cat-survival: #2e8540; --cat-utility: #c26a00; --cat-growth: #2f6b8f; --cat-social: #8e44ad; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cat-damage: #ff7b6b; --cat-survival: #5cc186; --cat-utility: #f6ad55; --cat-growth: #9fc7e8; --cat-social: #c9a0e8; } }
+  :root[data-theme="dark"] { --cat-damage: #ff7b6b; --cat-survival: #5cc186; --cat-utility: #f6ad55; --cat-growth: #9fc7e8; --cat-social: #c9a0e8; }
+  .cat-damage { --cat: var(--cat-damage); } .cat-survival { --cat: var(--cat-survival); } .cat-utility { --cat: var(--cat-utility); }
+  .cat-growth { --cat: var(--cat-growth); } .cat-social { --cat: var(--cat-social); }
+  .catbar { border-left: 5px solid var(--cat) !important; }
+  .cat { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 999px; border: 1px solid var(--cat); color: var(--cat); white-space: nowrap; }
+  .ppcats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .catbtn { border-left: 5px solid var(--cat); }
+  .catbtn[aria-pressed="true"] { background: var(--cat); color: var(--panel); border-color: var(--cat); font-weight: 600; }
+  .newc { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 999px; background: var(--accent-2-soft); color: var(--accent-2); white-space: nowrap; }
   .popt .ptitle { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
   .popt .ptitle small { color: var(--muted); font-weight: 500; font-size: 12px; }
   .popt .desc { margin: 2px 0; font-size: 13px; }
@@ -256,6 +270,13 @@
   .btn[disabled] { opacity: .5; cursor: default; }
   .bad { color: var(--warn); font-weight: 600; }
   .good { color: var(--ok); font-weight: 600; }
+  .live code { font-size: 12.5px; }
+  .lspecial { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+  .lspecial .lsp b { color: var(--muted); font-weight: 600; margin-right: 2px; }
+  .livet td.num b { font-weight: 600; }
+  .lperks { margin-top: 10px; }
+  .lperks p { margin: 4px 0; }
+  .lslots { margin: 4px 0; padding-left: 20px; columns: 2 260px; font-size: 13.5px; }
   .mono { font-variant-numeric: tabular-nums; font-size: 12.5px; white-space: nowrap; }
   .chartcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; margin-top: 12px; }
   .chartcard h3 { margin: 0 0 6px; font-size: 14.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
@@ -274,6 +295,16 @@
   .mini figcaption span { color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; gap: 6px; align-items: center; }
   .mini figcaption .hit { display: inline-flex; gap: 3px; align-items: center; color: var(--ink); }
   .mini figcaption .hit i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; }
+  .mini .ceil { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .6; }
+  .mini .ceilnote { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .mini .ceilnote b { color: var(--ink); }
+  .bk { font-size: 12px; margin-top: 2px; }
+  .bk summary { cursor: pointer; color: var(--muted); }
+  .bk ul { margin: 4px 0 0; padding-left: 16px; }
+  .bk li { margin: 2px 0; line-height: 1.35; }
+  .bk .bksrc { display: inline-block; font-size: 10.5px; color: var(--muted); border: 1px solid currentColor; border-radius: 3px; padding: 0 3px; margin-right: 5px; }
+  .bk .bkmod { color: var(--muted); }
+  .bk .bkmiss { color: #c0392b; font-weight: 600; }
   .legend .key b { color: var(--ink); font-weight: 600; }
   .tip { position: absolute; z-index: 20; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 6px 10px; font-size: 12.5px; min-width: 170px; }
   .tip .th { color: var(--muted); margin-bottom: 2px; }
@@ -342,6 +373,10 @@
 
   <section id="plannerTab">
     <div class="builds" id="builds"></div>
+    <details class="sec" data-sec="live" open>
+      <summary><h2>Your game <small id="liveSub"></small></h2></summary>
+      <div class="live" id="live"></div>
+    </details>
     <details class="sec" data-sec="edit" open>
       <summary><h2>Editing: <span id="activeName"></span> <small>every change redraws everything below; Duplicate a build first to compare a change against it</small></h2></summary>
       <div class="editor" id="editor"></div>
@@ -367,7 +402,7 @@
       </div>
     </details>
     <details class="sec" data-sec="skills" open>
-      <summary><h2>Each skill by level <small>hover or focus a chart and use the arrow keys; the level-by-level table has every value</small></h2></summary>
+      <summary><h2>Each skill by level <small>hover or focus a chart and use the arrow keys; the level-by-level table has every value. For the active build, the filled band is points (base, tags and spent points) and the hatched band is skill books. The dashed line is where to stop spending: the books carry the skill from there to 100</small></h2></summary>
       <div class="chartcard"><div class="minis" id="chartSkills"></div></div>
     </details>
     <details class="sec" data-sec="spend" open>
@@ -392,6 +427,7 @@
         <button class="btn" data-act="ppClose">Close</button>
         <input class="search" id="ppQ" type="search" placeholder="Search name, description or effect" aria-label="Search perks">
         <label class="ppall"><input type="checkbox" id="ppAll"> Show perks you cannot take yet</label>
+        <div class="ppcats" id="ppCats" role="group" aria-label="Show only these perk categories"></div>
       </div>
       <div class="ppbody" id="ppBody"></div>
     </dialog>

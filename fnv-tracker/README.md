@@ -46,7 +46,12 @@ level you buy each implant, and your skill book pace. The planner then shows:
   you gain later and at which level, and every perk and check that needs each
   value. Values you never reach show what they lock out;
 - each skill's value at every level, in a table and in one small chart per
-  skill;
+  skill. Under each chart, the skill's books list where each copy lies, by
+  base game, DLC and the Long 15 and Dry Wells mods. The mod copies are extra:
+  the reading pace does not count them. For the active build, each chart
+  splits the skill into points, filled, and books, hatched. A dashed line
+  marks 100 less the books' value: spend points up to it, and the books
+  carry the skill to 100. Barter's 7 books at +3 each put the line at 79;
 - total skill points by level, with the level where all 13 reach 100;
 - every perk taken before its requirements are met, and every implant past
   the Endurance limit.
@@ -75,6 +80,16 @@ at level 38. The freed slots go to Hardcore, damage and dialogue-check perks.
 Chems cover the Strength 9, Perception 8 and Charisma 7 checks, with
 Reinforced Spine from Old World Blues for Strength. The Max SPECIAL preset
 keeps the old plan: 10 ranks by level 34 for S9 P8 E8 C7 I10 A8 L9.
+
+Under Old World Blues, pick the build's spine perk. The DLC gives Spineless
+(+1 Strength), and the Sink Auto-Doc swaps it for Reinforced Spine (+2). A
+build without the setting gets Spineless; the presets take Reinforced Spine.
+The spine's Strength counts for dialogue checks, as worn gear does.
+
+It never counts for perk requirements. Each spine ability applies only while
+you have its perk, and an ability with a condition raises your current
+SPECIAL alone. Perk requirements read permanent SPECIAL. Small Frame's
+ability has no condition, so it counts for perks.
 
 The "Skilled stacking glitch" toggle models an Old World Blues exploit.
 Skilled's script adds +5 to every skill and never takes the bonus back, so
@@ -115,6 +130,30 @@ it needs.
 "Your perks" shows each perk slot with the perk's art and in-game
 description. Click a slot to pick its perk. The picker lists the perks you
 can take at that level, with art, description, effect and requirements.
+
+A perk you already took at a later level stays in the list. When all its
+ranks sit in other slots, its card says "moves here from level 24", and
+picking it moves the latest later rank here: that slot empties. Perks only
+move earlier. When every rank sits at an earlier level, the card says where
+they are instead. An Intense Training stat or a Tag! skill moves with its
+pick.
+
+Each perk has a category, chosen by hand from its effect: Damage (red),
+Survival (green), Utility (orange), Growth (blue: XP, skill points, SPECIAL,
+books) or Social (purple: dialogue perks). Cards show it as a colored left
+edge and a labelled chip. The picker's category buttons narrow the list; with
+none pressed, it shows every category.
+
+A perk is new at a slot when its level requirement first falls due there,
+after the previous slot. Only the level counts, not SPECIAL or skills. Each
+slot card counts its new perks, and the picker marks them with a blue tint
+and a "New at level" badge.
+
+A perk comes every even level, as in the vanilla game. "Perk every level",
+beside the level cap, gives a slot at every level from 2. It matches a mod
+that sets the iLevelsPerPerk game setting to 1. The simulation, the picker
+and the problems list follow the switch. Turning it off drops the picks on
+odd levels.
 
 Below them, "Open if you move skill points" lists perks that lack only
 skill points. A perk appears there when another split of the points
@@ -185,6 +224,39 @@ py -I fnv-tracker/planner/build_perks.py
 It writes `planner/perks-data.js` (committed) and `planner/icons/`, which
 git ignores, as with SULFUR's art.
 
+### Your game, live
+
+The planner's "Your game" section follows your character against the active
+build. To read your newest save once and print it, run:
+
+```
+py -I fnv-tracker/live/fnv_live.py --mo2 D:/Games/MO2
+```
+
+To follow each new save while you play, add `--watch` and leave it running.
+The printout lists each skill's total, book points and level-up points, then
+your perks by source. A level perk shows the level of the first save that
+has it. Traits, implants, challenge, companion and mod perks show as such.
+
+It reads the newest save in the MO2 profile and writes `live/live-data.js`,
+which the page reloads every few seconds. Git ignores that file. The save
+gives level, XP, SPECIAL at creation, implants, tag skills, perks and
+traits, and the placed skill books you took. It also stores level-up points
+and book points apart, so the watcher computes each skill's total from the
+save alone.
+
+The numbers change only when you save. The page's skill table shows:
+
+- Now: the total. Magazines, chems and gear show in brackets.
+- Plan: the active build's value at your level.
+- Points: the total minus what the books gave.
+- Stop at: 100 less the book points you have and the books you have not
+  read yet. Spend points up to it.
+- Room: the points you can still spend before the books take over.
+
+Under the table are your perk slots against the build's picks, the next
+perk slot, and whether you meet the next pick's requirements.
+
 ## Items
 
 `items/` lists every weapon, piece of apparel, aid item, ammo, book, key and
@@ -246,6 +318,20 @@ tick key names the stage the step came from. Only this page keeps the
 edited order; the Playthrough page shows the plan's own order. Reset order
 restores it.
 
+Draw route does the same on the map. Click the pin to start from, then
+each next stop in turn. Each click moves that pin's open steps, the ones
+still ahead in the route, to right after the last stop. After a stop in a
+locked stage, they open the next movable stage. Undo steps back one click.
+
+The saved order names each stage, so a new stage in `guide.js` does not
+shift it. Orders saved before that used stage positions; `addedLater: true`
+marks a stage they skip.
+
+Show next N draws only the next N open steps, plus the last done one
+before them, where you stand. 0 draws every step. A step that names skill
+books stops at each book rather than at a map marker. The pin is blue, and
+a click marks the book found and ticks the step.
+
 The Free map tab drops the route, and its menu opens each DLC worldspace on
 its own map. Layers add markers from the game files:
 
@@ -259,8 +345,8 @@ its own map. Layers add markers from the game files:
   terminals per place with their levels. Pickpocket targets are NPCs who
   carry a key or a unique weapon or armor.
 - Services: workbenches, reloading benches and campfires, merchants with what
-  they sell and whether they repair, free beds, water, and Wild Wasteland
-  encounters.
+  they sell and whether they repair, free beds, water, safe storage, and
+  Wild Wasteland encounters.
 
 A dialogue check is a line that tests one of your skills, SPECIAL stats or
 perks, and names its speaker. The map counts such lines per speaker, from the
@@ -268,6 +354,11 @@ dialogue conditions in the game files. A free bed is a bed with no owner. The
 Wild Wasteland layer covers only what hangs off the trait's enable marker.
 A script that checks the trait leaves no mark the builder can read.
 `map/playthrough_layers.py` builds these layers.
+
+A container keeps what you leave in it unless its base respawns, and few do.
+Safe storage lists the places meant for your things. Those places are player homes,
+faction safehouses, your lockers, cells a mod gives you, and containers you
+own. Each card counts the safe containers there.
 
 Each location shows the symbol of its map marker type. A card names the
 achievements a marker counts toward and ticks the ones Steam shows unlocked.
@@ -278,17 +369,75 @@ Layers menu does. The foot of the list holds the found filter and the mod
 switches.
 
 An item inside a building sits at the building's outside door. A unique item
-that an NPC carries sits where the NPC stands.
+that an NPC carries sits where the NPC stands. Markers that share a spot fan
+out in a small ring around it, with a line back to the spot, so none hides
+another.
+
+Zoom in on the Mojave and its buildings appear. Each one shows its outline.
+Every door that leads inside gets a marker named after the interior, such as
+"Goodsprings Home" or "Prospector Saloon". An item's line ends at the door of
+the building that holds it. Each outline is the bounding box (OBND) of a
+placed object near a door into a building, turned as the game places it.
+
+The DLC relief maps draw their outlines into the image. The Layers menu and
+the foot of the list switch doors and outlines apart. Doors start on and
+outlines off.
+
+A route step can name the map items it collects, as `items: [ids]` in
+`guide.js`. Such an item has no found mark of its own: its route step's
+tick is the mark. Ticking either one, on the map or on the Playthrough
+page, ticks both. The Max build links its snow globes, companions, named
+skill books, casino bans and quest givers this way.
 
 Quest rewards and shop stock have no place in the world, so the Items page
 lists them instead.
+
+## Quests
+
+The Quests page lists every quest the Pip-Boy shows: 246 with the DLC and
+mods installed. It groups them by base game, DLC and mod, main quests first. Each
+quest shows where it starts, its objectives and the places each objective
+points to. A map link opens the free map on the quest's marker.
+
+A quest's start is the target of its first objective, usually the quest
+giver. A quest without one starts from a script, a radio signal or another
+quest. The map's Quests layer holds the same markers, and a tick on either
+page marks the quest done on both. Start marks a quest you began and have not
+finished. The In progress filter lists those, and the map's quest card has the
+same Started box. `build_map.py` writes
+`quests/quests-data.js` from the QUST records of every installed plugin.
+
+A route step can name quests and challenges in its `items` list. For those,
+the step's tick is the one record: a tick on the Quests, Challenges, Map or
+Playthrough page shows on all four. `route-links.js` holds that rule for the
+Quests and Challenges pages.
+
+## Challenges
+
+The Challenges page lists all 184 challenges from the game files: 105 in the
+base game, the rest from the DLC and Gun Runners' Arsenal. Each row shows the
+target count, what the challenge asks, and what its completion script grants:
+a perk, XP or items. A challenge that starts locked names the one that
+unlocks it. Four start locked, and no script in the game files unlocks them.
+
+Twenty-four challenges grant a perk, 17 perks in all, since some perks take
+two or three challenges for their ranks. The Max build route lists each one
+in its grind stage, and the Caza-Death Dealer ranks with Old World Blues.
+`build_map.py` writes `challenges/challenges-data.js` from the CHAL records
+and the SCPT scripts they run.
 
 The pins come from the game's map markers. Freeside, the Strip and the other
 city areas lie in their own worldspaces. The game shows each one on the world map
 with the scale and offset in its ONAM record, and the builder does the same. Two records miss by about two cells: the
 Westside and Boulder City. For those two, the offset comes from the doors
-that lead out into the Mojave. The projection onto the map image is a hand
-fit: towns on a road land on that road to within about one cell.
+that lead out into the Mojave.
+
+The Mojave image is the texture the Pip-Boy draws, wasteland_nv_1024_no_map.dds,
+scaled up to 2048 pixels. The 2048 texture beside it in the archive is an
+unused early draft with older roads, such as a single-line I-15. The projection
+onto the image is a hand fit to a Pip-Boy screenshot and the texture's cell
+grid. Primm lands on its airstrip, Hoover Dam on the dam and Boulder City in its
+streets.
 
 The DLC world map textures follow no single offset rule: the doors between
 their worldspaces disagree with every reading of ONAM. So the builder draws

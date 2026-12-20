@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- Fallout: New Vegas quests. quests-data.js comes from build_map.py, which reads every quest the
+     Pip-Boy lists from the installed game and its MO2 mods. A tick here is the map's "done" mark. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallout: New Vegas Quests</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='4' width='18' height='24' rx='3' fill='%23a0522d'/%3E%3Cpath d='M11 11h10M11 16h10M11 21h6' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4efe9; --panel: #fffaf4; --panel-2: #efe6dc; --ink: #241a1a; --muted: #6f5f5a;
+    --line: #dccfc3; --accent: #a0522d; --accent-soft: #a0522d1c; --accent-2: #2f6b8f; --accent-2-soft: #2f6b8f1c;
+    --ok: #2f7a4a; --ok-soft: #2f7a4a1c;
+    --shadow: 0 1px 2px #0000000f, 0 4px 14px #0000000a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+      --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+      --ok: #5cc186; --ok-soft: #5cc18620;
+      --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #120d0e; --panel: #1c1516; --panel-2: #251c1d; --ink: #eee3dc; --muted: #a9958f;
+    --line: #3a2c2d; --accent: #f7a76c; --accent-soft: #f7a76c22; --accent-2: #9fc7e8; --accent-2-soft: #9fc7e822;
+    --ok: #5cc186; --ok-soft: #5cc18620;
+    --shadow: 0 1px 2px #0006, 0 6px 20px #0004;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 30px; margin: 0; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+  .top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 12px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: var(--accent); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 16px 0 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+  .search { flex: 1 1 240px; max-width: 360px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .search:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+  .chip b { font-weight: 600; margin-left: 3px; font-variant-numeric: tabular-nums; }
+  .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .tgl { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--muted); }
+  .meta { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+  .src { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin: 12px 0; }
+  .src > h2 { margin: 0; padding: 8px 14px; background: var(--panel-2); border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line);
+    font: 600 18px Georgia, "Times New Roman", serif; display: flex; gap: 8px; align-items: baseline; }
+  .src > h2 small { margin-left: auto; font: 13px "Segoe UI", system-ui, sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .src h3 { margin: 10px 14px 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  ul.ql { list-style: none; margin: 0; padding: 0 0 6px; }
+  .q { border-top: 1px solid var(--line); padding: 5px 14px; }
+  .q:first-child { border-top: 0; }
+  .qh { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .qh input { margin: 0; transform: translateY(2px); }
+  .qh .nm { font-weight: 650; }
+  .q.done .nm { color: var(--muted); text-decoration: line-through; }
+  .q.started { background: var(--accent-2-soft); }
+  .qh .st { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; border-radius: 6px; font-size: 12px; }
+  .qh .st[aria-pressed="true"] { color: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+  .qh .pl { color: var(--muted); font-size: 12.5px; }
+  .qh a { color: var(--accent-2); font-size: 12.5px; }
+  .qh .tog { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; border-radius: 6px; font-size: 12px; }
+  .qh .tog[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+  ol.obj { margin: 4px 0 4px 26px; padding-left: 18px; font-size: 13px; }
+  ol.obj li { margin: 2px 0; }
+  ol.obj .where { color: var(--muted); font-size: 12px; }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .foot code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fallout: New Vegas <span>Quests</span></h1>
+      <p class="sub" id="sub">Every quest the Pip-Boy lists, read from the game files, its DLC and your mods.</p>
+    </div>
+    <div class="nav">
+      <a class="btn" href="../">Achievements</a>
+      <a class="btn" href="../playthrough/index.html">Playthrough</a>
+      <a class="btn" href="../map/index.html">Map</a>
+      <a class="btn" href="../planner/index.html">Build</a>
+      <a class="btn" href="../challenges/index.html">Challenges</a>
+      <button class="btn" id="theme">Theme</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input class="search" id="q" type="search" placeholder="Search quests, objectives and places" aria-label="Search">
+    <div class="row" id="srcs"></div>
+    <div class="row">
+      <button class="chip" data-kind="main">Main only</button>
+      <button class="chip" data-kind="started">In progress<b id="nStarted"></b></button>
+      <label class="tgl"><input type="checkbox" id="hideDone"> Hide done</label>
+      <button class="chip" id="openAll">Show every objective</button>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+
+  <div class="foot">Built by <code>py -I fnv-tracker/map/build_map.py --mo2 D:/Games/MO2</code> from your installed game and mods.
+    Each quest's place is where its first objective points, usually the quest giver; the map's Quests layer puts a marker there.
+    Quests with no place start from a script, a radio signal or another quest. A tick here and the map's "done" box are the same mark, and so are Start here and the map's "started" box.
+    In progress lists the quests you started and have not finished.</div>
+</div>
+
+<script src="quests-data.js"></script>
+<script src="../guide.js"></script>
+<script src="../route-links.js"></script>
+<script>
+(() => {
+  const Q = window.FNV_QUESTS;
+  const G = window.GUIDE || {};
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Theme: shared with the tracker's other pages through the achievement page's store.
+  const TLS = G.storageKey || "tracker-" + (G.appid || "game");
+  const ts = () => { try { return JSON.parse(localStorage.getItem(TLS)) || {}; } catch { return {}; } };
+  if (ts().theme) document.documentElement.dataset.theme = ts().theme;
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const t = ts(); t.theme = dark ? "light" : "dark"; document.documentElement.dataset.theme = t.theme;
+    try { localStorage.setItem(TLS, JSON.stringify(t)); } catch {}
+  });
+  if (!Q) { $("#list").innerHTML = `<div class="empty">quests-data.js is missing. Run <code>py -I fnv-tracker/map/build_map.py</code>.</div>`; return; }
+
+  // Done marks live in the map's store (found[id]), so the map's Quests layer and this page agree.
+  // A quest that a route step names is also done when that step is ticked (route-links.js).
+  const RL = window.RouteLinks;
+  const MS = RL.MS;
+  const loadMap = () => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch { return {}; } };
+  // Started marks sit beside them (started[id]); a done quest is no longer in progress.
+  let found = {}, started = {};
+  const reload = () => { const st = RL.stores(); found = Object.fromEntries(Q.filter(q => RL.done(q.id, st.found, st.plan)).map(q => [q.id, true])); started = loadMap().started || {}; };
+  const mark = (key, id, on) => {
+    const m = loadMap(); m[key] ||= {};
+    if (on) m[key][id] = true; else delete m[key][id];
+    try { localStorage.setItem(MS, JSON.stringify(m)); } catch {}
+    reload();
+  };
+  const setDone = (id, on) => { RL.set(id, on); reload(); };
+  const inProgress = q => !!started[q.id] && !found[q.id];
+  reload();
+  // This page's own view settings.
+  const PS = "fnv-quests-v1";
+  const opt = Object.assign({ q: "", src: "", main: false, started: false, hideDone: false, open: {} }, (() => { try { return JSON.parse(localStorage.getItem(PS)) || {}; } catch { return {}; } })());
+  const saveOpt = () => { try { localStorage.setItem(PS, JSON.stringify(opt)); } catch {} };
+
+  const SRCS = [...new Set(Q.map(q => q.src))];
+  // Main quests keep the game's order (by editor id); side quests sort by name.
+  const sorted = list => [...list.filter(q => q.main), ...list.filter(q => !q.main).sort((a, b) => a.name.localeCompare(b.name))];
+  const text = q => (q.name + " " + (q.place || "") + " " + q.objs.map(o => o[0] + " " + o[1].join(" ")).join(" ")).toLowerCase();
+  const shown = q => (!opt.src || q.src === opt.src) && (!opt.main || q.main) && (!opt.started || inProgress(q)) && !(opt.hideDone && found[q.id])
+    && (!opt.q || text(q).includes(opt.q.toLowerCase()));
+
+  function row(q) {
+    const open = !!opt.open[q.id] || opt.openAll;
+    return `<li class="q ${found[q.id] ? "done" : inProgress(q) ? "started" : ""}"><div class="qh">
+      <input type="checkbox" data-done="${esc(q.id)}" ${found[q.id] ? "checked" : ""} aria-label="${esc(q.name)} done">
+      <span class="nm">${esc(q.name)}</span>
+      ${q.place ? `<span class="pl">${esc(q.place)}</span> <a href="../map/index.html#item=${encodeURIComponent(q.id)}">map</a>` : `<span class="pl">no fixed start</span>`}
+      <button class="st" data-start="${esc(q.id)}" aria-pressed="${!!started[q.id]}" title="Mark this quest started">${started[q.id] ? "Started" : "Start"}</button>
+      <button class="tog" data-open="${esc(q.id)}" aria-expanded="${open}">${q.objs.length} objective${q.objs.length === 1 ? "" : "s"}</button></div>
+      ${open ? `<ol class="obj">${q.objs.map(([t, places]) => `<li>${esc(t)}${places.length ? ` <span class="where">(${places.map(esc).join("; ")})</span>` : ""}</li>`).join("")}</ol>` : ""}</li>`;
+  }
+
+  function render() {
+    $("#srcs").innerHTML = [["", "All", Q.length], ...SRCS.map(s => [s, s, Q.filter(q => q.src === s).length])]
+      .map(([v, l, n]) => `<button class="chip" data-src="${esc(v)}" aria-pressed="${opt.src === v}">${esc(l)}<b>${n}</b></button>`).join("");
+    document.querySelector("[data-kind=main]").setAttribute("aria-pressed", opt.main);
+    document.querySelector("[data-kind=started]").setAttribute("aria-pressed", opt.started);
+    $("#nStarted").textContent = Q.filter(inProgress).length;
+    $("#hideDone").checked = opt.hideDone;
+    $("#openAll").setAttribute("aria-pressed", !!opt.openAll);
+    const list = Q.filter(shown);
+    const done = Q.filter(q => found[q.id]).length;
+    $("#meta").textContent = `${done} of ${Q.length} quests done, ${Q.filter(inProgress).length} in progress; ${list.length} shown.`;
+    $("#list").innerHTML = SRCS.map(s => {
+      const qs = sorted(list.filter(q => q.src === s));
+      if (!qs.length) return "";
+      const all = Q.filter(q => q.src === s);
+      const main = qs.filter(q => q.main), side = qs.filter(q => !q.main);
+      return `<section class="src"><h2>${esc(s)}<small>${all.filter(q => found[q.id]).length} of ${all.length} done</small></h2>
+        ${main.length ? `<h3>Main quests</h3><ul class="ql">${main.map(row).join("")}</ul>` : ""}
+        ${side.length ? `<h3>Side quests</h3><ul class="ql">${side.map(row).join("")}</ul>` : ""}</section>`;
+    }).join("") || `<div class="empty">No quest matches.</div>`;
+  }
+
+  let qTimer;
+  $("#q").value = opt.q;
+  $("#q").addEventListener("input", ev => { clearTimeout(qTimer); qTimer = setTimeout(() => { opt.q = ev.target.value; saveOpt(); render(); }, 150); });
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-src],[data-kind],[data-open],[data-start],#openAll");
+    if (!b) return;
+    if (b.dataset.src !== undefined) opt.src = b.dataset.src;
+    else if (b.dataset.start) { mark("started", b.dataset.start, !started[b.dataset.start]); render(); return; }
+    else if (b.dataset.kind) opt[b.dataset.kind] = !opt[b.dataset.kind];
+    else if (b.id === "openAll") opt.openAll = !opt.openAll;
+    else { const id = b.dataset.open; if (opt.open[id]) delete opt.open[id]; else opt.open[id] = true; }
+    saveOpt(); render();
+  });
+  document.addEventListener("change", ev => {
+    if (ev.target.dataset.done) { setDone(ev.target.dataset.done, ev.target.checked); render(); }
+    else if (ev.target.id === "hideDone") { opt.hideDone = ev.target.checked; saveOpt(); render(); }
+  });
+  // Marks made on the map in another tab show up here.
+  addEventListener("storage", ev => { if (ev.key === MS || ev.key === RL.LS) { reload(); render(); } });
+  addEventListener("pageshow", () => { reload(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

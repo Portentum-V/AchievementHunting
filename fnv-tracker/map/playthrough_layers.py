@@ -1,10 +1,12 @@
 """Playthrough layers for the map: dialogue checks, crafting stations, merchants, beds,
-water, locks, terminals, Wild Wasteland encounters and pickpocket targets.
+water, safe storage, locks, terminals, Wild Wasteland encounters, pickpocket targets, every quest
+and every challenge.
 
 build_map.py calls rows(); each row has build_map's item shape, before projection:
 [map, layer, name, x, y, place, id, note, achievement keys]. Places with many of one
 thing (beds, sinks, locks) become one row per place with counts in the note.
 """
+import re
 import struct
 from collections import Counter, defaultdict
 
@@ -25,20 +27,61 @@ REPAIR, TRAINING = 0x20000, 0x4000
 CRAFT = {"workbench": "Workbench", "reloading bench": "Reloading Bench", "campfire": "Campfire"}
 BEDS = ("bed", "bunk", "bedroll", "mattress", "sleeping bag", "cot")
 WATER = {"sink": "sink", "water fountain": "water fountain", "toilet": "toilet"}
+PLAYER_FACTION = 0x0001B2A4
+CONT_RESPAWNS = 0x02
+# Safe storage: player homes by cell EDID, with how you get in. A container keeps what you leave in
+# it unless its base respawns, so these list only non-respawning containers. A home whose storage is a
+# few named containers (a locker in a barracks) lists those ref EDIDs instead of the whole cell.
+HOMES = {
+    "NovacPlayersRoom": "Dino Dee-lite motel room: rent it from Jeannie May Crawford, or get it free from Boone's quest",
+    "Lucky38SuiteFloor22": "Lucky 38 Presidential Suite: yours once Mr. House lets you in",
+    "SafehouseNCRINT": "NCR Ranger Safehouse: the NCR gives you the key once it likes you",
+    "SafehouseBoSINT": "Brotherhood of Steel Safehouse: the Brotherhood gives you the key once it likes you",
+    "SafehouseFollowersINT": "Followers Safehouse: the Followers give you the key once they like you",
+    "SafehouseLegionINT": "Caesar's Legion Safehouse: the Legion gives you the key once it likes you",
+    "NVDLC03TheSink": "The Sink, your home in Big MT (Old World Blues)",
+    "GSDocMitchellHouse": "Doc Mitchell's house: not a player home, but none of its containers respawn",
+}
+V21 = "Vault 21 room: the lockers and dressers in the player's room"
+HOME_REFS = {
+    "V21LockerPlayerRoom01REF": V21, "V21LockerPlayerRoom02REF": V21, "V21DresserPlayerRoom01REF": V21,
+    "V21DresserPlayerRoom02REF": V21,
+    "HVPlayerContainerREF": "Hidden Valley bunker: your box, once the Brotherhood takes you in",
+    "VMcCarranPlayerLocker2REF": "Camp McCarran: your locker in the Terminal Building",
+}
 
 
 def scan(data_dir, present, fields):
     """One pass over every plugin: the bases and refs these layers need, later plugins winning."""
-    bases, refs, infos, npc_aidt = {}, {}, {}, {}
+    bases, refs, infos, npc_aidt, quests, cells = {}, {}, {}, {}, {}, {}
+    CHAL_RAW.clear(); SCRIPTS.clear(); PERK_NAME.clear()
     for name in present:
         plugin = bi.Plugin(data_dir / name, present)
         g = plugin.gid
         for t, gid, flags, subs, cell, world in plugin.records({"ACTI", "FURN", "TERM", "DOOR", "CONT", "NPC_", "DIAL", "INFO",
-                                                                    "REFR", "ACHR", "WRLD", "CELL"}):
+                                                                    "REFR", "ACHR", "WRLD", "CELL", "QUST", "CHAL", "SCPT", "PERK"}):
+            if t in ("CHAL", "SCPT", "PERK"):
+                d = fields(subs)
+                if t == "SCPT":
+                    SCRIPTS[gid] = d.get("SCTX", b"").decode("cp1252", "replace")
+                elif t == "PERK":
+                    PERK_NAME[bi.zstr(d.get("EDID", b"\0")).lower()] = bi.zstr(d["FULL"]) if "FULL" in d else ""
+                else:
+                    CHAL_RAW[gid] = dict(edid=bi.zstr(d.get("EDID", b"\0")), full=bi.zstr(d["FULL"]) if "FULL" in d else "",
+                                         desc=bi.zstr(d["DESC"]) if "DESC" in d else "", data=d.get("DATA", b""),
+                                         scri=g(bi.u32(d["SCRI"])) if "SCRI" in d else 0)
+                continue
+            if t == "QUST":
+                quests[gid] = quest(subs, g)
+                continue
+            if t == "CELL":
+                d = fields(subs)
+                cells[gid] = g(bi.u32(d["XOWN"])) if "XOWN" in d else 0
+                continue
             if t in ("ACTI", "FURN", "TERM", "DOOR", "CONT"):
                 d = fields(subs)
                 bases[gid] = dict(type=t, edid=bi.zstr(d.get("EDID", b"\0")), full=bi.zstr(d["FULL"]) if "FULL" in d else "",
-                                  dnam=d.get("DNAM", b""))
+                                  dnam=d.get("DNAM", b""), respawns=t == "CONT" and bool(d.get("DATA", b"\0")[0] & CONT_RESPAWNS))
             elif t == "NPC_":
                 d = fields(subs)
                 if len(d.get("AIDT", b"")) >= 12:
@@ -71,7 +114,85 @@ def scan(data_dir, present, fields):
                 refs[gid] = dict(base=g(bi.u32(d["NAME"])), cell=cell, world=world, x=x, y=y, disabled=bool(flags & 0x800),
                                  lock=d["XLOC"][0] if "XLOC" in d else None, owner=g(bi.u32(d["XOWN"])) if "XOWN" in d else 0,
                                  parent=g(bi.u32(d["XESP"])) if "XESP" in d else 0, edid=bi.zstr(d["EDID"]) if "EDID" in d else "")
-    return bases, refs, infos, npc_aidt
+    return bases, refs, infos, npc_aidt, quests, cells
+
+
+def quest(subs, g):
+    """A quest's name and objectives: QOBJ index, NNAM text, QSTA target refs."""
+    q = dict(edid="", full="", objs=[])
+    cur = None
+    for st, sd in subs:
+        if st == "EDID":
+            q["edid"] = bi.zstr(sd)
+        elif st == "FULL":
+            q["full"] = bi.zstr(sd)
+        elif st == "QOBJ" and len(sd) >= 4:
+            cur = dict(i=struct.unpack_from("<i", sd)[0], text="", targets=[])
+            q["objs"].append(cur)
+        elif st == "NNAM" and cur is not None:
+            cur["text"] = bi.zstr(sd).strip()
+        elif st == "QSTA" and cur is not None and len(sd) >= 4:
+            cur["targets"].append(g(bi.u32(sd, 0)))
+    return q
+
+
+# Named quests the Pip-Boy never lists: dialogue holders, a variables holder and the cut press demo.
+HIDDEN_QUEST = re.compile(r"dialogue|variables", re.I)
+HIDDEN_EDID = {"PressDemoQuest"}
+MAIN_EDID = re.compile(r"^(VMQ|VCG|NVDLC0\dMQ|ALMQ)", re.I)
+QUESTS = []  # filled by rows(): every quest the Pip-Boy lists, for build_map.py to write out
+CHALLENGES = []  # filled by rows(): every challenge, with its reward and what unlocks it
+CHAL_RAW, SCRIPTS, PERK_NAME = {}, {}, {}
+# CHAL DATA type field (FNVEdit's names).
+CHAL_TYPE = ["kill from a list", "kill one target", "kill a category", "hit an enemy", "discover a location", "use an item",
+             "acquire an item", "use a skill", "do damage", "use an item from a list", "acquire an item from a list",
+             "a counted statistic", "craft with an item", "scripted"]
+
+
+def challenges(game):
+    """Every challenge: name, description, target count, what it rewards (perk, XP, items) and what
+    unlocks it. A challenge's completion script grants the reward and may unlock the next one."""
+    by_edid = {e.lower(): gid for gid, e in game.edid.items()}
+    unlocks = {c["edid"].lower(): {e.lower() for e in re.findall(r"UnlockChallenge\s+(\w+)", SCRIPTS.get(c["scri"], ""), re.I)}
+               for c in CHAL_RAW.values()}
+    count = {c["edid"].lower(): struct.unpack_from("<I", c["data"], 4)[0] if len(c["data"]) >= 8 else 0 for c in CHAL_RAW.values()}
+    unlocked_by = defaultdict(list)
+    for c in CHAL_RAW.values():
+        u = c["edid"].lower()
+        for e in unlocks[u]:
+            # Skip a loop back: a higher rank whose script unlocks the lower one again.
+            if not (e in unlocks.get(u, ()) and u in unlocks.get(e, ()) and count[u] > count.get(e, 0)):
+                unlocked_by[e].append(c["full"] or c["edid"])
+    elsewhere = defaultdict(int)  # unlocks from scripts that are not a challenge's own
+    own = {c["scri"] for c in CHAL_RAW.values()}
+    for sid, src in SCRIPTS.items():
+        if sid not in own:
+            for e in re.findall(r"UnlockChallenge\s+(\w+)", src, re.I):
+                elsewhere[e.lower()] += 1
+    CHALLENGES.clear()
+    for gid, c in CHAL_RAW.items():
+        if not c["full"]:
+            continue
+        typ, thr, flags = struct.unpack_from("<III", c["data"]) if len(c["data"]) >= 12 else (0, 0, 0)
+        src = SCRIPTS.get(c["scri"], "")
+        perks = []
+        for e in re.findall(r"addperk\s+(\w+)", src, re.I):
+            n = PERK_NAME.get(e.lower())
+            if n and n not in perks:
+                perks.append(n)
+        xp = sum(int(x) for x in re.findall(r"RewardXP\s+(\d+)", src, re.I))
+        items = []
+        for e, n in re.findall(r"additem\s+(\w+)\s+(\d+)", src, re.I):
+            name = game.full.get(by_edid.get(e.lower()))
+            if name:
+                items.append("%s%s" % (name, " x" + n if int(n) > 1 else ""))
+        key = c["edid"].lower()
+        locked = bool(flags & 1)
+        CHALLENGES.append(dict(id="chal:%08X" % gid, gid=gid, edid=c["edid"], name=c["full"], desc=c["desc"], count=thr,
+                               kind=CHAL_TYPE[typ] if typ < len(CHAL_TYPE) else "", repeats=bool(flags & 2), perks=perks, xp=xp,
+                               items=items, after=unlocked_by.get(key, []) if locked else [],
+                               scripted=locked and not unlocked_by.get(key) and elsewhere.get(key, 0) > 0,
+                               never=locked and not unlocked_by.get(key) and not elsewhere.get(key)))
 
 
 def plural(n, word):
@@ -93,7 +214,7 @@ def speaker_name(game, where, a, depth=0):
 
 
 def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_row, unique_ids):
-    bases, refs, infos, npc_aidt = scan(data_dir, present, fields)
+    bases, refs, infos, npc_aidt, quests, cells = scan(data_dir, present, fields)
     out = []
 
     def place_of(rid):
@@ -183,6 +304,47 @@ def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_ro
     grouped("water", water, lambda p: "Water", lambda c: ", ".join("%d %s%s" % (v, k, "s" if v > 1 else "") for k, v in c.most_common()),
             ["a30"])
 
+    # Safe storage: one row per home. Homes come from HOMES, from cells a plugin gives to the player
+    # (mod homes), and from containers owned by the player. Respawning containers get a warning instead.
+    home_cell = {c: HOMES[game.edid.get(c, "")] for c in game.cell if game.edid.get(c, "") in HOMES}
+    for c, owner in cells.items():
+        if (owner == PLAYER_FACTION or "playerhome" in game.edid.get(c, "").lower()) and c not in home_cell:
+            home_cell[c] = "Player home"
+    store = {}  # home key -> dict(note, kinds, respawning count, first safe container)
+    for rid, r in refs.items():
+        b = bases.get(r["base"])
+        if not b or b["type"] != "CONT" or r["disabled"]:
+            continue
+        if r["edid"] in HOME_REFS:
+            key = note = HOME_REFS[r["edid"]]
+        elif r["cell"] in home_cell:
+            key, note = r["cell"], home_cell[r["cell"]]
+        elif r["owner"] == PLAYER_FACTION:
+            key, note = r["cell"], "Containers owned by you"
+        else:
+            continue
+        e = store.setdefault(key, dict(note=note, kinds=Counter(), resp=0, first=None))
+        if b["respawns"]:
+            e["resp"] += "vendor" not in b["full"].lower()  # a merchant's hidden stock box is not yours to open
+        else:
+            e["kinds"][b["full"] or "Container"] += 1
+            e["first"] = e["first"] or rid
+    for e in store.values():
+        pl = e["first"] and place_of(e["first"])
+        if not pl:
+            continue
+        (m, x, y), place = pl
+        kinds, resp = e["kinds"], e["resp"]
+        what = ", ".join("%s%s" % (k, " x%d" % v if v > 1 else "") for k, v in kinds.most_common(8))
+        warn = "; %s restock%s, so keep nothing in %s" % (plural(resp, "vendor or respawning box"), "s" if resp == 1 else "",
+                                                          "it" if resp == 1 else "them") if resp else ""
+        name, _, how = e["note"].partition(": ")  # "Home name: how you get in"
+        if not how:
+            name, how = place, e["note"]
+        how = how[0].upper() + how[1:]
+        out.append([m, "storage", name, x, y, place, "store:%08X" % e["first"],
+                    "%s. %s: %s%s" % (how, plural(sum(kinds.values()), "safe container"), what, warn), []])
+
     # Locks on doors and containers, and terminals to hack: one row per place, counts by level.
     locks, terms = [], []
     for rid, r in refs.items():
@@ -224,4 +386,34 @@ def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_ro
         if spot:
             out.append([spot[0], "pickpocket", game.full[base], spot[1], spot[2], where.place_name(rid), "pp:%08X" % rid,
                         "Carries " + ", ".join(loot[:6]) + (" and more" if len(loot) > 6 else ""), ["a20"]])
+
+    # Every quest with a name and an objective. Its marker sits at the first objective with a
+    # target on a map, usually the quest giver; each objective keeps the places it points to.
+    challenges(game)
+    QUESTS.clear()
+    for qid, q in quests.items():
+        objs = sorted((o for o in q["objs"] if o["text"]), key=lambda o: o["i"])
+        if not q["full"] or not objs or HIDDEN_QUEST.search(q["full"]) or q["edid"] in HIDDEN_EDID:
+            continue
+        start, out_objs = None, []
+        for o in objs:
+            places = []
+            for rid in o["targets"]:
+                if rid not in refs:
+                    continue
+                pl = place_of(rid)
+                if not pl:
+                    continue
+                if start is None:
+                    start = pl
+                if pl[1] not in places:
+                    places.append(pl[1])
+            out_objs.append([o["text"], places])
+        QUESTS.append(dict(id="quest:%08X" % qid, gid=qid, name=q["full"], edid=q["edid"], main=bool(MAIN_EDID.match(q["edid"])),
+                           objs=out_objs, start=start and [start[0][0], start[1]]))
+        if start:
+            (m, x, y), place = start
+            out.append([m, "questlog", q["full"], x, y, place, "quest:%08X" % qid,
+                        "%s; %d objective%s" % ("Main quest" if MAIN_EDID.match(q["edid"]) else "Side quest", len(out_objs),
+                                               "s" if len(out_objs) != 1 else ""), []])
     return out

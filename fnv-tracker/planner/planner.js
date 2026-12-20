@@ -20,6 +20,9 @@
 //   spell type 4 without the conditions flag). Hardcore needs, radiation, crippled limbs,
 //   withdrawal, chems, alcohol and worn items change current SPECIAL only: they move dialogue
 //   checks, never perk requirements or skill points.
+// - Old World Blues gives Spineless (+1 Strength); the Sink Auto-Doc swaps it for Reinforced
+//   Spine (+2). Both abilities carry a condition (HasPerk on their own perk), so their Strength is
+//   current, not permanent: it counts for dialogue checks, like worn gear, never for perks.
 // - Skill magazines add +10 to a skill for 60 s, +20 with Comprehension, 180 s with Retention
 //   (the magazine records). Dialogue skill checks read the current skill, so they count there.
 (() => {
@@ -42,6 +45,22 @@
   const GOV = Object.fromEntries(B.skills.map(s => [s.name, s.gov]));
   const SHORT = Object.fromEntries(SKILLS.map(s => [s, { "Energy Weapons": "Energy", "Melee Weapons": "Melee", "Explosives": "Explos." }[s] || s]));
   const PERKS = B.perks.filter(p => p.kind === "level").sort((a, b) => a.name.localeCompare(b.name));
+  // Perk categories, picked by hand from each perk's effect: what it mostly does for you.
+  // Damage: damage, accuracy, criticals, combat AP. Survival: HP, DT, healing, radiation,
+  // addiction, limbs. Utility: loot, carry weight, map, stealth, locks and hacking, crafting.
+  // Growth: XP, skill points, SPECIAL, tags, books. Social: dialogue perks.
+  const CAT_LIST = [["damage", "Damage"], ["survival", "Survival"], ["utility", "Utility"], ["growth", "Growth"], ["social", "Social"]];
+  const CAT_OF = {};
+  for (const [k, names] of Object.entries({
+    damage: ["Heave, Ho!", "Hunter", "Rapid Reload", "Entomologist", "Run 'n Gun", "Bloody Mess", "Demolition Expert", "Gunslinger", "Shotgun Surgeon", "The Professional", "Commando", "Cowboy", "Quick Draw", "Super Slam!", "Finesse", "Math Wrath", "Miss Fortune", "Mister Sandman", "Mysterious Stranger", "Plasma Spaz", "Piercing Strike", "Pyromaniac", "Robotics Expert", "Sniper", "Splash Damage", "Unstoppable Force", "Center of Mass", "Purifier", "Action Boy/Action Girl", "Better Criticals", "Meltdown", "Weapon Handling", "Concentrated Fire", "Paralyzing Palm", "Grim Reaper's Sprint", "Ninja", "Laser Commander", "Slayer", "Nerves of Steel", "Light Touch", "And Stay Back", "Hobbler", "Grunt", "Sneering Imperialist", "Fight the Power!", "Eye for Eye", "Atomic!", "Implant GRX", "Certified Tech", "Ain't Like That Now", "Just Lucky I'm Alive"],
+    survival: ["Cannibal", "Rad Child", "Ferocious Loyalty", "Lead Belly", "Toughness", "Rad Resistance", "Stonewall", "Animal Friend", "Nerd Rage!", "Fast Metabolism", "Ghastly Scavenger", "Hit the Deck", "Life Giver", "Adamantium Skeleton", "Chemist", "Light Step", "Chem Resistant", "Solar Powered", "Rad Absorption", "In Shining Armor", "Old World Gourmet", "Tribal Wisdom", "Them's Good Eatin'", "Irradiated Beauty", "Roughin' It", "Thought You Died"],
+    utility: ["Friend of the Night", "Travel Light", "Fortune Finder", "Hand Loader", "Vigilant Recycler", "Living Anatomy", "Pack Rat", "Scrounger", "Strong Back", "Night Person", "Long Haul", "Silent Running", "Jury Rigging", "Computer Whiz", "Infiltrator", "Explorer", "Nuka Chemist", "Spray and Pray", "Junk Rounds", "Heavyweight", "Home on the Range", "Mile in Their Shoes", "Alertness", "Walker Instinct", "Tunnel Runner", "Burden to Bear", "Broad Daylight", "Mad Bomber"],
+    growth: ["Intense Training", "Retention", "Swift Learner", "Comprehension", "Educated", "Here and Now", "Tag!", "Voracious Reader", "Lessons Learned"],
+    social: ["Black Widow / Lady Killer", "Cherchez La Femme / Confirmed Bachelor", "Terrifying Presence"]
+  })) for (const n of names) CAT_OF[n] = k;
+  const catOf = name => CAT_OF[name] || "utility";
+  const catChip = name => `<span class="cat cat-${catOf(name)}">${esc(Object.fromEntries(CAT_LIST)[catOf(name)])}</span>`;
+
   const PERK = Object.fromEntries(PERKS.map(p => [p.name, p]));
   const TRAIT = Object.fromEntries((B.traits || []).map(t => [t.name, t]));
   // Implants. The New Vegas Medical Clinic sells nine, and each takes a slot: the seven SPECIAL implants
@@ -57,6 +76,22 @@
   const IMPL_BY_NAME = Object.fromEntries(IMPLANTS.map(x => [x.p.name, x.key]));
   const BOOKS = {};
   for (const b of B.books) if (GOV[b.skill]) BOOKS[b.skill] = (BOOKS[b.skill] || 0) + 1;
+  // Extra copies the Long 15 and Dry Wells mods place, from map/map-data.js: [skill, mod, place, copies].
+  // The reading pace does not count them.
+  const MOD_BOOKS = [["Barter","Dry Wells","Hunter's Lodge Basement (Dry Wells Lodge)",1],["Barter","Dry Wells","near Dry Wells Ranch House",1],["Barter","Long 15","Baker Education Center",1],["Barter","Long 15","near DRC 15, West",1],["Energy Weapons","Long 15","near Fort Westin",1],["Explosives","Long 15","Cima Cinder Mine",1],["Explosives","Long 15","near Cima Cinder Mine Camp",1],["Guns","Dry Wells","Dry Wells Administration Building (Dry Wells Ranch House)",1],["Lockpick","Dry Wells","Dan and Jan's Odds and Ends (Dry Wells Villa)",1],["Medicine","Dry Wells","Medicus Felix's Home (Dry Wells Crossroads)",1],["Melee Weapons","Long 15","Rainbow Wells Lava Tubes",1],["Repair","Long 15","Casa Stanton Worker Quarters (Hacienda Workers' Housing)",1],["Science","Dry Wells","Dry Wells Villa Suite",1],["Science","Long 15","Z-16 Intake Center (California State Route 127)",1],["Sneak","Dry Wells","Dry Wells Administration Building (Dry Wells Ranch House)",1],["Sneak","Long 15","near DRC 15, East",1],["Speech","Dry Wells","Dry Wells Bungalow (Dry Wells Crossroads)",1],["Speech","Long 15","Baker Town Hall Floor 2",2],["Speech","Long 15","Hawaiian King Motel Room 105",1],["Speech","Long 15","Hightower Mansion",1],["Survival","Dry Wells","near Dry Wells Villa",1],["Survival","Long 15","Baker Sewers Lower Level (Baker Main Street)",1],["Survival","Long 15","Cynthia's House (Baker Cemetery)",1]];
+  const DLC_NAME = { DM: "Dead Money", HH: "Honest Hearts", OWB: "Old World Blues", LR: "Lonesome Road" };
+  // The skill's book list under its chart: base game first, then each DLC, then the mod copies.
+  const openBooks = new Set();
+  function bookList(sk) {
+    const order = ["", "DM", "HH", "OWB", "LR"];
+    const own = B.books.filter(b => b.skill === sk).sort((x, y) => order.indexOf(x.dlc) - order.indexOf(y.dlc) || x.where.localeCompare(y.where));
+    const mods = MOD_BOOKS.filter(m => m[0] === sk);
+    const modN = mods.reduce((n, m) => n + m[3], 0);
+    const n = own.length;
+    const li = own.map(b => `<li><span class="bksrc">${b.dlc ? esc(DLC_NAME[b.dlc] || b.dlc) : "Base"}</span>${esc(b.where)}${b.missable ? ` <b class="bkmiss" title="${esc(String(b.missable))}">missable</b>` : ""}</li>`).join("")
+      + mods.map(m => `<li class="bkmod"><span class="bksrc">${esc(m[1])} mod</span>${esc(m[2])}${m[3] > 1 ? ` (${m[3]} copies)` : ""}</li>`).join("");
+    return `<details class="bk" data-skill="${esc(sk)}" ${openBooks.has(sk) ? "open" : ""}><summary title="+3 each, +4 each with Comprehension">${n} books: +${n * 3} (+${n * 4})${modN ? `, mods +${modN}` : ""}</summary><ul>${li}</ul></details>`;
+  }
 
   // ---------- Builds ----------
   const LS = "fnv-build-v1";
@@ -90,6 +125,7 @@
       // Assumed purchase levels: the Luck implant before the Strip casinos, the rest after the bans.
       implants: { S: 12, P: 12, E: 12, C: 12, I: 12, A: 12, L: 8 },
       divide: { ...(B.startPlan.divide || { level: 30, stat: "S" }) },
+      spine: "reinforced",
       // Assumed reading pace: the share of all skill books read by each level. Edit it to match your run.
       books: { hold: true, pace: [[6, 15], [12, 40], [18, 65], [25, 85], [30, 100]] },
       alloc: { mode: "priority", order: ["Speech", "Science", "Guns", "Lockpick", "Repair", "Medicine", "Sneak", "Barter", "Survival", "Explosives", "Energy Weapons", "Melee Weapons", "Unarmed"], targets: {} },
@@ -150,6 +186,11 @@
   // Skill points for the level-up to level L, before Educated (see the header comment).
   const ptsAt = (int, L) => { const x = Math.min(int, 10); return Math.floor(10 + x / 2) + (L % 2 === 0 && x % 2 === 1 ? 1 : 0); };
   const SPEC_LIMIT = { strength: "S", perception: "P", endurance: "E", charisma: "C", intelligence: "I", agility: "A", luck: "L" };
+  // Perk slots: every even level from 2, or every level from 2 with a "perk every level" mod
+  // (the iLevelsPerPerk game setting at 1). The build's perkEvery switch picks which.
+  const perkStep = b => (b?.perkEvery ? 1 : 2);
+  const isPerkLevel = (b, L) => L >= 2 && (L - 2) % perkStep(b) === 0;
+
   function simulate(b, pre = false) {
     const traits = (b.traits || []).map(t => TRAIT[t]).filter(Boolean);
     const cap = Math.min(b.cap || 50, ...traits.map(t => t.levelCap || 50));
@@ -236,7 +277,7 @@
         row.fixed = Object.fromEntries(SKILLS.map(s => [s, raw(s) - spent[s]]));
 
         const pick = b.picks[L];
-        if (pick && L % 2 === 0) {
+        if (pick && isPerkLevel(b, L)) {
           const p = PERK[pick.perk];
           row.pick = pick;
           if (!p) row.unmet.push("not a level-up perk");
@@ -299,6 +340,8 @@
       }
       row.sp = { ...sp };
       row.skills = Object.fromEntries(SKILLS.map(s => [s, val(s)]));
+      // The part of each skill that is not skill books: base, tags, traits and spent points.
+      row.points = Object.fromEntries(SKILLS.map(s => [s, Math.min(row.skills[s], Math.max(0, raw(s) - bookPts[s]))]));
       row.total = SKILLS.reduce((n, s) => n + row.skills[s], 0);
       row.done = SKILLS.filter(s => row.skills[s] >= 100).length;
       rows.push(row);
@@ -307,7 +350,7 @@
     const last = rows[rows.length - 1];
     const over = SKILLS.reduce((n, s) => n + Math.max(0, raw(s) - 100), 0);
     const allAt = rows.find(r => r.done === SKILLS.length)?.L || null;
-    const perkLevels = rows.filter(r => r.L % 2 === 0 && r.L >= 2).map(r => r.L);
+    const perkLevels = rows.filter(r => isPerkLevel(b, r.L)).map(r => r.L);
     const free = perkLevels.filter(l => !b.picks[l]);
     const checks = (B.checks || []).filter(c => (KEYS.includes(c.stat) ? last.sp[c.stat] : last.skills[c.stat]) >= c.value).length;
     // With boosts: worn gear plus the strongest chem for SPECIAL checks, a skill magazine for skill checks.
@@ -333,7 +376,7 @@
     const R = {}, out = [];
     for (const L of Object.keys(picks).map(Number).sort((x, y) => x - y)) {
       const p = PERK[picks[L]?.perk], r = at[L];
-      if (!p || !r?.fixed || L % 2) continue;
+      if (!p || !r?.fixed || L < 2) continue;
       let any = false;
       for (const [k, n] of Object.entries(p.req?.skills || {})) if (k in r.fixed) { R[k] = Math.max(R[k] || 0, n - r.fixed[k]); any = true; }
       if (any) out.push({ L, R: { ...R } });
@@ -362,14 +405,21 @@
   // One line per shown build, colors from the validated categorical slots 1-3.
   const COLOR = i => `var(--s${i + 1})`;
   let hoverL = null;
-  function lineChart({ w, h, cap, yMax, yTicks, series, pad = { l: 34, r: 10, t: 10, b: 20 }, labelEnds = false, mini = false }) {
+  // bands: [{ lo, hi, fill, opacity }] areas drawn under the lines; hlines: [{ v, cls }] across the plot.
+  function lineChart({ w, h, cap, yMax, yTicks, series, pad = { l: 34, r: 10, t: 10, b: 20 }, labelEnds = false, mini = false, bands = [], hlines = [], defs = "" }) {
     const X = L => pad.l + (w - pad.l - pad.r) * (L - 1) / Math.max(1, cap - 1);
     const Y = v => pad.t + (h - pad.t - pad.b) * (1 - v / yMax);
-    let g = "";
+    let g = defs ? `<defs>${defs}</defs>` : "";
+    for (const b of bands) {
+      const top = b.hi.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`);
+      const bot = b.lo.map((v, i) => `${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).reverse();
+      g += `<polygon class="band" points="${[...top, ...bot].join(" ")}" fill="${b.fill}" fill-opacity="${b.opacity ?? 1}"/>`;
+    }
     for (const t of yTicks) g += `<line class="grid" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(t)}" y2="${Y(t)}"/><text class="tick" x="${pad.l - 4}" y="${Y(t) + 3}" text-anchor="end">${t}</text>`;
     const xt = mini ? [1, cap] : [1, 10, 20, 30, 40, 50].filter(x => x <= cap);
     for (const t of xt) g += `<text class="tick" x="${X(t)}" y="${h - 4}" text-anchor="middle">${t}</text>`;
     g += `<line class="axis" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    for (const l of hlines) g += `<line class="${l.cls || "ceil"}" x1="${pad.l}" x2="${w - pad.r}" y1="${Y(l.v)}" y2="${Y(l.v)}"/>`;
     for (const s of series) {
       const d = s.values.map((v, i) => `${i ? "L" : "M"}${X(i + 1).toFixed(1)},${Y(v).toFixed(1)}`).join("");
       g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -391,12 +441,23 @@
     const main = lineChart({ w: 860, h: 250, cap, yMax: 1300, yTicks: [0, 325, 650, 975, 1300], series, pad: { l: 40, r: 12, t: 12, b: 20 } });
     $("#chartTotal").innerHTML = main.svg;
     // Small multiples: one panel per skill, 0 to 100, the same builds in the same colors.
+    // Under the active build's line, two bands split the skill: points (base, tags, traits and spent
+    // points) filled, and skill books hatched above them. The dashed line is 100 less every book's
+    // value: spend points up to it, and the books carry the skill the rest of the way.
+    const A = sims[0], ac = COLOR(st.colors[A.b.id]);
+    const per = Object.values(A.b.picks || {}).some(p => p?.perk === "Comprehension") ? 4 : 3;
     $("#chartSkills").innerHTML = SKILLS.map(sk => {
       const ss = sims.map(s => ({ color: COLOR(st.colors[s.b.id]), values: pad(s.rows.map(r => r.skills[sk])) }));
+      const pts = pad(A.rows.map(r => r.points[sk])), tot = pad(A.rows.map(r => r.skills[sk]));
+      const ceil = 100 - (BOOKS[sk] || 0) * per;
+      const pid = "bk-" + sk.replace(/\W/g, "");
+      const defs = `<pattern id="${pid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${ac}" fill-opacity=".12"/><line x1="0" y1="0" x2="0" y2="5" stroke="${ac}" stroke-width="2" stroke-opacity=".75"/></pattern>`;
+      const bands = [{ lo: pts.map(() => 0), hi: pts, fill: ac, opacity: .28 }, { lo: pts, hi: tot, fill: `url(#${pid})` }];
       // One "100 at" number per build, each keyed by its line color.
       const hits = sims.map(s => `<span class="hit"><i style="background:${COLOR(st.colors[s.b.id])}"></i>${s.rows.find(r => r.skills[sk] >= 100)?.L ?? "-"}</span>`).join("");
       return `<figure class="mini" data-skill="${esc(sk)}"><figcaption><b title="${esc(sk)}">${esc(SHORT[sk])}</b> <span title="Level it reaches 100, per build">100 at ${hits}</span></figcaption>
-        ${lineChart({ w: 220, h: 96, cap, yMax: 100, yTicks: [0, 100], series: ss, pad: { l: 24, r: 6, t: 6, b: 16 }, mini: true }).svg}</figure>`;
+        ${lineChart({ w: 220, h: 96, cap, yMax: 100, yTicks: [0, 100], series: ss, pad: { l: 24, r: 6, t: 6, b: 16 }, mini: true, bands, defs, hlines: [{ v: ceil }] }).svg}
+        <div class="ceilnote" title="${esc(`${BOOKS[sk] || 0} books at +${per} each make ${(BOOKS[sk] || 0) * per} points. Mod copies are not counted.`)}">Points to <b>${ceil}</b>, then ${BOOKS[sk] || 0} books (+${(BOOKS[sk] || 0) * per})</div>${bookList(sk)}</figure>`;
     }).join("");
     $("#legend").innerHTML = sims.map(s => `<span class="key"><i style="background:${COLOR(st.colors[s.b.id])}"></i><b>${esc(s.b.name)}</b>
       ${s.allAt ? `all 100 at level ${s.allAt}` : `${1300 - s.last.total} points short at level ${s.cap}`}</span>`).join("");
@@ -427,7 +488,7 @@
       const r = s.rows[Math.min(L, s.rows.length) - 1];
       const line = document.createElement("div"); line.className = "tr";
       const key = document.createElement("i"); key.style.background = COLOR(st.colors[s.b.id]);
-      const v = document.createElement("b"); v.textContent = skill ? r.skills[skill] : `${r.total} / 1300`;
+      const v = document.createElement("b"); v.textContent = skill ? `${r.skills[skill]} (${r.points[skill]} points, ${r.skills[skill] - r.points[skill]} books)` : `${r.total} / 1300`;
       const n = document.createElement("span"); n.textContent = s.b.name;
       line.append(key, v, n);
       tip.append(line);
@@ -483,8 +544,10 @@
           <button data-act="sp" data-k="${k}" data-d="1" ${b.special[k] >= 10 || used >= 40 ? "disabled" : ""}>+</button></label>`).join("")}</div>
         <div class="row2"><label>Trait 1 <select data-act="trait" data-i="0">${traitOpts(b.traits[0])}</select></label>
           <label>Trait 2 <select data-act="trait" data-i="1">${traitOpts(b.traits[1])}</select></label>
-          <label>Level cap <select data-act="cap">${[30, 35, 40, 45, 50].map(c => `<option ${c === b.cap ? "selected" : ""}>${c}</option>`).join("")}</select></label></div>
-        <div class="note">${b.traits.filter(Boolean).map(t => `${esc(t)}: ${esc(TRAIT[t]?.effect)}`).join(" ") || "No traits."} The cap is 30 plus 5 per story DLC.</div>
+          <label>Level cap <select data-act="cap">${[30, 35, 40, 45, 50].map(c => `<option ${c === b.cap ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+          <label title="For a mod that sets the iLevelsPerPerk game setting to 1"><input type="checkbox" data-act="perkEvery" ${b.perkEvery ? "checked" : ""}> Perk every level</label></div>
+        <div class="note">${b.traits.filter(Boolean).map(t => `${esc(t)}: ${esc(TRAIT[t]?.effect)}`).join(" ") || "No traits."} The cap is 30 plus 5 per story DLC.
+          ${b.perkEvery ? "Perk every level: a slot at every level from 2, as with a mod that sets iLevelsPerPerk to 1. Turning it off drops the picks on odd levels." : "A perk comes every even level, as in the vanilla game."}</div>
         <div class="row2"><label title="Old World Blues glitch"><input type="checkbox" data-act="skilledOn" ${b.skilled?.on ? "checked" : ""}> Skilled stacking glitch</label>
           ${b.skilled?.on ? (() => { const e = Number(b.skilled.early ?? 2), n = Number(b.skilled.n ?? 1); return `<label>picks at level 1 <select data-act="skilledE">${[0, 1, 2].map(v => `<option value="${v}" ${v === e ? "selected" : ""}>${["none", "creation", "creation + Doc Mitchell"][v]}</option>`).join("")}</select></label>
           <label>Sink psych evals <input type="number" min="0" max="20" data-act="skilledN" value="${n}"></label>
@@ -494,6 +557,10 @@
           Pick it at creation, again in Doc Mitchell's Rebuild Character menu before you leave his house, and again on each psych eval at the Big MT Sink Auto-Doc. Then pick your real traits last; dropping Skilled also drops its -10% XP.
           YUP (Yukichigai Unofficial Patch), in the Viva New Vegas bug-fix list, fixes it, according to the Fallout Wiki. The wiki counts three picks; the vanilla files put no limit on psych evals.</div>
         <div class="row2">${[0, 1, 2].map(i => `<label>Tag ${i + 1} <select data-act="tag" data-i="${i}">${skillOpts(b.tags[i])}</select></label>`).join("")}</div>
+      </section>
+      <section><h3>Old World Blues <small>${esc(spineOf(b).name)}${spineOf(b).n ? ` +${spineOf(b).n} Strength for checks` : ""}</small></h3>
+        <div class="row2"><label>Spine <select data-act="spine">${Object.entries(SPINE).map(([v, x]) => `<option value="${v}" ${spineOf(b) === x ? "selected" : ""}>${esc(x.name)}${x.n ? ` (+${x.n} Strength)` : ""}</option>`).join("")}</select></label></div>
+        <div class="note">Old World Blues gives Spineless; the Sink Auto-Doc swaps it for Reinforced Spine. Their Strength counts for dialogue checks, as worn gear does, but not for perk requirements: the game applies it only while you have the perk, so it never becomes permanent SPECIAL.</div>
       </section>
       <section><h3>Lonesome Road <small>implants: ${s.implants} of ${s.implantLimit} slots; pick them in the Implants section</small></h3>
         <div class="row2"><label><input type="checkbox" data-act="divide" ${b.divide ? "checked" : ""}> Divide Survivor</label>
@@ -543,12 +610,22 @@
     return { items, worn, clash };
   }
   const bestChem = k => CHEMS.map(i => ({ i, m: chemMag(i, k) })).sort((a, b) => b.m - a.m)[0];
-  // Boost per stat for dialogue checks: your loadout plus the strongest chem. Without item data,
-  // the summary table in build-data.js stands in.
+  // The Old World Blues spine: an always-on Strength bonus for checks only (see the notes at the top).
+  // A build without the setting gets Spineless, which the DLC gives everyone.
+  const SPINE = { none: { n: 0, name: "no spine perk" }, spineless: { n: 1, name: "Spineless" }, reinforced: { n: 2, name: "Reinforced Spine" } };
+  const spineOf = b => SPINE[b?.spine] || SPINE.spineless;
+  // Boost per stat for dialogue checks: your loadout plus the strongest chem, and the spine for
+  // Strength. Without item data, the summary table in build-data.js stands in for gear and chems.
   function boostFor(b, k) {
-    if (!ITEMS.length) return { worn: BOOST[k]?.worn || 0, temp: BOOST[k]?.temp || 0, wornWhat: BOOST[k]?.wornWhat || "", tempWhat: BOOST[k]?.tempWhat || "" };
-    const lo = loadout(b), c = bestChem(k);
-    return { worn: lo.worn[k], temp: c?.m || 0, wornWhat: lo.worn[k] ? "your gear" : "no gear in your loadout", tempWhat: c ? c.i.name : "no chem" };
+    let r;
+    if (!ITEMS.length) r = { worn: BOOST[k]?.worn || 0, temp: BOOST[k]?.temp || 0, wornWhat: BOOST[k]?.wornWhat || "", tempWhat: BOOST[k]?.tempWhat || "" };
+    else {
+      const lo = loadout(b), c = bestChem(k);
+      r = { worn: lo.worn[k], temp: c?.m || 0, wornWhat: lo.worn[k] ? "your gear" : "no gear in your loadout", tempWhat: c ? c.i.name : "no chem" };
+    }
+    const sp = spineOf(b);
+    if (k === "S" && sp.n) { r.worn += sp.n; r.wornWhat = `${r.wornWhat}, ${sp.name} +${sp.n}`; }
+    return r;
   }
   const itemIcon = i => i.icon ? `<img class="picon" src="../items/${esc(i.icon)}" width="32" height="32" alt="" loading="lazy" onerror="this.remove()">` : "";
   const whereShort = w => [w?.places?.[0], w?.carriers?.length ? "carried by " + w.carriers[0] : "", w?.vendors?.length ? "sold by " + w.vendors[0] : "", w?.leveled ? "random loot" : ""].filter(Boolean).slice(0, 2).join("; ");
@@ -640,7 +717,7 @@
     const stats = KEYS.flatMap(k => Array(plan.bestDef[k]).fill(k));
     const itLevels = Object.keys(b.picks).filter(l => b.picks[l]?.perk === "Intense Training").map(Number).sort((x, y) => x - y);
     itLevels.forEach((l, i) => { if (i < stats.length) b.picks[l] = { perk: "Intense Training", stat: stats[i] }; else delete b.picks[l]; });
-    for (let i = itLevels.length, l = 2; i < stats.length && l <= 50; l += 2) if (!b.picks[l]) { b.picks[l] = { perk: "Intense Training", stat: stats[i] }; i++; }
+    for (let i = itLevels.length, l = 2; i < stats.length && l <= 50; l += perkStep(b)) if (!b.picks[l]) { b.picks[l] = { perk: "Intense Training", stat: stats[i] }; i++; }
   }
   function needsAt(k, v) {
     const perks = PERKS.filter(p => p.req?.special?.[k] === v).map(p => ({ kind: "perk", name: p.name, level: p.level }));
@@ -745,22 +822,28 @@
       ${sink.length ? `<h3 class="subh">Old World Blues implants</h3><div class="perkgrid">${sink.map(card).join("")}</div>` : ""}`;
   }
 
+  // A perk is new at slot L when its level requirement falls after the previous slot and by L.
+  // Only the level counts: SPECIAL and skill requirements do not make a perk "new".
+  const newAt = (p, L, b) => (p.level || 1) > 1 && p.level <= L && p.level > L - perkStep(b);
+  const newCount = (L, b) => { const hid = new Set(st.hidden || []); return PERKS.filter(p => newAt(p, L, b) && !hid.has(p.name)).length; };
+
   // Your perks: every perk slot in order, with art, description and any unmet requirement.
   function renderPerkGrid(s) {
     const b = s.b;
-    const slots = s.rows.filter(r => r.L >= 2 && r.L % 2 === 0);
+    const slots = s.rows.filter(r => isPerkLevel(b, r.L));
     const taken = slots.filter(r => b.picks[r.L]).length;
     const it = slots.filter(r => b.picks[r.L]?.perk === "Intense Training").length;
     $("#perkSum").textContent = `${taken} of ${slots.length} slots taken, ${it} on Intense Training; click a slot to pick its perk`;
     $("#perkGrid").innerHTML = slots.map(r => {
       const pk = b.picks[r.L];
-      if (!pk) return `<div class="pcard free"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog"><div></div><div><h4>Level ${r.L} <small>free slot: choose a perk</small></h4></div></button></div>`;
+      const nc = newCount(r.L, b), newTag = nc ? `<span class="newc" title="Perks whose level requirement is first met at this slot">${nc} new</span>` : "";
+      if (!pk) return `<div class="pcard free"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog"><div></div><div><h4>Level ${r.L} <small>free slot: choose a perk</small>${newTag}</h4></div></button></div>`;
       // Intense Training and Tag! need a stat or skill; their selects sit outside the button.
       let extra = "";
       if (pk.perk === "Intense Training") extra = `<label>Stat <select data-act="pickStat" data-l="${r.L}"><option value="">choose</option>${KEYS.map(k => `<option value="${k}" ${k === pk.stat ? "selected" : ""}>${esc(SNAME[k])}</option>`).join("")}</select></label>`;
       if (pk.perk === "Tag!") extra = `<label>Skill <select data-act="pickSkill" data-l="${r.L}"><option value="">choose</option>${SKILLS.map(k => `<option ${k === pk.skill ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`;
-      return `<div class="pcard ${r.unmet.length ? "bad" : ""}"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog" aria-label="Level ${r.L}: ${esc(pk.perk)}. Change perk">${picon(pk.perk, 48) || "<div></div>"}<div>
-        <h4>${esc(pk.perk)} <small>level ${r.L}</small></h4><p>${esc(pdesc(pk.perk))}</p>
+      return `<div class="pcard catbar cat-${catOf(pk.perk)} ${r.unmet.length ? "bad" : ""}"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog" aria-label="Level ${r.L}: ${esc(pk.perk)}. Change perk">${picon(pk.perk, 48) || "<div></div>"}<div>
+        <h4>${esc(pk.perk)} ${catChip(pk.perk)} <small>level ${r.L}</small>${newTag}</h4><p>${esc(pdesc(pk.perk))}</p>
         ${r.unmet.length ? `<p class="bad">! ${esc(r.unmet.join(", "))}</p>` : ""}</div></button>
         ${extra ? `<div class="pextra">${extra}</div>` : ""}</div>`;
     }).join("");
@@ -777,8 +860,9 @@
   const SHAPERS = new Set(["Intense Training", "Tag!", "Educated", "Comprehension"]);
   // Could some allocation of skill points meet this perk's skill requirements at level L, while
   // every other pick keeps meeting its own? Returns the extra points each short skill needs.
-  function shiftFit(s, p, L) {
+  function shiftFit(s, p, L, from = null) {
     const b = s.b, picks = { ...b.picks, [L]: { perk: p.name } };
+    if (from !== null) delete picks[from];
     const rows = SHAPERS.has(p.name) || SHAPERS.has(b.picks[L]?.perk) ? simulate({ ...b, picks }, true).rows : s.preRows;
     return reqFeasible(picks, rows).ok;
   }
@@ -789,12 +873,20 @@
     const lim = mx && SPEC_LIMIT[mx[1].toLowerCase()];
     const lvlMax = mx && mx[1].toLowerCase() === "level" ? Number(mx[2]) : Infinity;
     for (const r of s.rows) {
-      if (r.L < from || r.L % 2 || r.L < (p.level || 1) || r.L >= lvlMax) continue;
+      if (r.L < from || !isPerkLevel(s.b, r.L) || r.L < (p.level || 1) || r.L >= lvlMax) continue;
       if (!Object.entries(p.req?.special || {}).every(([k, n]) => r.spPre[k] >= n)) continue;
       if (lim && r.spPre[lim] >= Number(mx[2])) continue;
       if (shiftFit(s, p, r.L)) return r.L;
     }
     return null;
+  }
+  // Taking a perk at L when all its ranks already sit in other slots moves the latest later rank
+  // here, so a perk only ever moves earlier. With every rank at earlier levels it cannot move.
+  function moveFrom(b, name, L) {
+    const max = PERK[name]?.ranks || 1;
+    const lv = Object.keys(b.picks).map(Number).filter(l => l !== L && b.picks[l]?.perk === name).sort((x, y) => x - y);
+    const later = lv.filter(l => l > L);
+    return lv.length >= max && later.length ? later[later.length - 1] : null;
   }
   function pickOptions(s, L, skip = new Set()) {
     const r = s.rows.find(x => x.L === L), b = s.b;
@@ -814,17 +906,20 @@
       if (lim) chip(r.spPre[lim] < Number(mx[2]), p.req.other);
       else if (mx && mx[1].toLowerCase() === "level") chip(L < Number(mx[2]), p.req.other);
       else if (p.req?.other) chips.push(`<span class="req txt">${esc(p.req.other)}</span>`);
-      const max = p.ranks || 1, lv = others[p.name] || [], had = lv.filter(x => x < L).length, after = lv.filter(x => x > L);
-      // Every rank already sits in other slots: say where, rather than what it "needs".
-      const full = lv.length >= max ? (max === 1 ? `already taken at level ${lv[0]}` : `all ${max} ranks already taken, at levels ${lv.join(", ")}`) : "";
+      const max = p.ranks || 1, from = moveFrom(b, p.name, L);
+      // Every rank already sits in other slots: picking it here moves the latest later rank (from).
+      // When every rank sits earlier, there is nothing to move: say where they are instead.
+      const lv = (others[p.name] || []).filter(x => x !== from), had = lv.filter(x => x < L).length, after = lv.filter(x => x > L);
+      const full = from === null && lv.length >= max
+        ? (max === 1 ? `already taken at level ${lv[0]}` : `all ${max} ranks already taken, at levels ${lv.join(", ")}`) : "";
       if (full) miss.push(full);
       // Only skills stand in the way: test whether a different allocation gets there.
       const onlySkills = short.length > 0 && miss.length === short.length;
-      const shift = onlySkills && shiftFit(s, p, L) ? short : null;
+      const shift = onlySkills && shiftFit(s, p, L, from) ? short : null;
       const at = miss.length ? readyAt(s, p) : L;
       // For the rest, the earliest level moving points would open it, when that beats this build.
-      const movedAt = !shift && miss.length && had + after.length < max && Object.keys(p.req?.skills || {}).length ? shiftAt(s, p, L + 2) : null;
-      return { p, chips, miss, had, after, max, full, at, shift, movedAt: movedAt && (at === null || movedAt < at) ? movedAt : null };
+      const movedAt = !shift && !full && miss.length && Object.keys(p.req?.skills || {}).length ? shiftAt(s, p, L + perkStep(b)) : null;
+      return { p, chips, miss, had, after, max, from, full, at, shift, movedAt: movedAt && (at === null || movedAt < at) ? movedAt : null };
     });
   }
   function renderPicker(s) {
@@ -835,10 +930,14 @@
     // Hidden perks stay out of every list, except the slot's current pick.
     const hidden = new Set((st.hidden || []).filter(n => PERK[n] && n !== cur));
     const match = p => !q || [p.name, pdesc(p.name), p.effect, p.note].join(" ").toLowerCase().includes(q);
-    let opts = pickOptions(s, L, hidden).filter(o => match(o.p));
+    const cats = new Set(st.ppCat || []);
+    $("#ppCats").innerHTML = CAT_LIST.map(([k, label]) => `<button class="btn catbtn cat-${k}" data-act="ppCat" data-cat="${k}" aria-pressed="${cats.has(k)}">${esc(label)}</button>`).join("")
+      + (cats.size ? `<button class="btn" data-act="ppCatAll">All categories</button>` : "");
+    let opts = pickOptions(s, L, hidden).filter(o => match(o.p) && (!cats.size || cats.has(catOf(o.p.name))));
     const can = opts.filter(o => !o.miss.length), moved = opts.filter(o => o.shift), cannot = opts.filter(o => o.miss.length && !o.shift)
       .sort((a, b) => (a.full ? 999 : a.movedAt ?? a.at ?? 99) - (b.full ? 999 : b.movedAt ?? b.at ?? 99) || a.p.name.localeCompare(b.p.name));
-    $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take, ${moved.length} more by moving skill points` + (hidden.size ? `, ${hidden.size} hidden` : "");
+    const fresh = opts.filter(o => newAt(o.p, L, s.b)).length;
+    $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take, ${moved.length} more by moving skill points` + (fresh ? `, ${fresh} new at this level` : "") + (hidden.size ? `, ${hidden.size} hidden` : "");
     const card = o => `<div class="poptw">${optButton(o)}${o.p.name === cur ? "" : `<button class="btn phide" data-act="ppHide" data-perk="${esc(o.p.name)}" title="Hide ${esc(o.p.name)} from the picker for every build" aria-label="Hide ${esc(o.p.name)}">Hide</button>`}</div>`;
     const hiddenList = [...hidden].filter(n => match(PERK[n])).sort();
     const hiddenBlock = hidden.size ? `<details class="pphidden" ${ppHidOpen ? "open" : ""}><summary>Hidden perks (${hidden.size}${q ? `, ${hiddenList.length} match the search` : ""})</summary>
@@ -854,12 +953,13 @@
         : o.full ? `<span class="bad">${esc(o.full)}</span>`
         : no ? `<span class="bad">needs ${esc(o.miss.join(", "))}${o.at ? `; this build meets it at level ${o.at}` : "; this build never meets it"}</span>`
           + (o.movedAt ? ` <span class="warnt">moving skill points opens it at level ${o.movedAt}</span>` : "") : "";
-      return `<button class="popt ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""}" data-act="choose" data-perk="${esc(o.p.name)}">
+      const isNew = newAt(o.p, L, s.b);
+      return `<button class="popt catbar cat-${catOf(o.p.name)} ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""} ${isNew ? "newlvl" : ""}" data-act="choose" data-perk="${esc(o.p.name)}">
         ${picon(o.p.name, 48) || `<div class="noicon"></div>`}<div style="min-width:0">
-        <div class="ptitle">${esc(o.p.name)} <small>${[o.p.name === cur ? "current pick" : "", rank, o.p.dlc].filter(Boolean).map(esc).join(" - ")}</small></div>
+        <div class="ptitle">${esc(o.p.name)} ${catChip(o.p.name)}${isNew ? ` <span class="newc">New at level ${o.p.level}</span>` : ""} <small>${[o.p.name === cur ? "current pick" : "", rank, o.p.dlc].filter(Boolean).map(esc).join(" - ")}</small></div>
         ${info.desc ? `<p class="desc">${esc(info.desc)}</p>` : ""}
         ${o.p.effect && o.p.effect !== info.desc ? `<p class="eff"><b>Effect:</b> ${esc(o.p.effect)}</p>` : ""}
-        <div class="reqs">${o.chips.join("") || `<span class="muted">No requirements</span>`} ${why}</div></div></button>`;
+        <div class="reqs">${o.chips.join("") || `<span class="muted">No requirements</span>`} ${why}${o.from !== null && o.p.name !== cur ? ` <span class="warnt">moves here from level ${o.from}</span>` : ""}</div></div></button>`;
     };
     $("#ppBody").innerHTML =
       (cur ? `<div><button class="btn" data-act="choose" data-perk="">Clear this slot</button></div>` : "") +
@@ -989,7 +1089,7 @@
     let prev = null;
     const body = s.rows.map(r => {
       let perk = "";
-      if (r.L >= 2 && r.L % 2 === 0) {
+      if (isPerkLevel(b, r.L)) {
         // Read-only: Your perks picks them. The cell names the perk, and its stat or skill.
         const pick = b.picks[r.L] || {};
         const sub = pick.perk === "Intense Training" && pick.stat ? ` (${SNAME[pick.stat]})` : pick.perk === "Tag!" && pick.skill ? ` (${pick.skill})` : "";
@@ -1011,6 +1111,111 @@
       : `<span class="good">No problems: every perk's requirements are met when you take it.</span>`;
   }
 
+  // ---------- Your game ----------
+  // live/fnv_live.py writes ../live/live-data.js (window.FNV_LIVE) from the newest save, and this
+  // page reloads it every few seconds. The save keeps skill book points (with the Skilled
+  // trait's +5) apart from level-up points, so points = total less book points. The stop line moves as you read: 100 less the books read and the books left.
+  const EDID_NAME = Object.fromEntries(Object.entries(INFO).map(([n, i]) => [String(i.edid || "").toLowerCase(), n]));
+  const ago = iso => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); return s < 90 ? `${Math.round(s)} s ago` : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
+  let liveStamp = null;
+  function pollLive() {
+    const s = document.createElement("script");
+    s.src = "../live/live-data.js?t=" + Date.now();
+    s.onload = () => {
+      s.remove();
+      const v = window.FNV_LIVE;
+      if (v && v.updated !== liveStamp) { liveStamp = v.updated; if (render.sims) renderLive(render.sims[0]); }
+      setTimeout(pollLive, 3000);
+    };
+    // No file yet: the watcher is not running. Look again now and then.
+    s.onerror = () => { s.remove(); setTimeout(pollLive, 30000); };
+    document.head.appendChild(s);
+  }
+  function renderLive(A) {
+    const box = $("#live"), sub = $("#liveSub");
+    if (!box) return;
+    const v = window.FNV_LIVE;
+    if (!v) {
+      sub.textContent = "not connected";
+      box.innerHTML = `<p class="note">Run <code>py -I fnv-tracker/live/fnv_live.py</code> to read your newest save once, or add <code>--watch</code> to follow each new save while you play. This section then shows your character against the active build.</p>`;
+      return;
+    }
+    const b = A.b, sv = v.save;
+    const L = Math.max(1, Math.min(A.cap, sv.level));
+    const row = A.rows[L - 1];
+    const taken = (v.perks || []).map(p => ({ ...p, name: EDID_NAME[String(p.edid).toLowerCase()] || p.name || p.edid }));
+    const has = n => taken.some(p => p.name === n);
+    const per = has("Comprehension") ? 4 : 3;
+    const sk = v.skilledBonus || 0;
+    // SPECIAL now: creation plus implants, from the save.
+    const spNow = Object.fromEntries(KEYS.map(k => [k, (v.creation?.[k] || 0) + (v.implants?.[k] || 0)]));
+    const skNow = s => v.skillTotal?.[s] ?? null;
+    sub.textContent = `${sv.name}, level ${L}, ${sv.location}. Save ${sv.number}, ${ago(sv.mtime)}`;
+
+    const skillRows = SKILLS.map(s => {
+      const bookPts = Math.max(0, (v.skillPerm?.[s] || 0) - sk);
+      const read = Math.round(bookPts / 3);
+      const left = Math.max(0, (BOOKS[s] || 0) - read);
+      const stop = 100 - bookPts - left * per;
+      const tot = skNow(s), temp = v.skillTemp?.[s] || 0;
+      const pts = tot == null ? null : tot - bookPts;
+      const room = pts == null ? null : stop - pts;
+      const roomCell = room == null ? `<td class="num muted">-</td>`
+        : room < 0 ? `<td class="num bad" title="Books will push this past 100: ${-room} points are wasted">over by ${-room}</td>`
+        : room === 0 ? `<td class="num good" title="Spend no more here; the books left carry it to 100">stop</td>`
+        : `<td class="num">${room}</td>`;
+      const diff = tot == null ? "" : tot - row.skills[s];
+      return `<tr><td>${esc(s)}${(v.tags || []).includes(s) ? ` <span class="muted" title="Tag skill, +15">tag</span>` : ""}</td>
+        <td class="num">${tot == null ? "-" : `<b>${tot}</b>${temp ? ` <span class="muted" title="Magazines, chems and gear">(${temp > 0 ? "+" : ""}${temp})</span>` : ""}`}</td>
+        <td class="num">${row.skills[s]}${diff ? ` <span class="${diff > 0 ? "good" : "bad"}">${diff > 0 ? "+" : ""}${diff}</span>` : ""}</td>
+        <td class="num">${pts == null ? "-" : pts}</td>
+        <td class="num" title="${read} of ${BOOKS[s] || 0} books read (base game and DLC)">+${bookPts} <span class="muted">${read}/${BOOKS[s] || 0}</span></td>
+        <td class="num">${stop}</td>${roomCell}</tr>`;
+    }).join("");
+
+    const spRow = KEYS.map(k => {
+      const d = spNow[k] - row.sp[k];
+      return `<span class="lsp"><b>${k}</b> ${spNow[k]}${d ? ` <span class="${d > 0 ? "good" : "bad"}">${d > 0 ? "+" : ""}${d}</span>` : ""}</span>`;
+    }).join("");
+
+    // Perk slots up to this level against the plan, then the next slot and whether you meet it.
+    const levelPerks = taken.filter(p => PERK[p.name]);
+    const slots = A.rows.filter(r => isPerkLevel(b, r.L) && r.L <= L).map(r => r.L);
+    const planned = slots.map(l => {
+      const want = b.picks[l]?.perk;
+      const ok = want && has(want);
+      return `<li class="${ok ? "good" : ""}">Level ${l}: ${want ? esc(want) : `<span class="muted">no pick planned</span>`}${want && !ok ? ` <span class="bad">not taken</span>` : ""}</li>`;
+    }).join("");
+    const extra = levelPerks.filter(p => !slots.some(l => b.picks[l]?.perk === p.name))
+      .map(p => { const at = Object.keys(b.picks).find(l => b.picks[l]?.perk === p.name); return at ? `${p.name} (planned at ${at})` : p.name; });
+    const pending = slots.length - levelPerks.length;
+    const nextL = A.rows.find(r => r.L > L && isPerkLevel(b, r.L))?.L;
+    const nextP = nextL && PERK[b.picks[nextL]?.perk];
+    let nextTxt = nextL ? `Next perk at level ${nextL}` : "No perk slots left";
+    if (nextP) {
+      const miss = [
+        ...Object.entries(nextP.req?.special || {}).filter(([k, n]) => spNow[k] < n).map(([k, n]) => `${k} ${n} (now ${spNow[k]})`),
+        ...Object.entries(nextP.req?.skills || {}).filter(([s, n]) => skNow(s) != null && skNow(s) < n).map(([s, n]) => `${s} ${n} (now ${skNow(s)})`),
+      ];
+      const unknown = Object.keys(nextP.req?.skills || {}).some(s => skNow(s) == null);
+      nextTxt += `: ${esc(nextP.name)}. ${miss.length ? `<span class="bad">Needs ${esc(miss.join(", "))}</span>` : unknown ? `<span class="muted">Skill needs show with live numbers</span>` : `<span class="good">Requirements met</span>`}`;
+    } else if (nextL) nextTxt += ": no pick planned";
+    const others = taken.filter(p => !PERK[p.name]);
+
+    box.innerHTML = `
+      ${v.skillTotal ? "" : `<p class="note">This data comes from an older fnv_live.py. Run it again to see totals, points and room.</p>`}
+      <div class="lspecial" title="SPECIAL now (permanent: creation, implants), and the difference from the plan at level ${L}">${spRow}</div>
+      <div class="tbl"><table class="livet">
+        <thead><tr><th>Skill</th><th class="num" title="Permanent value; magazines, chems and gear in brackets">Now</th><th class="num">Plan at ${L}</th><th class="num" title="Base, tags, traits and the points you spent">Points</th><th class="num">Books</th><th class="num" title="Spend points up to here; the books left take the skill to 100 (+${per} each)">Stop at</th><th class="num" title="Points you can still spend before the books take over">Room</th></tr></thead>
+        <tbody>${skillRows}</tbody></table></div>
+      <div class="lperks">
+        <p><b>${nextTxt}</b>${pending > 0 ? ` <span class="bad">${pending} perk${pending > 1 ? "s" : ""} not chosen yet</span>` : ""}</p>
+        <ul class="lslots">${planned}</ul>
+        ${extra.length ? `<p class="note">Taken, not planned for these slots: ${extra.map(esc).join(", ")}</p>` : ""}
+        <p class="note">Traits, implants and other perks: ${others.map(p => esc(p.name)).join(", ") || "none"}. ${(v.booksTaken || []).length} placed skill books taken.</p>
+      </div>`;
+  }
+
   function render() {
     const sims = shown().map(b => simulate(b));
     renderBuilds(sims);
@@ -1024,6 +1229,7 @@
     renderPerkList(sims[0]);
     renderTraitList(sims[0]);
     renderTimeline(sims[0]);
+    renderLive(sims[0]);
     $("#activeName").textContent = sims[0].b.name;
     save();
     render.sims = sims;
@@ -1048,9 +1254,24 @@
       $("#ppBody").scrollTop = y; dlg().scrollTop = d;
       return;
     }
+    // Category filter in the picker: each button toggles one category; none pressed shows all.
+    if (act === "ppCat" || act === "ppCatAll") {
+      const set = new Set(st.ppCat || []);
+      if (act === "ppCatAll") set.clear(); else if (set.has(t.dataset.cat)) set.delete(t.dataset.cat); else set.add(t.dataset.cat);
+      st.ppCat = [...set]; save();
+      renderPicker(render.sims[0]);
+      $("#ppBody").scrollTop = 0;
+      return;
+    }
     if (act === "choose") {
       const L = pickL;
-      if (!t.dataset.perk) delete b.picks[L]; else if (b.picks[L]?.perk !== t.dataset.perk) b.picks[L] = { perk: t.dataset.perk };
+      const name = t.dataset.perk;
+      if (!name) delete b.picks[L];
+      else if (b.picks[L]?.perk !== name) {
+        const from = moveFrom(b, name, L);
+        b.picks[L] = from !== null ? { ...b.picks[from] } : { perk: name };
+        if (from !== null) delete b.picks[from];
+      }
       closePicker(); keepScroll(() => {});
       return host.querySelector(`.pslot[data-l="${L}"]`)?.focus({ preventScroll: true });
     }
@@ -1076,6 +1297,10 @@
       if (act === "preset" && PRESETS[t.value]) { const c = PRESETS[t.value](); st.builds.push(c); st.compare = [...new Set([b.id, ...st.compare])].slice(-2); st.active = c.id; }
       if (act === "trait") { b.traits[Number(t.dataset.i)] = t.value; b.traits = b.traits.filter((x, i, a) => x && a.indexOf(x) === i); }
       if (act === "cap") b.cap = Number(t.value);
+      if (act === "perkEvery") {
+        b.perkEvery = t.checked;
+        if (!t.checked) for (const l of Object.keys(b.picks)) if (!isPerkLevel(b, Number(l))) delete b.picks[l];
+      }
       if (act === "tag") b.tags[Number(t.dataset.i)] = t.value;
       if (act === "implant") { b.implants ||= {}; if (t.value === "") delete b.implants[t.dataset.k]; else b.implants[t.dataset.k] = Math.max(1, Math.min(50, Number(t.value))); }
       if (act === "skilledOn") b.skilled = t.checked ? { on: true, early: b.skilled?.early ?? 2, n: b.skilled?.n ?? 1, level: b.skilled?.level || 20 } : { ...(b.skilled || {}), on: false };
@@ -1083,6 +1308,7 @@
       if (act === "skilledN") b.skilled.n = Math.max(0, Math.min(20, Number(t.value) || 0));
       if (act === "skilledL") b.skilled.level = Math.max(1, Math.min(50, Number(t.value) || 20));
       if (act === "implantBuy") { b.implants ||= {}; if (t.checked) b.implants[t.dataset.k] = 12; else delete b.implants[t.dataset.k]; }
+      if (act === "spine") b.spine = t.value;
       if (act === "divide") b.divide = t.checked ? { level: 30, stat: "S" } : null;
       if (act === "divideL") b.divide.level = Math.max(1, Math.min(50, Number(t.value) || 30));
       if (act === "divideS") b.divide.stat = t.value;
@@ -1105,6 +1331,7 @@
     showHover(hover(svg, e.clientX), svg, render.sims);
   });
   host.addEventListener("pointerleave", hideHover);
+  host.addEventListener("toggle", e => { const d = e.target; if (d.classList?.contains("bk")) d.open ? openBooks.add(d.dataset.skill) : openBooks.delete(d.dataset.skill); }, true);
   host.addEventListener("pointerout", e => { if (e.target.closest("svg") && !e.relatedTarget?.closest?.("#chartTotal svg, #chartSkills svg")) hideHover(); });
   // Keyboard: focus a chart, then step the crosshair with the arrow keys.
   host.addEventListener("keydown", e => {
@@ -1136,4 +1363,5 @@
   $("#ppBody").addEventListener("toggle", e => { if (e.target.classList?.contains("pphidden")) ppHidOpen = e.target.open; }, true);
 
   render();
+  pollLive();
 })();
