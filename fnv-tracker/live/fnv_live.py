@@ -35,6 +35,7 @@ OUT = HERE / "live-data.js"
 CACHE = HERE / "perk-cache.json"
 MAP_DATA = HERE.parent / "map" / "map-data.js"
 BUILD_DATA = HERE.parent / "planner" / "build-data.js"
+QUESTS_DATA = HERE.parent / "quests" / "quests-data.js"
 BASE_PLUGINS = {"falloutnv.esm", "deadmoney.esm", "honesthearts.esm", "oldworldblues.esm",
                 "lonesomeroad.esm", "gunrunnersarsenal.esm", "classicpack.esm", "mercenarypack.esm",
                 "tribalpack.esm", "caravanpack.esm"}
@@ -155,12 +156,20 @@ def book_counts():
     return out
 
 
-def book_refs():
-    """[(runtime id, skill book name, place)] for the placed skill books on the map."""
+def quest_ids():
+    """Every quest's form ID from quests/quests-data.js (load-order IDs, as the save has them)."""
+    try:
+        return [int(i, 16) for i in re.findall(r'\{"id": "quest:([0-9A-F]{8})"', QUESTS_DATA.read_text(encoding="utf-8"))]
+    except OSError:
+        return []
+
+
+def book_refs(layer="books"):
+    """[(runtime id, name, place)] for the placed skill books (or another map layer's items)."""
     if not MAP_DATA.exists():
         return []
     txt = MAP_DATA.read_text(encoding="utf-8")
-    pat = r'\["([^"]+)", "books", "((?:[^"\\]|\\.)*)", [-\d.]+, [-\d.]+, "((?:[^"\\]|\\.)*)", "([0-9A-F]{8})"'
+    pat = r'\["([^"]+)", "' + layer + r'", "((?:[^"\\]|\\.)*)", [-\d.]+, [-\d.]+, "((?:[^"\\]|\\.)*)", "([0-9A-F]{8})"'
     return [(int(i, 16), n, p) for _m, n, p, i in re.findall(pat, txt)]
 
 
@@ -180,6 +189,8 @@ def snapshot(save_path, mo2, data):
     skilled = sum(1 for p in perks if p["edid"].lower().endswith("traitskilled"))  # NVDLC03TraitSkilled
     books = book_refs()
     taken = set(s.changed([b[0] for b in books]))
+    caps = book_refs("starcaps")
+    caps_taken = set(s.changed([c[0] for c in caps]))
     av_name = {i: k for k, i in SKILL_AV.items()}
     # At level 1 the override list holds character-creation values, not level-up points.
     lp = s.level_points() if s.level > 1 else {}
@@ -207,8 +218,12 @@ def snapshot(save_path, mo2, data):
         "skillTotal": totals,
         "bookCounts": {k: n for k, n in book_counts().items() if k in SKILL_AV},
         "booksTaken": [{"id": "%08X" % i, "name": n, "place": p} for i, n, p in books if i in taken],
+        # Placed Star bottle caps that have changed, the same test as the books.
+        "starCapsTaken": ["%08X" % i for i, _n, _p in caps if i in caps_taken],
         "perks": perks,
         "stats": s.stats,
+        # Quest status from the save: started, finished or failed; quests not started are left out.
+        "quests": {"quest:%08X" % q: st for q in quest_ids() for st in [s.quest_status(q)] if st},
     }
 
 
@@ -229,8 +244,9 @@ def report(snap):
     comp = any((p["name"] or p["edid"]) == "Comprehension" for p in snap["perks"])
     per, mark = (4, "~") if comp else (3, "")
     counts = snap.get("bookCounts", {})
-    print("  %-15s %5s  %-18s %6s" % ("skill", "total", "books: pts (read)", "levels"))
-    sums = [0, 0, 0, 0, 0]  # book points, max book points, books read, books, level points
+    # "to 100" is the level-up points still needed for 100 once every remaining book is read.
+    print("  %-15s %5s  %-18s %6s %6s" % ("skill", "total", "books: pts (read)", "levels", "to 100"))
+    sums = [0, 0, 0, 0, 0, 0]  # book points, max book points, books read, books, level points, to 100
     for name, mod in snap["skillPerm"].items():
         pts = round(mod - sk)
         n = counts.get(name, 0)
@@ -238,12 +254,17 @@ def report(snap):
         top = pts + (n - read) * per
         tot = snap["skillTotal"][name]
         tag = " tag" if name in snap["tags"] else ""
+        need = max(0, 100 - round(tot) - (top - pts))
         books = "+%d/%s%d (%s%d/%d)" % (pts, mark, top, mark, read, n)
-        print("  %-15s %5.0f  %-18s %6.0f%s" % (name, tot, books, snap["levelPoints"][name], tag))
-        for i, x in enumerate((pts, top, read, n, snap["levelPoints"][name])):
+        print("  %-15s %5.0f  %-18s %6.0f %6s%s" % (name, tot, books, snap["levelPoints"][name],
+                                                  mark + str(need) if need else "-", tag))
+        for i, x in enumerate((pts, top, read, n, snap["levelPoints"][name], need)):
             sums[i] += x
     books = "+%d/%s%d (%s%d/%d)" % (sums[0], mark, sums[1], mark, sums[2], sums[3])
-    print("  %-15s %5s  %-18s %6.0f" % ("all skills", "", books, sums[4]))
+    print("  %-15s %5s  %-18s %6.0f %6s" % ("all skills", "", books, sums[4], mark + str(sums[5])))
+    print("\n  star bottle caps: %d of 50 for the Star Cap quest" % len(snap.get("starCapsTaken", [])))
+    qs = snap.get("quests", {})
+    print("\n  quests: %d started, %d finished, %d failed" % tuple(sum(1 for v in qs.values() if v == k) for k in ("started", "finished", "failed")))
     # Level is the first save that has the perk; traits and mod perks come with the character.
     print("\n  %-10s %5s  %s" % ("source", "level", "perk"))
     for p in snap["perks"]:

@@ -64,6 +64,8 @@
   .q.started { background: var(--accent-2-soft); }
   .qh .st { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; border-radius: 6px; font-size: 12px; }
   .qh .st[aria-pressed="true"] { color: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+  .qh .st.fl[aria-pressed="true"] { color: var(--bad, #c0392b); border-color: var(--bad, #c0392b); }
+  .q.failed .nm { color: var(--muted); text-decoration: line-through wavy; }
   .qh .pl { color: var(--muted); font-size: 12.5px; }
   .qh a { color: var(--accent-2); font-size: 12.5px; }
   .qh .tog { margin-left: auto; border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; border-radius: 6px; font-size: 12px; }
@@ -99,6 +101,7 @@
     <div class="row">
       <button class="chip" data-kind="main">Main only</button>
       <button class="chip" data-kind="started">In progress<b id="nStarted"></b></button>
+      <button class="chip" data-kind="failed">Failed<b id="nFailed"></b></button>
       <label class="tgl"><input type="checkbox" id="hideDone"> Hide done</label>
       <button class="chip" id="openAll">Show every objective</button>
     </div>
@@ -109,12 +112,15 @@
   <div class="foot">Built by <code>py -I fnv-tracker/map/build_map.py --mo2 D:/Games/MO2</code> from your installed game and mods.
     Each quest's place is where its first objective points, usually the quest giver; the map's Quests layer puts a marker there.
     Quests with no place start from a script, a radio signal or another quest. A tick here and the map's "done" box are the same mark, and so are Start here and the map's "started" box.
-    In progress lists the quests you started and have not finished.</div>
+    In progress lists the quests you started, or ticked a route leg of, and have not finished or failed.
+    Fail marks a quest you can no longer finish; the map then counts its route legs as done.
+    When you run <code>py -I fnv-tracker/live/fnv_live.py</code>, your newest save's quest status adds to these marks: a quest the save shows finished, failed or started counts as such here and on the map.</div>
 </div>
 
 <script src="quests-data.js"></script>
 <script src="../guide.js"></script>
 <script src="../route-links.js"></script>
+<script src="../live/live-data.js"></script>
 <script>
 (() => {
   const Q = window.FNV_QUESTS;
@@ -138,8 +144,18 @@
   const MS = RL.MS;
   const loadMap = () => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch { return {}; } };
   // Started marks sit beside them (started[id]); a done quest is no longer in progress.
-  let found = {}, started = {};
-  const reload = () => { const st = RL.stores(); found = Object.fromEntries(Q.filter(q => RL.done(q.id, st.found, st.plan)).map(q => [q.id, true])); started = loadMap().started || {}; };
+  // Failed marks too (failed[id]): a failed quest is neither done nor in progress.
+  let found = {}, started = {}, failed = {}, begun = {};
+  const reload = () => {
+    const st = RL.stores(), m = loadMap();
+    found = Object.fromEntries(Q.filter(q => RL.done(q.id, st.found, st.plan)).map(q => [q.id, true]));
+    begun = Object.fromEntries(Q.filter(q => RL.begun(q.id, st.plan)).map(q => [q.id, true]));
+    started = m.started || {}; failed = m.failed || {};
+    // Your newest save's quest status (live/fnv_live.py) adds to the marks made here.
+    for (const [id, st] of Object.entries(window.FNV_LIVE?.quests || {})) {
+      if (st === "finished") found[id] = true; else if (st === "failed") failed = { ...failed, [id]: true }; else begun[id] = true;
+    }
+  };
   const mark = (key, id, on) => {
     const m = loadMap(); m[key] ||= {};
     if (on) m[key][id] = true; else delete m[key][id];
@@ -147,27 +163,28 @@
     reload();
   };
   const setDone = (id, on) => { RL.set(id, on); reload(); };
-  const inProgress = q => !!started[q.id] && !found[q.id];
+  const inProgress = q => !!(started[q.id] || begun[q.id]) && !found[q.id] && !failed[q.id];
   reload();
   // This page's own view settings.
   const PS = "fnv-quests-v1";
-  const opt = Object.assign({ q: "", src: "", main: false, started: false, hideDone: false, open: {} }, (() => { try { return JSON.parse(localStorage.getItem(PS)) || {}; } catch { return {}; } })());
+  const opt = Object.assign({ q: "", src: "", main: false, started: false, failed: false, hideDone: false, open: {} }, (() => { try { return JSON.parse(localStorage.getItem(PS)) || {}; } catch { return {}; } })());
   const saveOpt = () => { try { localStorage.setItem(PS, JSON.stringify(opt)); } catch {} };
 
   const SRCS = [...new Set(Q.map(q => q.src))];
   // Main quests keep the game's order (by editor id); side quests sort by name.
   const sorted = list => [...list.filter(q => q.main), ...list.filter(q => !q.main).sort((a, b) => a.name.localeCompare(b.name))];
   const text = q => (q.name + " " + (q.place || "") + " " + q.objs.map(o => o[0] + " " + o[1].join(" ")).join(" ")).toLowerCase();
-  const shown = q => (!opt.src || q.src === opt.src) && (!opt.main || q.main) && (!opt.started || inProgress(q)) && !(opt.hideDone && found[q.id])
+  const shown = q => (!opt.src || q.src === opt.src) && (!opt.main || q.main) && (!opt.started || inProgress(q)) && (!opt.failed || failed[q.id]) && !(opt.hideDone && (found[q.id] || failed[q.id]))
     && (!opt.q || text(q).includes(opt.q.toLowerCase()));
 
   function row(q) {
     const open = !!opt.open[q.id] || opt.openAll;
-    return `<li class="q ${found[q.id] ? "done" : inProgress(q) ? "started" : ""}"><div class="qh">
+    return `<li class="q ${found[q.id] ? "done" : failed[q.id] ? "failed" : inProgress(q) ? "started" : ""}"><div class="qh">
       <input type="checkbox" data-done="${esc(q.id)}" ${found[q.id] ? "checked" : ""} aria-label="${esc(q.name)} done">
       <span class="nm">${esc(q.name)}</span>
       ${q.place ? `<span class="pl">${esc(q.place)}</span> <a href="../map/index.html#item=${encodeURIComponent(q.id)}">map</a>` : `<span class="pl">no fixed start</span>`}
       <button class="st" data-start="${esc(q.id)}" aria-pressed="${!!started[q.id]}" title="Mark this quest started">${started[q.id] ? "Started" : "Start"}</button>
+      <button class="st fl" data-fail="${esc(q.id)}" aria-pressed="${!!failed[q.id]}" title="Mark this quest failed: you can no longer finish it">${failed[q.id] ? "Failed" : "Fail"}</button>
       <button class="tog" data-open="${esc(q.id)}" aria-expanded="${open}">${q.objs.length} objective${q.objs.length === 1 ? "" : "s"}</button></div>
       ${open ? `<ol class="obj">${q.objs.map(([t, places]) => `<li>${esc(t)}${places.length ? ` <span class="where">(${places.map(esc).join("; ")})</span>` : ""}</li>`).join("")}</ol>` : ""}</li>`;
   }
@@ -177,12 +194,14 @@
       .map(([v, l, n]) => `<button class="chip" data-src="${esc(v)}" aria-pressed="${opt.src === v}">${esc(l)}<b>${n}</b></button>`).join("");
     document.querySelector("[data-kind=main]").setAttribute("aria-pressed", opt.main);
     document.querySelector("[data-kind=started]").setAttribute("aria-pressed", opt.started);
+    document.querySelector("[data-kind=failed]").setAttribute("aria-pressed", opt.failed);
+    $("#nFailed").textContent = Q.filter(q => failed[q.id]).length;
     $("#nStarted").textContent = Q.filter(inProgress).length;
     $("#hideDone").checked = opt.hideDone;
     $("#openAll").setAttribute("aria-pressed", !!opt.openAll);
     const list = Q.filter(shown);
     const done = Q.filter(q => found[q.id]).length;
-    $("#meta").textContent = `${done} of ${Q.length} quests done, ${Q.filter(inProgress).length} in progress; ${list.length} shown.`;
+    $("#meta").textContent = `${done} of ${Q.length} quests done, ${Q.filter(inProgress).length} in progress, ${Q.filter(q => failed[q.id]).length} failed; ${list.length} shown.`;
     $("#list").innerHTML = SRCS.map(s => {
       const qs = sorted(list.filter(q => q.src === s));
       if (!qs.length) return "";
@@ -198,10 +217,11 @@
   $("#q").value = opt.q;
   $("#q").addEventListener("input", ev => { clearTimeout(qTimer); qTimer = setTimeout(() => { opt.q = ev.target.value; saveOpt(); render(); }, 150); });
   document.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-src],[data-kind],[data-open],[data-start],#openAll");
+    const b = ev.target.closest("[data-src],[data-kind],[data-open],[data-start],[data-fail],#openAll");
     if (!b) return;
     if (b.dataset.src !== undefined) opt.src = b.dataset.src;
     else if (b.dataset.start) { mark("started", b.dataset.start, !started[b.dataset.start]); render(); return; }
+    else if (b.dataset.fail) { mark("failed", b.dataset.fail, !failed[b.dataset.fail]); render(); return; }
     else if (b.dataset.kind) opt[b.dataset.kind] = !opt[b.dataset.kind];
     else if (b.id === "openAll") opt.openAll = !opt.openAll;
     else { const id = b.dataset.open; if (opt.open[id]) delete opt.open[id]; else opt.open[id] = true; }

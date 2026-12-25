@@ -1,0 +1,1431 @@
+{
+ "_about": "Per quest: phase (hub: before the hub save; branch: after it, in one branch; skip: no route step), branch, after (quests to finish first) and tip. Classified from the objective text and game knowledge; unsure: true marks a guess, mostly mod quests. map/route_plan.py reads it.",
+ "quest:00104C1C": {
+  "name": "Ain't That a Kick in the Head",
+  "phase": "hub"
+ },
+ "quest:0010A214": {
+  "name": "Back in the Saddle",
+  "phase": "hub"
+ },
+ "quest:0015D912": {
+  "name": "By a Campfire on the Trail",
+  "phase": "hub"
+ },
+ "quest:000842DD": {
+  "name": "They Went That-a-Way",
+  "phase": "hub"
+ },
+ "quest:00129D14": {
+  "name": "Render Unto Caesar",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:0011345D"
+  ],
+  "tip": "Careful: Demolishing the Fort bunker and killing Mr. House lock out the House and Yes Man arcs; the first conversation with Caesar is hub-safe"
+ },
+ "quest:00131F08": {
+  "name": "You'll Know It When It Happens",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:00136166"
+  ],
+  "tip": "Careful: Killing the Legion assassins earns Legion infamy"
+ },
+ "quest:00131F09": {
+  "name": "Arizona Killer",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:001252D6"
+  ],
+  "tip": "Careful: Assassinating Kimball makes NCR hostile; it fails You'll Know It When It Happens"
+ },
+ "quest:001344E8": {
+  "name": "Bright and Shiny",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:00129D14"
+  ],
+  "tip": "Careful: Destroys the Securitron army"
+ },
+ "quest:00136166": {
+  "name": "For the Republic, Part 2",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:0011345D"
+  ],
+  "tip": "Careful: Removing Mr. House and dealing with the Brotherhood end the House arc"
+ },
+ "quest:0013A40B": {
+  "name": "Viva Las Vegas!",
+  "phase": "skip"
+ },
+ "quest:00167F0F": {
+  "name": "Beware the Wrath of Caesar!",
+  "phase": "skip"
+ },
+ "quest:001429F2": {
+  "name": "The House Always Wins",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147885"
+  ],
+  "tip": "Careful: Umbrella for House's main line; it fails once Mr. House dies in another branch"
+ },
+ "quest:00147885": {
+  "name": "The House Always Wins, I",
+  "phase": "hub",
+  "after": [
+   "quest:0011345D"
+  ],
+  "tip": "Careful: Delivering the Platinum Chip is shared by the House and Yes Man lines; House hands the chip back for the Fort bunker, so stop before entering the bunker"
+ },
+ "quest:00147886": {
+  "name": "The House Always Wins, II",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147885"
+  ],
+  "tip": "Careful: Upgrading House's Securitron army in the Fort bunker locks out Render Unto Caesar's bunker task and Yes Man's army"
+ },
+ "quest:00147887": {
+  "name": "The House Always Wins, III",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147886"
+  ]
+ },
+ "quest:00147888": {
+  "name": "The House Always Wins, IV",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147886"
+  ],
+  "tip": "Careful: Completes on its own if How Little We Know was resolved at the hub"
+ },
+ "quest:00147889": {
+  "name": "The House Always Wins, V",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147886"
+  ],
+  "tip": "Careful: Asks you to destroy the Brotherhood bunker; take the peaceful option, and finish every Brotherhood quest at the hub first"
+ },
+ "quest:0014788A": {
+  "name": "The House Always Wins, VI",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:00147886"
+  ]
+ },
+ "quest:001599CD": {
+  "name": "The House Always Wins, VII",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:0014788A"
+  ]
+ },
+ "quest:0014788B": {
+  "name": "The House Always Wins, VIII",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:001599CD"
+  ]
+ },
+ "quest:00165AC2": {
+  "name": "The House Has Gone Bust!",
+  "phase": "skip"
+ },
+ "quest:001720CD": {
+  "name": "The House Always Wins: Lockdown",
+  "phase": "skip"
+ },
+ "quest:00167F0E": {
+  "name": "Don't Tread on the Bear!",
+  "phase": "skip"
+ },
+ "quest:0011345D": {
+  "name": "Ring-a-Ding-Ding!",
+  "phase": "hub",
+  "after": [
+   "quest:000842DD"
+  ]
+ },
+ "quest:00157321": {
+  "name": "Wild Card: Change in Management",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:00147885",
+   "quest:00165C37"
+  ],
+  "tip": "Careful: Kills or disables Mr. House; this ends the House arc"
+ },
+ "quest:0016A161": {
+  "name": "Wild Card: You and What Army?",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:00157321"
+  ],
+  "tip": "Careful: The Fort bunker choice (upgrade or destroy) locks the other factions' bunker tasks"
+ },
+ "quest:00157322": {
+  "name": "Wild Card: Side Bets",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:00165C37"
+  ],
+  "tip": "Careful: Optional steps kill the Boomer, Khan, Omerta, White Glove or Brotherhood leaders; take the peaceful options"
+ },
+ "quest:0015827D": {
+  "name": "Wild Card: Finishing Touches",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:0016A161"
+  ]
+ },
+ "quest:00165C37": {
+  "name": "Wild Card: Ace in the Hole",
+  "phase": "hub",
+  "after": [
+   "quest:0011345D"
+  ],
+  "tip": "Careful: Starts the Yes Man line only; it locks nothing"
+ },
+ "quest:0015ECC9": {
+  "name": "Sunshine Boogie",
+  "phase": "hub"
+ },
+ "quest:000DA115": {
+  "name": "My Kind Of Town",
+  "phase": "hub"
+ },
+ "quest:00145F88": {
+  "name": "Big Winner: The Tops",
+  "phase": "hub",
+  "after": [
+   "quest:0011345D"
+  ]
+ },
+ "quest:0015DA16": {
+  "name": "Heartache by the Number",
+  "phase": "hub"
+ },
+ "quest:00134498": {
+  "name": "Eye for an Eye",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:00135F63"
+  ],
+  "tip": "Careful: The final stage kills Aurelius and every legionary at Cottonwood Cove (Legion infamy); the intel stage alone is hub-safe if done stealthily"
+ },
+ "quest:00135F63": {
+  "name": "Left My Heart",
+  "phase": "hub",
+  "tip": "Careful: Buy or talk the Weathers free while the Legion is neutral; the combat route earns Legion infamy"
+ },
+ "quest:00125E7E": {
+  "name": "We Are Legion",
+  "phase": "branch",
+  "branch": "legion",
+  "tip": "Careful: Killing the NCR officers at Camp Forlorn Hope makes NCR hostile and fails Restoring Hope"
+ },
+ "quest:001572E8": {
+  "name": "ED-E My Love",
+  "phase": "hub",
+  "tip": "Careful: Needs ED-E from Primm; finish before Lonesome Road, which uses ED-E"
+ },
+ "quest:000F2429": {
+  "name": "Someone to Watch Over Me",
+  "phase": "hub"
+ },
+ "quest:00163429": {
+  "name": "Caesar's Hire",
+  "phase": "skip",
+  "unsure": true
+ },
+ "quest:00163427": {
+  "name": "Caesar's Favor",
+  "phase": "skip",
+  "unsure": true
+ },
+ "quest:0015FB7C": {
+  "name": "Emergency Radio",
+  "phase": "skip"
+ },
+ "quest:00159FA0": {
+  "name": "Hard Luck Blues",
+  "phase": "hub",
+  "tip": "Careful: Saving the Vault 34 dwellers dooms the Sharecropper Farms; either ending completes"
+ },
+ "quest:0010431C": {
+  "name": "Flags of Our Foul-Ups",
+  "phase": "hub"
+ },
+ "quest:001214AC": {
+  "name": "Stocking Up",
+  "phase": "hub",
+  "tip": "Careful: Repeatable turn-in of NCR holotags"
+ },
+ "quest:00126D49": {
+  "name": "Team Spirit",
+  "phase": "branch",
+  "branch": "ncr",
+  "tip": "Careful: Legion ears come from killed legionaries (infamy); a repeatable turn-in"
+ },
+ "quest:0011A0C5": {
+  "name": "The Moon Comes Over the Tower",
+  "phase": "hub",
+  "after": [
+   "quest:00147885"
+  ]
+ },
+ "quest:00117AC4": {
+  "name": "Vault Gear",
+  "phase": "hub",
+  "tip": "Careful: Repeatable turn-in"
+ },
+ "quest:0010E1DB": {
+  "name": "Wang Dang Atomic Tango",
+  "phase": "hub"
+ },
+ "quest:0010E1DC": {
+  "name": "Debt Collector",
+  "phase": "hub"
+ },
+ "quest:0010E1DA": {
+  "name": "High Times",
+  "phase": "hub"
+ },
+ "quest:00133075": {
+  "name": "Eureka!",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:00136166"
+  ],
+  "tip": "Careful: Generic Hoover Dam battle controller; may also run in the House and Yes Man battles (unconfirmed)",
+  "unsure": true
+ },
+ "quest:00154234": {
+  "name": "All or Nothing",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:0014788B"
+  ]
+ },
+ "quest:00154233": {
+  "name": "No Gods, No Masters",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:0015827D"
+  ]
+ },
+ "quest:00137AB9": {
+  "name": "Veni, Vidi, Vici",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:00131F09"
+  ]
+ },
+ "quest:00144122": {
+  "name": "Can You Find It in Your Heart?",
+  "phase": "hub"
+ },
+ "quest:00144124": {
+  "name": "Keep Your Eyes on the Prize",
+  "phase": "hub"
+ },
+ "quest:00080664": {
+  "name": "Come Fly With Me",
+  "phase": "hub"
+ },
+ "quest:0008D0E3": {
+  "name": "I Fought the Law",
+  "phase": "hub",
+  "tip": "Careful: Siding with Eddie works against NCR; avoid killing NCR troopers to keep NCR reputation"
+ },
+ "quest:000E282D": {
+  "name": "That Lucky Old Sun",
+  "phase": "hub",
+  "tip": "Careful: The power choice (NCR, Freeside or the Strip) changes reputation only"
+ },
+ "quest:000E37E7": {
+  "name": "Don't Make a Beggar of Me",
+  "phase": "hub",
+  "tip": "Careful: Exposing the Khan smuggling costs Great Khan reputation"
+ },
+ "quest:000EDB37": {
+  "name": "You Can Depend on Me",
+  "phase": "hub"
+ },
+ "quest:000EFB3B": {
+  "name": "There Stands the Grass",
+  "phase": "hub"
+ },
+ "quest:000E790F": {
+  "name": "I Put a Spell on You",
+  "phase": "hub",
+  "tip": "Careful: Take the NCR version (defuse the bomb); the Legion version (Curtis) bombs the monorail and earns NCR infamy"
+ },
+ "quest:000E8F7D": {
+  "name": "The Legend of the Star",
+  "phase": "hub"
+ },
+ "quest:00105998": {
+  "name": "A Valuable Lesson",
+  "phase": "hub",
+  "after": [
+   "quest:000E8F7D"
+  ]
+ },
+ "quest:000F0629": {
+  "name": "The White Wash",
+  "phase": "hub"
+ },
+ "quest:000F81BD": {
+  "name": "Three-Card Bounty",
+  "phase": "hub"
+ },
+ "quest:000F8892": {
+  "name": "The Coyotes",
+  "phase": "hub"
+ },
+ "quest:000FF5DF": {
+  "name": "Volare!",
+  "phase": "hub",
+  "after": [
+   "quest:0015ECC9",
+   "quest:001083DE",
+   "quest:0015CB8B"
+  ],
+  "tip": "Careful: Approach Nellis with care; the Boomers shell strangers"
+ },
+ "quest:00104EAE": {
+  "name": "Ghost Town Gunfight",
+  "phase": "hub",
+  "tip": "Careful: Siding with Goodsprings kills Joe Cobb's Powder Gangers and fails Run Goodsprings Run"
+ },
+ "quest:0015EC5B": {
+  "name": "Run Goodsprings Run",
+  "phase": "skip",
+  "note": "Excluded: the other side of Ghost Town Gunfight"
+ },
+ "quest:0010D2C6": {
+  "name": "Beyond the Beef",
+  "phase": "hub",
+  "tip": "Careful: The cannibal ending (feed Ted to the society) and the rescue ending both complete; the rescue is the clean choice"
+ },
+ "quest:0010E196": {
+  "name": "G.I. Blues",
+  "phase": "hub"
+ },
+ "quest:0010E908": {
+  "name": "Boulder City Showdown",
+  "phase": "hub",
+  "tip": "Careful: Negotiate; helping the Khans kill the NCR troopers earns NCR infamy"
+ },
+ "quest:00110A63": {
+  "name": "How Little We Know",
+  "phase": "branch",
+  "tip": "Keep it unfinished until the Yes Man branch: the route carries a 9 iron for it",
+  "branch": "yesman"
+ },
+ "quest:00110A65": {
+  "name": "Bye Bye Love",
+  "phase": "hub"
+ },
+ "quest:00112577": {
+  "name": "Classic Inspiration",
+  "phase": "hub"
+ },
+ "quest:00116B41": {
+  "name": "Things That Go Boom",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:000FF5DF"
+  ],
+  "tip": "Careful: Pledges the Boomers to NCR; doing it in the NCR branch keeps House III and Side Bets clean"
+ },
+ "quest:001176B8": {
+  "name": "Nothin' But a Hound Dog",
+  "phase": "hub"
+ },
+ "quest:0011F86A": {
+  "name": "Pheeble Will",
+  "phase": "hub"
+ },
+ "quest:0011F95B": {
+  "name": "Kings' Gambit",
+  "phase": "hub",
+  "after": [
+   "quest:0010E196"
+  ],
+  "tip": "Careful: Take the peaceful ending (the King agrees, or Pacer dies framed); the ultimatum ending wipes out the Kings"
+ },
+ "quest:00124123": {
+  "name": "Birds of a Feather",
+  "phase": "hub"
+ },
+ "quest:001214AA": {
+  "name": "Restoring Hope",
+  "phase": "branch",
+  "branch": "ncr",
+  "tip": "Careful: The last stage wipes out the Legion at Nelson (Legion infamy) and fails We Are Legion; the supply and medical stages are hub-safe"
+ },
+ "quest:001214AB": {
+  "name": "Medical Mystery",
+  "phase": "hub"
+ },
+ "quest:001268BD": {
+  "name": "I Hear You Knocking",
+  "phase": "hub",
+  "after": [
+   "quest:0011345D"
+  ],
+  "tip": "Careful: Take the firing mechanism from the Boomers' workshop unseen, or Boomer reputation drops"
+ },
+ "quest:001271EA": {
+  "name": "The Finger of Suspicion",
+  "phase": "hub"
+ },
+ "quest:001252D6": {
+  "name": "Et Tumor, Brute?",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:00129D14"
+  ],
+  "tip": "Careful: Killing Caesar on the table instead serves NCR/Yes Man and ends the Legion arc"
+ },
+ "quest:00133045": {
+  "name": "No, Not Much",
+  "phase": "hub"
+ },
+ "quest:00133046": {
+  "name": "Climb Ev'ry Mountain",
+  "phase": "hub"
+ },
+ "quest:001348DB": {
+  "name": "Bleed Me Dry",
+  "phase": "hub"
+ },
+ "quest:001349A7": {
+  "name": "I Forgot to Remember to Forget",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:00151403"
+  ],
+  "tip": "Careful: Repelling the Legion raid at Bitter Springs kills legionaries (infamy)"
+ },
+ "quest:00139B8D": {
+  "name": "Bitter Springs Infirmary Blues",
+  "phase": "hub"
+ },
+ "quest:0013F405": {
+  "name": "Guess Who I Saw Today",
+  "phase": "hub"
+ },
+ "quest:0013E5AF": {
+  "name": "Why Can't We Be Friends?",
+  "phase": "hub"
+ },
+ "quest:0014050C": {
+  "name": "We Will All Go Together",
+  "phase": "hub",
+  "tip": "Careful: No faction cost; the ghouls are feral"
+ },
+ "quest:0014050D": {
+  "name": "Wheel of Fortune",
+  "phase": "hub"
+ },
+ "quest:00140C3A": {
+  "name": "Oh My Papa",
+  "phase": "hub",
+  "tip": "Careful: Take the peaceful break with Caesar; assassinating Papa Khan or wiping out the Khans costs other quests. Breaking the alliance does not anger the Legion as far as known (unconfirmed)",
+  "unsure": true
+ },
+ "quest:00140C3B": {
+  "name": "Aba Daba Honeymoon",
+  "phase": "hub"
+ },
+ "quest:00140C3C": {
+  "name": "Cry Me a River",
+  "phase": "hub"
+ },
+ "quest:00145F85": {
+  "name": "I Could Make You Care",
+  "phase": "hub",
+  "after": [
+   "quest:0015D79D"
+  ]
+ },
+ "quest:00148A34": {
+  "name": "Unfriendly Persuasion",
+  "phase": "hub",
+  "tip": "Careful: Take the peaceful arrangement"
+ },
+ "quest:0014EF5F": {
+  "name": "Pressing Matters",
+  "phase": "hub",
+  "after": [
+   "quest:000EDB37"
+  ]
+ },
+ "quest:0014F3B1": {
+  "name": "Return to Sender",
+  "phase": "hub",
+  "tip": "Careful: Ends with Chief Hanlon in custody or dead; no faction cost.  Long walk across all six Ranger Stations"
+ },
+ "quest:00151403": {
+  "name": "One for My Baby",
+  "phase": "hub"
+ },
+ "quest:00157E60": {
+  "name": "For Auld Lang Syne",
+  "phase": "hub",
+  "tip": "Careful: Ask the Remnants to fight the Legion; that suits the NCR, House and Yes Man battles"
+ },
+ "quest:0015D79D": {
+  "name": "Still in the Dark",
+  "phase": "hub",
+  "tip": "Careful: Its optional Hardin coup decides the Elder: oust McNamara to unlock Tend to Your Business, but only after Eyesight to the Blind"
+ },
+ "quest:001633F2": {
+  "name": "Tend to Your Business",
+  "phase": "hub",
+  "after": [
+   "quest:0015D79D"
+  ],
+  "unsure": true
+ },
+ "quest:001638F0": {
+  "name": "Eyesight to the Blind",
+  "phase": "hub",
+  "after": [
+   "quest:0015D79D"
+  ],
+  "unsure": true
+ },
+ "quest:0015E480": {
+  "name": "I Don't Hurt Anymore",
+  "phase": "hub"
+ },
+ "quest:00166B87": {
+  "name": "Crazy, Crazy, Crazy",
+  "phase": "hub"
+ },
+ "quest:0010D229": {
+  "name": "Return To Sender",
+  "phase": "skip",
+  "unsure": true
+ },
+ "quest:00116504": {
+  "name": "Talent Pool",
+  "phase": "hub"
+ },
+ "quest:001083DE": {
+  "name": "Ant Misbehavin'",
+  "phase": "hub"
+ },
+ "quest:0015CB8B": {
+  "name": "Young Hearts",
+  "phase": "hub"
+ },
+ "quest:00129445": {
+  "name": "Back in Your Own Backyard",
+  "phase": "branch",
+  "branch": "ncr",
+  "tip": "Careful: Shooting the hostages at Nelson alerts the legionaries; any Legion kill is infamy (unconfirmed)",
+  "unsure": true
+ },
+ "quest:00131E7C": {
+  "name": "Booted",
+  "phase": "branch",
+  "branch": "ncr",
+  "tip": "Careful: Freeing the captives means killing the legionaries at the Legion Raid Camp (Legion infamy) (unconfirmed)",
+  "unsure": true
+ },
+ "quest:001349B5": {
+  "name": "Cold, Cold Heart",
+  "phase": "hub",
+  "tip": "Careful: Fails if you wipe out Vulpes' Nipton squad first"
+ },
+ "quest:0015412F": {
+  "name": "Exploring Vault 74",
+  "phase": "skip",
+  "unsure": true
+ },
+ "quest:0011F935": {
+  "name": "Anywhere I Wander",
+  "phase": "hub",
+  "tip": "Careful: Restored quest (likely Trooper's Uncut). If the captors are legionaries, do it in the NCR branch instead (unconfirmed)",
+  "unsure": true
+ },
+ "quest:01005229": {
+  "name": "Sierra Madre Grand Opening!",
+  "phase": "hub",
+  "tip": "Careful: Companions and gear are taken; the Sierra Madre cannot be revisited after Heist of the Centuries"
+ },
+ "quest:010139DF": {
+  "name": "Find Collar 8: \"Dog\"",
+  "phase": "hub"
+ },
+ "quest:010139E0": {
+  "name": "Find Collar 14: Dean Domino",
+  "phase": "hub"
+ },
+ "quest:010139E1": {
+  "name": "Find Collar 12: Christine",
+  "phase": "hub"
+ },
+ "quest:01013C69": {
+  "name": "Return to the Fountain",
+  "phase": "hub"
+ },
+ "quest:01000FC0": {
+  "name": "Trigger the Gala Event",
+  "phase": "hub"
+ },
+ "quest:01013A3F": {
+  "name": "Fires in the Sky",
+  "phase": "hub"
+ },
+ "quest:01013A40": {
+  "name": "Strike Up the Band",
+  "phase": "hub"
+ },
+ "quest:01013A04": {
+  "name": "Mixed Signals",
+  "phase": "hub"
+ },
+ "quest:01000FC1": {
+  "name": "Heist of the Centuries",
+  "phase": "hub",
+  "tip": "Careful: Ending choice (kill or trap Elijah, take gold or not); only greed kills you. Leaving the vault with too much gold slows escape"
+ },
+ "quest:01013A03": {
+  "name": "Put the Beast Down",
+  "phase": "hub",
+  "tip": "Careful: Talking the companion down instead of killing them keeps their ending; both complete"
+ },
+ "quest:01013A43": {
+  "name": "Curtain Call at the Tampico",
+  "phase": "hub",
+  "tip": "Careful: Talking the companion down instead of killing them keeps their ending; both complete"
+ },
+ "quest:01013A44": {
+  "name": "Last Luxuries",
+  "phase": "hub",
+  "tip": "Careful: Talking the companion down instead of killing them keeps their ending; both complete"
+ },
+ "quest:01013C18": {
+  "name": "Wake Up the Sierra Madre",
+  "phase": "skip"
+ },
+ "quest:0100F973": {
+  "name": "Elijah Signal Re-Established",
+  "phase": "skip"
+ },
+ "quest:0100F3F7": {
+  "name": "Elijah Signal Established",
+  "phase": "skip"
+ },
+ "quest:02008891": {
+  "name": "Happy Trails Expedition",
+  "phase": "hub",
+  "tip": "Careful: Carry 75 lb or less (100 with Pack Rat); companions stay behind"
+ },
+ "quest:02008893": {
+  "name": "Arrival at Zion",
+  "phase": "hub"
+ },
+ "quest:02008892": {
+  "name": "Supply Train",
+  "phase": "hub"
+ },
+ "quest:0200F6EE": {
+  "name": "Roadside Attraction",
+  "phase": "hub"
+ },
+ "quest:0200F6EF": {
+  "name": "Gone Fishin'",
+  "phase": "hub"
+ },
+ "quest:0200F6F0": {
+  "name": "Tourist Trap",
+  "phase": "hub"
+ },
+ "quest:0200F708": {
+  "name": "Deliverer of Sorrows",
+  "phase": "hub"
+ },
+ "quest:02008894": {
+  "name": "The Grand Staircase",
+  "phase": "hub"
+ },
+ "quest:0200C7C0": {
+  "name": "The Advance Scouts",
+  "phase": "hub"
+ },
+ "quest:0200C7C1": {
+  "name": "The Treacherous Road",
+  "phase": "hub"
+ },
+ "quest:0200C7C2": {
+  "name": "River Monsters",
+  "phase": "hub"
+ },
+ "quest:0200F304": {
+  "name": "Gathering Storms",
+  "phase": "hub",
+  "tip": "Careful: Its answer (fight or flee) picks Crush the White Legs or Flight from Zion"
+ },
+ "quest:02008A36": {
+  "name": "Crush the White Legs",
+  "phase": "skip",
+  "note": "Excluded: the other side of Flight from Zion, Optional: Prisoners of War, Optional: Sanctity of the Dead, Optional: Retake the Bridge"
+ },
+ "quest:02008A37": {
+  "name": "Flight from Zion",
+  "phase": "hub",
+  "tip": "Careful: Daniel's evacuation path: Flight from Zion plus three optional quests, all given together"
+ },
+ "quest:0200B4D3": {
+  "name": "Optional: Prisoners of War",
+  "phase": "hub",
+  "tip": "Careful: Daniel's evacuation path: Flight from Zion plus three optional quests, all given together"
+ },
+ "quest:0200B4D2": {
+  "name": "Optional: Sanctity of the Dead",
+  "phase": "hub",
+  "tip": "Careful: Daniel's evacuation path: Flight from Zion plus three optional quests, all given together"
+ },
+ "quest:0200B4D1": {
+  "name": "Optional: Retake the Bridge",
+  "phase": "hub",
+  "tip": "Careful: Daniel's evacuation path: Flight from Zion plus three optional quests, all given together"
+ },
+ "quest:0200AE9C": {
+  "name": "Chaos in Zion",
+  "phase": "hub",
+  "tip": "Careful: Leaving Zion ends Honest Hearts; finish side quests first"
+ },
+ "quest:02010C25": {
+  "name": "Departing Paradise",
+  "phase": "skip"
+ },
+ "quest:020094C3": {
+  "name": "Rite of Passage",
+  "phase": "hub"
+ },
+ "quest:0200A3B9": {
+  "name": "Bighorners of the Eastern Virgin",
+  "phase": "hub"
+ },
+ "quest:02010C83": {
+  "name": "Civilized Man's Burden",
+  "phase": "hub"
+ },
+ "quest:02010C82": {
+  "name": "A Family Affair",
+  "phase": "hub"
+ },
+ "quest:03002FCA": {
+  "name": "Midnight Science-Fiction Feature!",
+  "phase": "hub"
+ },
+ "quest:03002FCB": {
+  "name": "Welcome to the Big Empty",
+  "phase": "skip"
+ },
+ "quest:03002FCD": {
+  "name": "X-2: Strange Transmissions!",
+  "phase": "hub"
+ },
+ "quest:03002FCE": {
+  "name": "X-8: High School Horror!",
+  "phase": "hub"
+ },
+ "quest:03002FCF": {
+  "name": "X-13: Attack of the Infiltrator!",
+  "phase": "hub"
+ },
+ "quest:03002FCC": {
+  "name": "Old World Blues",
+  "phase": "hub",
+  "tip": "Careful: Killing the Think Tank instead of talking to them fails their talk quests; talk them down"
+ },
+ "quest:030112E3": {
+  "name": "All My Friends Have Off Switches",
+  "phase": "hub"
+ },
+ "quest:030112D6": {
+  "name": "Field Research",
+  "phase": "hub"
+ },
+ "quest:030112E5": {
+  "name": "Influencing People",
+  "phase": "hub"
+ },
+ "quest:030166E2": {
+  "name": "Sonic Emitter Upgrade",
+  "phase": "hub"
+ },
+ "quest:03014CFB": {
+  "name": "What's In A Name?",
+  "phase": "hub"
+ },
+ "quest:03014CFE": {
+  "name": "When Visitors Attack!",
+  "phase": "hub"
+ },
+ "quest:03014C63": {
+  "name": "On The Same Wavelength",
+  "phase": "hub"
+ },
+ "quest:03014BF8": {
+  "name": "A Brain's Best Friend",
+  "phase": "hub"
+ },
+ "quest:03014C2C": {
+  "name": "Coming Out Of Her Shell",
+  "phase": "hub"
+ },
+ "quest:03014C2D": {
+  "name": "He Came... And Went",
+  "phase": "hub"
+ },
+ "quest:030121E3": {
+  "name": "Picking Your Brains",
+  "phase": "hub"
+ },
+ "quest:03010915": {
+  "name": "Project X-13 Redux",
+  "phase": "hub",
+  "tip": "Careful: Optional replay of the test"
+ },
+ "quest:03006D8D": {
+  "name": "Project X-13",
+  "phase": "hub"
+ },
+ "quest:030124AA": {
+  "name": "X-8 Data Retrieval Test Replay",
+  "phase": "hub",
+  "tip": "Careful: Optional replay of the test"
+ },
+ "quest:0300DD5C": {
+  "name": "X-8 Data Retrieval Test",
+  "phase": "hub"
+ },
+ "quest:04003603": {
+  "name": "The Reunion",
+  "phase": "hub",
+  "tip": "Careful: Finish ED-E My Love first; Lonesome Road uses ED-E"
+ },
+ "quest:0400360F": {
+  "name": "The Job",
+  "phase": "hub"
+ },
+ "quest:04003617": {
+  "name": "The Silo",
+  "phase": "hub"
+ },
+ "quest:040039E3": {
+  "name": "The Launch",
+  "phase": "hub"
+ },
+ "quest:04003610": {
+  "name": "The Divide",
+  "phase": "hub"
+ },
+ "quest:04003613": {
+  "name": "The Tunnelers",
+  "phase": "hub"
+ },
+ "quest:04003616": {
+  "name": "The Courier",
+  "phase": "hub"
+ },
+ "quest:04003615": {
+  "name": "The End",
+  "phase": "hub",
+  "tip": "Careful: Cancelling the launch keeps Long 15 and Dry Wells intact"
+ },
+ "quest:0400BF03": {
+  "name": "The Apocalypse",
+  "phase": "skip",
+  "note": "Excluded: the other side of The End"
+ },
+ "quest:1E012CFF": {
+  "name": "Once More Into the Deep",
+  "phase": "branch",
+  "branch": "yesman",
+  "tip": "Careful: Constantine's line (four quests) and Gaius Magnus' line (four quests) exclude each other; split them across the Yes Man (or House) and Legion branches (unconfirmed)",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E0079ED": {
+  "name": "Rallying the Troops",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:1E012CFF",
+   "quest:1E004E34"
+  ],
+  "unsure": true
+ },
+ "quest:1E00A026": {
+  "name": "Redemption Run",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:1E0079ED",
+   "quest:1E004E34"
+  ],
+  "unsure": true
+ },
+ "quest:1E00A644": {
+  "name": "The Siege of Dry Wells",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:1E00A026",
+   "quest:1E004E34"
+  ],
+  "tip": "Careful: Constantine's challenge kills Gaius Magnus, ending Gaius' quest line (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1E00201F": {
+  "name": "Drain Duty",
+  "phase": "hub",
+  "tip": "Careful: Keep Decanus Octavius alive; Choosing a Champion needs him (unconfirmed)",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E0064EA": {
+  "name": "Impending Doom",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E004E34": {
+  "name": "Guided by Ghosts",
+  "phase": "hub",
+  "tip": "Careful: Dry Wells is Legion land reached by boat; it needs the Legion not hostile, so never the NCR branch (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1E012D00": {
+  "name": "Blood Oath",
+  "phase": "branch",
+  "branch": "legion",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E005E83": {
+  "name": "The Final Hunt",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:1E012D00",
+   "quest:1E004E34"
+  ],
+  "tip": "Careful: Optional route kills the Hunters' Guild leaders; finish the Hunters' Guild quests at the hub first (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1E005E84": {
+  "name": "Choosing a Champion",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:1E005E83",
+   "quest:1E004E34"
+  ],
+  "unsure": true
+ },
+ "quest:1E002D60": {
+  "name": "Extinguishing the Flame of Hope",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:1E005E84",
+   "quest:1E004E34"
+  ],
+  "tip": "Careful: Kills Diego and the Liberator; do Unshackled: Part III (bargain ending) at the hub first (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1E0206FE": {
+  "name": "Proving Grounds",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E020CE8": {
+  "name": "The Hunter's Call",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E020CED": {
+  "name": "Blood and Bone",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E020CEE": {
+  "name": "Reclaim the Wilds",
+  "phase": "hub",
+  "after": [
+   "quest:1E020CED",
+   "quest:1E004E34"
+  ],
+  "tip": "Careful: Pick 'fight another day'; the suicide charge against the Legion ties into Gaius' The Final Hunt (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1E005F89": {
+  "name": "Bottom of the Well",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E0281B8": {
+  "name": "Trade Secrets",
+  "phase": "hub",
+  "tip": "Careful: Convincing the merchant to leave is the gentle option (unconfirmed)",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E0282A9": {
+  "name": "Voices From the Depths",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E003C4B": {
+  "name": "New Digs",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E021F14": {
+  "name": "Unshackled: Part I",
+  "phase": "hub",
+  "unsure": true,
+  "after": [
+   "quest:1E004E34"
+  ]
+ },
+ "quest:1E003A11": {
+  "name": "Unshackled: Part II",
+  "phase": "hub",
+  "after": [
+   "quest:1E021F14",
+   "quest:1E004E34"
+  ],
+  "unsure": true
+ },
+ "quest:1E003A62": {
+  "name": "Unshackled: Part III",
+  "phase": "hub",
+  "after": [
+   "quest:1E003A11",
+   "quest:1E004E34"
+  ],
+  "tip": "Careful: Bargain for the slaves' freedom; killing Proximus and the slavemasters is Legion infamy, and killing Diego breaks Extinguishing the Flame of Hope (unconfirmed)",
+  "unsure": true
+ },
+ "quest:17011162": {
+  "name": "Left My Heart...",
+  "phase": "hub"
+ },
+ "quest:17001AAE": {
+  "name": "Through the Valley",
+  "phase": "hub"
+ },
+ "quest:17011779": {
+  "name": "Crossing the Divide",
+  "phase": "hub",
+  "tip": "Careful: Warhead detonations along the Divide; collect before The Courier"
+ },
+ "quest:1F00903F": {
+  "name": "That's When Your Heartaches Begin",
+  "phase": "hub",
+  "tip": "Careful: Enter through the Mojave Outpost back gate; needs NCR not hostile (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009048": {
+  "name": "Running Bear",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:1F00903F"
+  ],
+  "tip": "Careful: Royez (NCR) path, one of the mod's three main lines; locks the Stanton and Morton lines (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009049": {
+  "name": "For the Good of the Nation",
+  "phase": "branch",
+  "branch": "ncr",
+  "after": [
+   "quest:1F009048"
+  ],
+  "tip": "Careful: Royez moves on Morton; the alternative (move on Stanton) is For the Good of the People (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F00904A": {
+  "name": "For the Good of the People",
+  "phase": "branch",
+  "branch": "yesman",
+  "after": [
+   "quest:1F009048"
+  ],
+  "tip": "Careful: Royez moves on Stanton (Casa Stanton raided); finish Casa Stanton side quests at the hub first (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F00904E": {
+  "name": "Ain't My First Rodeo",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:1F00903F"
+  ],
+  "tip": "Careful: Stanton path; locks the Royez and Morton lines (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009050": {
+  "name": "The Ugly Truth",
+  "phase": "branch",
+  "branch": "house",
+  "after": [
+   "quest:1F00904E"
+  ],
+  "unsure": true
+ },
+ "quest:1F00905C": {
+  "name": "No Half Measures",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:1F00903F"
+  ],
+  "tip": "Careful: Morton path kills Colonel Royez and the Baker sheriffs (NCR infamy likely); locks the other two lines (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009061": {
+  "name": "He Picked a Bad Day to Die",
+  "phase": "branch",
+  "branch": "legion",
+  "after": [
+   "quest:1F00905C"
+  ],
+  "tip": "Careful: Kills Frick Stanton (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009062": {
+  "name": "From Bad to Worse",
+  "phase": "skip",
+  "after": [
+   "quest:1F00905C"
+  ],
+  "note": "Excluded: the other side of He Picked a Bad Day to Die",
+  "unsure": true
+ },
+ "quest:1F009E60": {
+  "name": "Who Raids the Raiders?",
+  "phase": "hub",
+  "after": [
+   "quest:1F00903F"
+  ],
+  "tip": "Careful: Shared by the Royez and Stanton paths; bribe or pardon rather than kill to keep options (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009063": {
+  "name": "Good Cop, Bad Cop",
+  "phase": "hub",
+  "tip": "Careful: Do before the Morton path, which kills Sheriff Crow (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009064": {
+  "name": "Why Don't We Do Right?",
+  "phase": "hub",
+  "after": [
+   "quest:1F010154"
+  ],
+  "tip": "Careful: Raids and arrests the Castle Organization, which ends No Rough Stuff (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F009B41": {
+  "name": "If There's a Hell Below",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F013E72": {
+  "name": "Red Roses for a Blue Lady",
+  "phase": "hub",
+  "tip": "Careful: Needs four Legion uniforms and Centurion armor; looting them off killed legionaries is infamy, so buy or use pre-Mark kills (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F00EBAC": {
+  "name": "I Hated the Day I Was Born",
+  "phase": "hub",
+  "tip": "Careful: Optional step kills Marked Men in the clinic (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F0096F7": {
+  "name": "Scars of the Divide",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F00DA67": {
+  "name": "Ain't Got No Home",
+  "phase": "hub",
+  "tip": "Careful: Needs Stubbs at Hacienda Stanton and Leland Hightower alive (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F010DDB": {
+  "name": "Build Me Up, Buttercup",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F005CDA": {
+  "name": "All I Need's a Little More Power",
+  "phase": "hub",
+  "tip": "Careful: Power choice overlaps California Soul (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F00874C": {
+  "name": "Wild Blue Yonder",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F010152": {
+  "name": "When I Get Low",
+  "phase": "hub",
+  "after": [
+   "quest:1F010154"
+  ],
+  "tip": "Careful: Ends with Nut arrested, which closes Castle Organization work (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F010154": {
+  "name": "No Rough Stuff",
+  "phase": "hub",
+  "tip": "Careful: Working for the Castle Organization; finish before the sheriff arrests Nut and raids the gang (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F00E21D": {
+  "name": "Way Down in the Hole",
+  "phase": "hub",
+  "tip": "Careful: Avoid the option that sends Bunker Bob to attack Fort Westin (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F010446": {
+  "name": "I Got Your Six",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F002F88": {
+  "name": "I Didn't Slip, I Wasn't Pushed, I Fell",
+  "phase": "hub",
+  "after": [
+   "quest:0011F86A"
+  ],
+  "tip": "Careful: Kills Walter Phebus, who Pheeble Will needs alive; finish Pheeble Will first (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F008855": {
+  "name": "Bugle Call Rag",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F00F3F8": {
+  "name": "California Soul",
+  "phase": "hub",
+  "after": [
+   "quest:1F005CDA"
+  ],
+  "unsure": true
+ },
+ "quest:1F010B3C": {
+  "name": "I Been Dealing With the Devil",
+  "phase": "hub",
+  "tip": "Careful: Far Go and Crimson Caravan (Slidell) options exclude each other inside the quest (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F010B3D": {
+  "name": "Running Around in Circles",
+  "phase": "hub",
+  "after": [
+   "quest:1F010DDB"
+  ],
+  "tip": "Careful: Robbing Hightower may close his quests; report Carlisle instead (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1F010095": {
+  "name": "One Piece at a Time",
+  "phase": "hub",
+  "unsure": true
+ },
+ "quest:1F00BBA0": {
+  "name": "The Bar-None Ranch",
+  "phase": "hub",
+  "tip": "Careful: Casa Stanton quest; do before any main path kills Frick Stanton (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1C00A84A": {
+  "name": "It Only Hurts for a Little While",
+  "phase": "hub",
+  "tip": "Careful: Restored Khan initiation; no faction cost known (unconfirmed)",
+  "unsure": true
+ },
+ "quest:1C00B824": {
+  "name": "If It Wasn't For Betsy",
+  "phase": "hub",
+  "unsure": true
+ }
+}

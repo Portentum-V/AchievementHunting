@@ -22,6 +22,9 @@ Layout, worked out from the user's own saves (FO3SAVEGAME format, form version 2
 - The tag skills live in the PlayerClass change form (FalloutNV.esm 0x57E6A): four u32 actor
   value indices, 0xFFFFFFFF for an empty slot. The esm leaves all four empty.
 - The player's base NPC (0x7) holds the SPECIAL chosen at creation.
+- A quest's change form starts with its runtime flags byte: 0x20 once the quest has started,
+  0x02 once it is over, and 0x40 with 0x02 when it failed (seen on the user's saves: a started
+  quest reads 0x21, a finished one 0x22 or 0x23; the other bits are the quest's own settings).
 """
 import struct
 from pathlib import Path
@@ -192,6 +195,18 @@ class Save:
             return []
         vals = [struct.unpack_from("<I", b, i)[0] for i in range(0, len(b) - 4, 5) if b[i + 4] == 0x7C]
         return [v for v in vals if 32 <= v <= 45]
+
+    def quest_status(self, fid):
+        """'started', 'finished', 'failed', or None when the quest has not started."""
+        b = self.form(fid)
+        if not b:
+            return None
+        f = b[0]
+        if f & 0x40:
+            return "failed"
+        if f & 0x02:
+            return "finished"
+        return "started" if f & 0x20 else None
 
     def changed(self, fids):
         """The given reference IDs that have a change form (taken, moved or used)."""

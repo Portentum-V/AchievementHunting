@@ -310,8 +310,17 @@ show one stage, a pin to find its steps, or a place button to find its pin.
 The square button shows the whole route. Ticks share the Playthrough page's
 store, so a step ticked on one page shows ticked on the other.
 
+The top bar counts skill books found and Star bottle caps against the 50
+the Star Cap quest asks for. Both counts cover every map, DLC included, and
+leave out hidden mods. A book or cap your newest save shows as taken counts
+as found; `live/fnv_live.py` writes those into `live-data.js`.
+
 Edit order moves steps with the arrow buttons or by dragging, within a stage
-or into the next one. A stage that `guide.js` marks `fixed: true` keeps its
+or into the next one. Two buttons after the arrows skip ahead. One
+sends a step to the start of the next stage; the other sends it to the end
+of the route.
+
+A stage that `guide.js` marks `fixed: true` keeps its
 order: Goodsprings, the last step before the hub save, and the speed run.
 Saves and branches never move. A moved step keeps its tick, because the
 tick key names the stage the step came from. Only this page keeps the
@@ -323,12 +332,18 @@ each next stop in turn. Each click moves that pin's open steps, the ones
 still ahead in the route, to right after the last stop. After a stop in a
 locked stage, they open the next movable stage. Undo steps back one click.
 
+Export downloads the plan's order with its ticks as a JSON file, and Import
+loads one back. Use them to move an order between browsers or into
+`guide.js`.
+
 The saved order names each stage, so a new stage in `guide.js` does not
 shift it. Orders saved before that used stage positions; `addedLater: true`
 marks a stage they skip.
 
 Show next N draws only the next N open steps, plus the last done one
-before them, where you stand. 0 draws every step. A step that names skill
+before them, where you stand. 0 draws every step. Stage shows one stage's
+line, pins and steps, and hides the rest; the page keeps that choice per
+plan. A step that names skill
 books stops at each book rather than at a map marker. The pin is blue, and
 a click marks the book found and ticks the step.
 
@@ -392,6 +407,50 @@ skill books, casino bans and quest givers this way.
 Quest rewards and shop stock have no place in the world, so the Items page
 lists them instead.
 
+### Quests on the Max build route
+
+The Max build route holds every quest, split into legs by area.
+`map/route_plan.py` writes them into `guide.js` and sets the plan's default
+order:
+
+```
+py -I fnv-tracker/map/route_plan.py [exported route .json] [--keep 20]
+```
+
+- A leg is a run of a quest's objectives whose targets lie within 100 map
+  pixels of each other. Goodsprings to Primm is about 375. A leg's pin sits
+  where its objectives point. Objectives that read alike, such as "Upgrade
+  Ranger Station Alpha" and "... Bravo", are open at once, so their legs go
+  in any order.
+- The script keeps the exported route's first 20 steps, its ticked steps
+  and its story steps in place. It then places each quest leg and each
+  loose skill book where it adds the least travel. A place you have already
+  visited counts as one fast-travel hop. Legs of one quest that land next to
+  each other merge into one step.
+- Every Mojave skill book goes in Road to Vegas, at its cheapest spot there,
+  so you read books as early as you can. Five wait until after it:
+  - two behind Hard locks, which need Lockpick 75;
+  - the Followers Safehouse copy, since the Followers must like you;
+  - the Tops presidential suite copy, in Benny's suite;
+  - the Hidden Valley copy, in the Brotherhood bunker.
+
+  `GATED` in the script lists them, and DLC books stay in their DLC.
+- DLC and mod legs follow the step that enters their worldspace, so they
+  keep that step's level. Base-game story quests stay with the hand-written
+  steps, which order Benny and Mr. House.
+- `map/quest-plan.json` sorts each quest into one of three phases. A hub
+  quest goes before the hub save. A branch quest goes after it, in one
+  branch. A skip quest is a failure state or one side of an either-or
+  choice. The file also gives each quest's prerequisites and a warning.
+  These come from objective text and game knowledge, not a read wiki page;
+  `unsure: true` marks a guess, mostly for mod quests.
+- A quest your newest save shows finished or failed gets no legs.
+
+The Map page uses the plan's order until you edit it. To take up a new
+order after an edit, click Reset order. Your ticks stay. The Playthrough
+page lists the legs in one "Quests" stage, because it shows stages in
+`guide.js` order.
+
 ## Quests
 
 The Quests page lists every quest the Pip-Boy shows: 246 with the DLC and
@@ -404,7 +463,17 @@ giver. A quest without one starts from a script, a radio signal or another
 quest. The map's Quests layer holds the same markers, and a tick on either
 page marks the quest done on both. Start marks a quest you began and have not
 finished. The In progress filter lists those, and the map's quest card has the
-same Started box. `build_map.py` writes
+same Started box.
+
+Fail marks a quest you can no longer finish. The map then
+counts that quest's route legs as done. A ticked route leg also counts as a
+start.
+
+When `live/fnv_live.py` has run, the page also reads your newest save's
+quest status. The save keeps a flags byte per quest. 0x20 means started,
+0x02 means over, and 0x40 marks a failure. A quest the save shows started,
+finished or failed counts as such on this page and on the map. Your own
+marks stay. `build_map.py` writes
 `quests/quests-data.js` from the QUST records of every installed plugin.
 
 A route step can name quests and challenges in its `items` list. For those,

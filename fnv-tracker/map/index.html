@@ -60,6 +60,8 @@
   .tog { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
   .tog input { accent-color: var(--accent); }
   .meta { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .meta + .meta { margin-left: 0; }
+  #tally b { color: var(--ink); font-weight: 600; }
 
   .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; align-items: start; }
   @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
@@ -119,7 +121,6 @@
   .places button:hover { border-color: var(--accent); color: var(--accent); }
   .hub { margin: 14px 0 0; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 13px; color: var(--muted); }
   .hub b { color: var(--accent); }
-  .foot { color: var(--muted); font-size: 12.5px; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
   /* Layers popover */
@@ -233,6 +234,8 @@
     <label class="tog rt"><input type="checkbox" id="optEdit"> Edit order</label>
     <label class="tog rt" title="Click pins in the order you want to visit them"><input type="checkbox" id="optDraw"> Draw route</label>
     <label class="tog rt" title="0 shows every step">Show next <input type="number" id="optHops" min="0" max="999" step="1" inputmode="numeric" aria-label="Map steps to show, 0 for all"> steps</label>
+    <label class="tog rt" title="Show one stage's route, pins and steps">Stage <select id="optStage" aria-label="Stage to show"></select></label>
+    <span class="meta" id="tally" title="Every map, DLC included; hidden mods are left out"></span>
     <span class="meta" id="meta"></span>
   </div>
 
@@ -249,19 +252,13 @@
     </div>
     <div class="side" id="side"></div>
   </div>
-  <div class="foot">Drag to pan, scroll to zoom. Click a numbered pin to find its steps, a place button to find it on the map,
-    and a stage heading to show only that stage. The page opens on the next stage; the square button shows the whole route.
-    Edit order moves steps with the arrow buttons or by dragging; locked stages keep the story's order, and Reset order restores the plan.
-    Draw route reorders on the map: click a pin to start from, then each next stop in turn. Show next sets how many open steps the map draws; 0 draws them all. A blue pin is a skill book: click it to mark the book found.
-    Layers add collectibles from the game files: click one to mark it found. An item inside a building sits at the building's door.
-    Freeside, the Strip and Vault 3 lie in their own worldspaces, which the game itself places on this map.
-    On the Free map tab, the map menu opens each DLC worldspace: its relief and building outlines come from the game's terrain and objects.
-    Quest rewards and shop stock are on the Items page. The faction branches after the hub save all end at Hoover Dam.</div>
 </div>
 
 <script src="../guide.js"></script>
 <script src="../steam_status.js"></script>
 <script src="map-data.js"></script>
+<script src="../quests/quests-data.js"></script>
+<script src="../live/live-data.js"></script>
 <script>
 (() => {
   const G = window.GUIDE || { achievements: {} };
@@ -280,7 +277,7 @@
   const loadOpt = () => { try { return JSON.parse(localStorage.getItem(MS)) || {}; } catch { return {}; } };
   const opt = Object.assign({ route: true, hide: false, free: false, edit: false, draw: false, hops: 0, hideFound: false, q: "",
     layersPlan: {}, layersFree: { locations: true, books: true, snowglobes: true, starcaps: true, weapons: true, armor: true, companions: true,
-      sinkholo: true, warheads: true, eyebot: true, commissary: true }, map: "mojave", hideMods: {}, found: {}, order: {}, open: {} }, loadOpt());
+      sinkholo: true, warheads: true, eyebot: true, commissary: true }, map: "mojave", hideMods: {}, found: {}, started: {}, failed: {}, order: {}, open: {} }, loadOpt());
   if ("buildings" in opt) { if (opt.buildings === false) opt.doors = false; delete opt.buildings; }  // the old single switch
   if ("places" in opt) { if (opt.places) opt.layersPlan.locations = true; delete opt.places; }  // the old "All map markers" box
   const saveOpt = () => { try { localStorage.setItem(MS, JSON.stringify(opt)); } catch {} };
@@ -300,6 +297,10 @@
   const MAP = Object.fromEntries(MAPS.map(m => [m.id, m]));
   const PLACE = {};
   for (const [name, x, y, approx, type] of MOJ.markers) PLACE[name] = { name, x, y, approx: !!approx, type: type || 0 };
+  // Quest status read from your newest save by live/fnv_live.py, when you have run it.
+  const SAVEQ = window.FNV_LIVE?.quests || {};
+  // The places quest objectives point to (quests-data.js), so a quest leg's step gets a pin there.
+  for (const [name, [m, x, y]] of Object.entries(window.FNV_QUEST_SPOTS || {})) if (m === MOJ.id && !PLACE[name]) PLACE[name] = { name, x, y, approx: false, type: 0, objective: true };
   const TYPES = D.types || {};
   // One symbol per map marker type, drawn on a 16-unit grid in the marker's text color.
   const SYM = {
@@ -400,9 +401,11 @@
   }
   let unlockedNow = new Set();
   // The Quests and Challenges pages follow the same rule (route-links.js).
-  const isFound = id => LINKS[id]
+  // Skill books and Star bottle caps your newest save shows as taken count as found.
+  const SAVEB = new Set([...(window.FNV_LIVE?.booksTaken || []).map(b => b.id), ...(window.FNV_LIVE?.starCapsTaken || [])]);
+  const isFound = id => SAVEQ[id] === "finished" || SAVEB.has(id) || (LINKS[id]
     ? LINKS[id].some(l => store.plan?.[l.plan]?.[l.key] || (l.ach.length > 0 && l.ach.every(k => unlockedNow.has(k))))
-    : !!opt.found[id];
+    : !!opt.found[id]);
   const curPlan = () => PLANS.find(p => p.id === store.planTab) || PLANS.find(p => p.id === "maxbuild") || PLANS[0];
   const asStep = s => typeof s === "string" ? { text: s, ach: [], at: [] } : { text: s?.text || "", ach: s?.ach || [], at: Array.isArray(s?.at) ? s.at : [] };
 
@@ -418,16 +421,19 @@
       const steps = (st.steps || []).map(raw => {
         const s = asStep(raw);
         const key = `${name}|${s.text}`;
-        const done = !!checked[key] || (s.ach.length > 0 && s.ach.every(k => unlocked.has(k)));
+        // A leg of a quest you marked failed counts as done: nothing is left to do there.
+        const failed = !!(raw?.quest && (opt.failed?.[raw.quest] || SAVEQ[raw.quest] === "failed"));
+        const done = !!checked[key] || failed || (raw?.quest && SAVEQ[raw.quest] === "finished") || (s.ach.length > 0 && s.ach.every(k => unlocked.has(k)));
         // A step that picks up skill books stops at each book, not at the nearest map marker.
         const books = (raw?.items || []).map(id => BYID.get(id)).filter(it => it && it.layer === "books" && it.map === MOJ.id);
         for (const b of books) PLACE["book:" + b.id] ||= { name: b.name, label: `${b.name} (${b.place})`, x: b.x, y: b.y, approx: false, type: 0, book: b.id };
         const at = books.length ? books.map(b => "book:" + b.id) : s.at.filter(p => PLACE[p]);
-        return { ...s, key, done, at, home: si };
+        return { ...s, key, done, failed, at, home: si, quest: raw?.quest || null };
       });
-      return { si, name, note: st.note, run: st.run, steps, fixed: !!st.fixed };
+      return { si, name, note: st.note, run: st.run, steps, fixed: !!st.fixed, generated: !!st.generated };
     });
-    let ord = opt.order[plan.id];
+    // Your edited order, else the plan's own (route_plan.py writes plan.order for the Max build).
+    let ord = opt.order[plan.id] || plan.order;
     // Orders saved before stages had names in them used stage positions. A stage marked
     // addedLater in guide.js did not exist then, so it is skipped when reading those.
     if (ord && Object.keys(ord).length && Object.keys(ord).every(k => /^\d+$/.test(k))) {
@@ -459,6 +465,29 @@
     return stages;
   }
   const isEdited = () => !!opt.order[curPlan().id];
+  // Export writes the plan's step order (stage name -> step keys, the same shape opt.order keeps)
+  // and its ticks, so the order can move between browsers or into guide.js. Import reads it back.
+  function exportOrder() {
+    const plan = curPlan();
+    const order = opt.order[plan.id] || Object.fromEntries(model(plan).filter(st => !st.fixed).map(st => [st.name, st.steps.map(s => s.key)]));
+    const data = { game: "fnv", plan: plan.id, exported: new Date().toISOString(), order, ticks: store.plan[plan.id] || {}, started: opt.started || {}, failed: opt.failed || {}, found: opt.found || {} };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+    a.download = `fnv-route-${plan.id}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  document.addEventListener("change", async ev => {
+    if (ev.target.id !== "importFile" || !ev.target.files[0]) return;
+    try {
+      const d = JSON.parse(await ev.target.files[0].text());
+      const plan = curPlan();
+      if (d.plan !== plan.id || !d.order) throw new Error(`the file is for plan "${d.plan}", and this tab shows "${plan.id}"`);
+      opt.order[plan.id] = d.order; saveOpt();
+      keepScroll(() => render(false));
+    } catch (e) { alert("Could not import: " + e.message); }
+    ev.target.value = "";
+  });
   let win = null;  // keys of the steps "Show next N" leaves on the map; null shows all
   const placeLabel = p => PLACE[p]?.label || p;
 
@@ -632,13 +661,16 @@
     }
   }
 
+  // The Stage picker: one stage's line, pins and list, kept per plan; "" shows every stage.
+  const onlyStage = () => opt.onlyStage?.[curPlan().id] || "";
+  const stageShown = st => !onlyStage() || st.name === onlyStage();
   function draw() {
     drawLayers();
     gRoute.innerHTML = gPins.innerHTML = "";
     if (opt.free) { scaleMarks(); return; }
     // The route: every visible step's places in plan order, one line per stage.
     if (opt.route) {
-      for (const st of M.filter(st => st.steps.length)) {
+      for (const st of M.filter(st => st.steps.length && stageShown(st))) {
         const pts = [];
         for (const s of visibleSteps(st)) for (const p of s.at) {
           const q = PLACE[p];
@@ -647,7 +679,7 @@
         if (pts.length > 1) el("polyline", { class: "route" + (selStage !== null && selStage !== st.si ? " dim" : ""), points: pts.map(p => `${p.x},${p.y}`).join(" ") }, gRoute);
       }
     }
-    const pins = pinsFor(M.map(st => ({ ...st, steps: visibleSteps(st) })));
+    const pins = pinsFor(M.map(st => ({ ...st, steps: stageShown(st) ? visibleSteps(st) : [] })));
     // Draw later pins first, so the earliest number sits on top where pins overlap.
     for (const [name, pin] of [...pins].reverse()) {
       const first = pin.steps[0];
@@ -687,11 +719,15 @@
     if (opt.free) { renderFree(); return; }
     const plan = curPlan();
     const movable = M.filter(st => !st.fixed).map(st => st.si);
-    let html = plan.note ? `<p class="snote" style="margin-top:12px">${esc(plan.note)}</p>` : "";
+    // The plan's note lives on the Playthrough page; the map keeps the side panel for steps.
+    let html = "";
     if (opt.draw) html += `<div class="drawbar" role="status">${esc(drawMsg || (drawFrom ? "Click the next stop. It moves right after the dashed pin." : "Click the pin to start from. Then click each next stop in order; each one moves right after the last."))}
       <button class="btn" data-act="undo" ${drawUndo.length ? "" : "disabled"}>Undo</button><button class="btn" data-act="restart" ${drawFrom ? "" : "disabled"}>Pick a new start</button></div>`;
-    if (opt.edit) html += `<div class="ebar">${isEdited() ? "Your order is in use." : "The plan's own order."} <button class="btn" data-act="reset" ${isEdited() ? "" : "disabled"}>Reset order</button></div>`;
+    if (opt.edit) html += `<div class="ebar">${isEdited() ? "Your order is in use." : "The plan's own order."} <button class="btn" data-act="reset" ${isEdited() ? "" : "disabled"}>Reset order</button>
+      <button class="btn" data-act="export" title="Download this plan's order, with its ticks, as a JSON file">Export</button>
+      <button class="btn" data-act="import" title="Load an order from a file Export made">Import</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>`;
     for (const st of M) {
+      if (!stageShown(st)) continue;
       if (st.save) { html += `<div class="hub"><b>${esc(st.name)}</b>${st.note ? ` - ${esc(st.note)}` : ""}</div>`; continue; }
       if (st.branches) { html += `<div class="stage"><h3>${esc(st.name)}</h3><p class="snote">${esc(st.branches.join(", "))}. ${esc(st.note || "")}</p></div>`; continue; }
       const numbered = st.steps.filter(s => s.n);
@@ -699,6 +735,7 @@
       const canMove = opt.edit && !st.fixed;
       const mi = movable.indexOf(st.si);
       const shown = st.steps.filter(s => !(opt.hide && s.done));
+      if (st.generated && !st.steps.length) continue;  // every generated step sits in another stage
       html += `<div class="stage${selStage === st.si ? " sel" : ""}" data-stage="${st.si}">
         <h3 data-stagehead="${st.si}" title="Show only this stage">${st.run ? esc(st.run) + ": " : ""}${esc(st.name)} <small>${numbered.length ? `${doneN}/${numbered.length} map steps` : "no map steps"}</small>${opt.edit && st.fixed ? ` <span class="lock">locked order</span>` : ""}</h3>
         ${st.note ? `<p class="snote">${esc(st.note)}</p>` : ""}
@@ -706,8 +743,8 @@
           <li class="${s.done ? "done" : ""}${s === selStep || (selPlace && s.at.includes(selPlace)) ? " sel" : ""}${canMove ? " mv" : ""}" data-key="${esc(s.key)}" ${canMove ? `draggable="true"` : ""}>
             <span class="n">${s.n ?? ""}</span>
             <input type="checkbox" data-step="${esc(s.key)}" ${s.done ? "checked" : ""} aria-label="Done">
-            <span><span class="t">${esc(s.text)}</span>${s.home !== st.si ? ` <span class="moved">(moved from ${esc(M[s.home].name)})</span>` : ""}${s.at.length ? `<span class="places">${s.at.map(p => `<button data-goto="${esc(p)}" data-skey="${esc(s.key)}">${esc(placeLabel(p))}${PLACE[p].approx ? " (own worldspace)" : ""}</button>`).join("")}</span>` : ""}</span>
-            ${canMove ? `<span class="mvb"><button data-mv="-1" data-mkey="${esc(s.key)}" title="Move up" aria-label="Move up" ${i === 0 && mi <= 0 ? "disabled" : ""}>&#9650;</button><button data-mv="1" data-mkey="${esc(s.key)}" title="Move down" aria-label="Move down" ${i === shown.length - 1 && mi === movable.length - 1 ? "disabled" : ""}>&#9660;</button></span>` : ""}
+            <span><span class="t">${esc(s.text)}</span>${s.failed ? ` <span class="moved">(quest failed)</span>` : ""}${s.home !== st.si && !M[s.home].generated ? ` <span class="moved">(moved from ${esc(M[s.home].name)})</span>` : ""}${s.at.length ? `<span class="places">${s.at.map(p => `<button data-goto="${esc(p)}" data-skey="${esc(s.key)}">${esc(placeLabel(p))}${PLACE[p].approx ? " (own worldspace)" : ""}</button>`).join("")}</span>` : ""}</span>
+            ${canMove ? `<span class="mvb"><button data-mv="-1" data-mkey="${esc(s.key)}" title="Move up" aria-label="Move up" ${i === 0 && mi <= 0 ? "disabled" : ""}>&#9650;</button><button data-mv="1" data-mkey="${esc(s.key)}" title="Move down" aria-label="Move down" ${i === shown.length - 1 && mi === movable.length - 1 ? "disabled" : ""}>&#9660;</button><button data-send="next" data-mkey="${esc(s.key)}" title="Send to the start of the next stage" aria-label="Send to the next stage">&raquo;</button><button data-send="end" data-mkey="${esc(s.key)}" title="Send to the end of the route" aria-label="Send to the end of the route">&#8650;</button></span>` : ""}
           </li>`).join("")}</ul></div>`;
     }
     $("#side").innerHTML = html;
@@ -758,6 +795,9 @@
     M = model(plan);
     $("#tabs").innerHTML = `<div class="seg">${PLANS.map(p => `<button data-plan="${esc(p.id)}" aria-pressed="${!opt.free && p === plan}">${esc(p.label || p.id)}</button>`).join("")}<button data-plan="" aria-pressed="${opt.free}">Free map</button></div>`;
     for (const e of document.querySelectorAll(".rt")) e.hidden = opt.free;
+    const named = M.filter(st => st.steps.length).map(st => st.name);
+    if (onlyStage() && !named.includes(onlyStage())) delete opt.onlyStage[plan.id];
+    $("#optStage").innerHTML = `<option value="">All stages</option>` + named.map(n => `<option value="${esc(n)}" ${n === onlyStage() ? "selected" : ""}>${esc(n)}</option>`).join("");
     $("#mapSel").hidden = !opt.free;
     const groups = [...new Set(MAPS.map(m => m.group))];
     $("#mapSel").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${MAPS.filter(m => m.group === g).map(m => `<option value="${esc(m.id)}" ${m === curMap() ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</optgroup>`).join("");
@@ -770,13 +810,17 @@
       const places = new Set(all.flatMap(s => s.at));
       $("#meta").textContent = `${all.filter(s => s.done).length} of ${all.length} map steps done, ${places.size} places${isEdited() ? ", your order" : ""}`;
     }
+    // Books and Star bottle caps over every map. The Star Cap quest asks for 50 caps.
+    const tally = layer => { const all = ALL.filter(it => it.layer === layer && modOn(it)); return [all.filter(it => isFound(it.id)).length, all.length]; };
+    const [bf, bn] = tally("books"), [cf, cn] = tally("starcaps");
+    $("#tally").innerHTML = `Books <b>${bf}/${bn}</b> &middot; Star caps <b>${cf}/50</b> (${cn} placed)`;
     drawBuildings();
     renderLayers(); draw(); renderSide();
     if (refit) fitRoute();
   }
   function fitRoute() {
     if (opt.free) { const pts = ALL.filter(shownItem); if (pts.length > 1) fit(pts, 30); else setView(0, 0, MW, MH); return; }
-    const steps = M.filter(st => selStage === null || st.si === selStage).flatMap(st => visibleSteps(st));
+    const steps = M.filter(st => (selStage === null || st.si === selStage) && stageShown(st)).flatMap(st => visibleSteps(st));
     fit([...new Set(steps.flatMap(s => s.at))].map(p => PLACE[p]));
   }
   const keepScroll = fn => { const top = $("#side").scrollTop; fn(); $("#side").scrollTop = top; };
@@ -812,7 +856,7 @@
     const L = LAYER[it.layer];
     $("#card").innerHTML = `<button class="x" data-act="close" aria-label="Close">&times;</button><b>${esc(it.name)}</b>
       <div class="k">${esc(L.label)}${it.place ? ": " + esc(it.place) : ""}</div>${it.note ? `<div class="k">${esc(it.note)}</div>` : ""}${it.mod ? `<div class="k">${esc(modNote(it))}</div>` : ""}${achHtml(achOf(it))}
-      ${it.layer === "questlog" ? `<label><input type="checkbox" data-started="${esc(id)}" ${opt.started?.[id] ? "checked" : ""}> Started</label> ` : ""}<label><input type="checkbox" data-found="${esc(id)}" ${isFound(id) ? "checked" : ""}> ${L.done[0].toUpperCase() + L.done.slice(1)}</label>`;
+      ${it.layer === "questlog" ? `<label><input type="checkbox" data-started="${esc(id)}" ${opt.started?.[id] ? "checked" : ""}> Started</label> <label><input type="checkbox" data-failed="${esc(id)}" ${opt.failed?.[id] ? "checked" : ""}> Failed</label> ` : ""}<label><input type="checkbox" data-found="${esc(id)}" ${isFound(id) ? "checked" : ""}> ${L.done[0].toUpperCase() + L.done.slice(1)}</label>`;
     $("#card").hidden = false;
     drawLayers(); scaleMarks(); placeCard();
     if (opt.free) { keepScroll(renderSide); const row = $("#side li.sel"); if (row) row.scrollIntoView({ block: "nearest" }); }
@@ -896,6 +940,8 @@
     const id = ev.target.dataset.found; if (id) setFound(id, ev.target.checked);
     const sid = ev.target.dataset.started;
     if (sid) { opt.started = Object.assign(loadOpt().started || {}, opt.started); if (ev.target.checked) opt.started[sid] = true; else delete opt.started[sid]; saveOpt(); }
+    const fid = ev.target.dataset.failed;
+    if (fid) { opt.failed = Object.assign(loadOpt().failed || {}, opt.failed); if (ev.target.checked) opt.failed[fid] = true; else delete opt.failed[fid]; saveOpt(); keepScroll(() => render(false)); }
   });
 
   $("#tabs").addEventListener("click", ev => {
@@ -944,6 +990,18 @@
     const b = $(`#side [data-mkey="${CSS.escape(key)}"][data-mv="${dir}"]`);
     if (b && !b.disabled) b.focus(); else $(`#side li[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "nearest" });
   }
+  // Send a step on: "next" puts it first in the next movable stage, "end" last in the last one.
+  // The generated Quests stage is not a target; its steps live in the other stages.
+  function sendStep(key, where) {
+    const movable = M.filter(st => !st.fixed && !st.generated);
+    const mi = movable.findIndex(st => st.steps.some(s => s.key === key)); if (mi < 0) return;
+    const st = movable[mi], s = st.steps.find(x => x.key === key);
+    const to = where === "end" ? movable[movable.length - 1] : movable[mi + 1];
+    if (!to) return;
+    st.steps.splice(st.steps.indexOf(s), 1);
+    if (where === "end") to.steps.push(s); else to.steps.unshift(s);
+    saveOrder();
+  }
   let dragKey = null;
   const clearDrop = () => { for (const e of document.querySelectorAll(".drop-before, .drop-after, .drop-end")) e.classList.remove("drop-before", "drop-after", "drop-end"); };
   $("#side").addEventListener("dragstart", ev => {
@@ -984,6 +1042,10 @@
     if (lay) { ev.preventDefault(); setLayer(lay.dataset.layon, !layersOn()[lay.dataset.layon]); return; }
     const mv = ev.target.closest("[data-mv]");
     if (mv) { moveStep(mv.dataset.mkey, +mv.dataset.mv); return; }
+    const sd = ev.target.closest("[data-send]");
+    if (sd) { sendStep(sd.dataset.mkey, sd.dataset.send); return; }
+    if (ev.target.closest("[data-act=export]")) { exportOrder(); return; }
+    if (ev.target.closest("[data-act=import]")) { $("#importFile").click(); return; }
     if (ev.target.closest("[data-act=reset]")) { delete opt.order[curPlan().id]; saveOpt(); keepScroll(() => render(false)); return; }
     if (ev.target.closest("[data-act=undo]")) {
       const u = drawUndo.pop(); if (!u) return;
@@ -1035,6 +1097,10 @@
   });
   $("#optHops").value = opt.hops || 0;
   $("#optHops").addEventListener("change", ev => { opt.hops = Math.max(0, Math.floor(+ev.target.value || 0)); ev.target.value = opt.hops; saveOpt(); keepScroll(() => render(false)); });
+  $("#optStage").addEventListener("change", ev => {
+    opt.onlyStage = { ...(opt.onlyStage || {}), [curPlan().id]: ev.target.value };
+    saveOpt(); selStage = null; render(true);
+  });
   $("#optDraw").addEventListener("change", () => { drawFrom = null; drawMsg = ""; drawUndo.length = 0; });
   for (const [id, k] of [["optRoute", "route"], ["optHide", "hide"], ["optEdit", "edit"], ["optDraw", "draw"]]) {
     $("#" + id).checked = opt[k];
@@ -1044,7 +1110,7 @@
   addEventListener("pageshow", () => { store = Object.assign(store, { plan: load().plan || {}, manual: load().manual || {} }); render(false); });
   addEventListener("storage", ev => {
     if (ev.key === LS) { store = Object.assign(store, { plan: load().plan || {}, manual: load().manual || {} }); keepScroll(() => render(false)); }
-    if (ev.key === MS) { const o = loadOpt(); opt.found = o.found || {}; opt.started = o.started || {}; opt.order = o.order || {}; keepScroll(() => render(false)); }
+    if (ev.key === MS) { const o = loadOpt(); opt.found = o.found || {}; opt.started = o.started || {}; opt.failed = o.failed || {}; opt.order = o.order || {}; keepScroll(() => render(false)); }
   });
   addEventListener("resize", () => setView(view.x, view.y, view.w, view.h));
   // Open on the first stage with a map step left to do; the fit button shows the whole route.
@@ -1063,7 +1129,7 @@
   addEventListener("hashchange", openHash);
   M = model(curPlan());
   const next = M.find(st => st.steps.some(s => s.n && !s.done));
-  if (next && !opt.free) selStage = next.si;
+  if (next && !opt.free && !onlyStage()) selStage = next.si;
   render(true);
   openHash();
 })();

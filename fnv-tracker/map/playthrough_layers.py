@@ -141,6 +141,8 @@ HIDDEN_QUEST = re.compile(r"dialogue|variables", re.I)
 HIDDEN_EDID = {"PressDemoQuest"}
 MAIN_EDID = re.compile(r"^(VMQ|VCG|NVDLC0\dMQ|ALMQ)", re.I)
 QUESTS = []  # filled by rows(): every quest the Pip-Boy lists, for build_map.py to write out
+# Where each objective place name sits: {place name: [map, x, y]}, the first target seen.
+SPOTS = {}
 CHALLENGES = []  # filled by rows(): every challenge, with its reward and what unlocks it
 CHAL_RAW, SCRIPTS, PERK_NAME = {}, {}, {}
 # CHAL DATA type field (FNVEdit's names).
@@ -391,6 +393,7 @@ def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_ro
     # target on a map, usually the quest giver; each objective keeps the places it points to.
     challenges(game)
     QUESTS.clear()
+    SPOTS.clear()
     for qid, q in quests.items():
         objs = sorted((o for o in q["objs"] if o["text"]), key=lambda o: o["i"])
         if not q["full"] or not objs or HIDDEN_QUEST.search(q["full"]) or q["edid"] in HIDDEN_EDID:
@@ -408,6 +411,7 @@ def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_ro
                     start = pl
                 if pl[1] not in places:
                     places.append(pl[1])
+                SPOTS.setdefault(pl[1], [pl[0][0], round(pl[0][1], 1), round(pl[0][2], 1)])
             out_objs.append([o["text"], places])
         QUESTS.append(dict(id="quest:%08X" % qid, gid=qid, name=q["full"], edid=q["edid"], main=bool(MAIN_EDID.match(q["edid"])),
                            objs=out_objs, start=start and [start[0][0], start[1]]))
