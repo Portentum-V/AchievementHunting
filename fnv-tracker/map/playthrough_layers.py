@@ -136,9 +136,10 @@ def quest(subs, g):
     return q
 
 
-# Named quests the Pip-Boy never lists: dialogue holders, a variables holder and the cut press demo.
+# Named quests the Pip-Boy never lists: dialogue holders, a variables holder, the cut press demo,
+# and an early cut "Return To Sender" (the game runs VMS52, "Return to Sender", instead).
 HIDDEN_QUEST = re.compile(r"dialogue|variables", re.I)
-HIDDEN_EDID = {"PressDemoQuest"}
+HIDDEN_EDID = {"PressDemoQuest", "VMSRSGlobalCommBreakdown"}
 MAIN_EDID = re.compile(r"^(VMQ|VCG|NVDLC0\dMQ|ALMQ)", re.I)
 QUESTS = []  # filled by rows(): every quest the Pip-Boy lists, for build_map.py to write out
 # Where each objective place name sits: {place name: [map, x, y]}, the first target seen.

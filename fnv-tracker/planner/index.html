@@ -192,6 +192,9 @@
   .pcard { display: grid; grid-template-columns: 52px 1fr; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; box-shadow: var(--shadow); min-width: 0; }
   .pcard.bad { border-color: var(--warn); }
   .pcard.free { border-style: dashed; color: var(--muted); }
+  .pcard[draggable] { cursor: grab; }
+  .pcard.dragging { opacity: .45; }
+  .pcard.dropto { outline: 2px dashed var(--accent); outline-offset: 2px; }
   .pcard h4 { margin: 0; font-size: 13.5px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
   .pcard h4 small { color: var(--muted); font-weight: 500; }
   .pcard p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
@@ -276,6 +279,23 @@
   .livet td.num b { font-weight: 600; }
   .lperks { margin-top: 10px; }
   .lperks p { margin: 4px 0; }
+  .pj { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .pj > summary { cursor: pointer; }
+  .pjbar { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 13px; }
+  .pjbar .btn { padding: 2px 9px; }
+  .pjt { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .pjt th, .pjt td { padding: 2px 3px; }
+  .pjt tbody.pjlv { border-top: 1px solid var(--line); }
+  .pjt input[type=number] { width: 42px; padding: 1px 3px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-align: right; }
+  .pjt .pjlab { white-space: nowrap; color: var(--muted); }
+  .pjt .pjval td.max { color: var(--ok); }
+  .pjt .pjval td.tierup { background: var(--ok-soft); border-radius: 5px; }
+  .pjt .pjperk { min-width: 220px; vertical-align: top; }
+  .pjt .pjperk select { max-width: 220px; }
+  .pjh { margin: 12px 0 2px; font-size: 14px; }
+  #pjQ { width: min(420px, 100%); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .pjplaces { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; }
+  .pjplaces li { margin: 6px 0; }
   .lslots { margin: 4px 0; padding-left: 20px; columns: 2 260px; font-size: 13.5px; }
   .mono { font-variant-numeric: tabular-nums; font-size: 12.5px; white-space: nowrap; }
   .chartcard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; margin-top: 12px; }

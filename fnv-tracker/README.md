@@ -132,11 +132,14 @@ description. Click a slot to pick its perk. The picker lists the perks you
 can take at that level, with art, description, effect and requirements.
 
 A perk you already took at a later level stays in the list. When all its
-ranks sit in other slots, its card says "moves here from level 24", and
-picking it moves the latest later rank here: that slot empties. Perks only
-move earlier. When every rank sits at an earlier level, the card says where
-they are instead. An Intense Training stat or a Tag! skill moves with its
-pick.
+ranks sit in other slots, its card says "moves here from level 24". Picking
+it moves the latest later rank here, and this slot's old pick goes to level
+24. A perk you took at an earlier level shows under "Swap with another
+slot": picking it trades the two slots' picks. An Intense Training stat or
+a Tag! skill moves with its pick.
+
+To swap two slots without the picker, drag one perk card onto another. A
+card dropped on a free slot moves there and leaves its own slot free.
 
 Each perk has a category, chosen by hand from its effect: Damage (red),
 Survival (green), Utility (orange), Growth (blue: XP, skill points, SPECIAL,
@@ -257,6 +260,20 @@ The numbers change only when you save. The page's skill table shows:
 Under the table are your perk slots against the build's picks, the next
 perk slot, and whether you meet the next pick's requirements.
 
+"Project ahead" plans your coming level-ups from the save. Each level has a
+row for the points you spend, a row for the books you read before it, and
+the skill values after. The points line shows what the level gives
+and what remains. Each perk level has a perk menu, preset to the build's
+pick, which checks the perk against the values after that level's points.
+It also lists the perks you first qualify for there. The browser keeps the
+projection, and a row drops off once your save reaches its level.
+
+Below it, type a place to see its locks and terminals. Each tier needs
+Lockpick or Science: Easy 25, Average 50, Hard 75, Very Hard 100. A tier you
+can open now shows green. Otherwise the chip says whether a magazine opens
+it now, and the first projected level that does. The tiers come from the
+map data, which loads the first time you search.
+
 ## Items
 
 `items/` lists every weapon, piece of apparel, aid item, ammo, book, key and
@@ -363,6 +380,9 @@ its own map. Layers add markers from the game files:
   they sell and whether they repair, free beds, water, safe storage, and
   Wild Wasteland encounters.
 
+With Skill books on, a menu under it in the Layers menu shows one skill's
+books, with how many you found of each.
+
 A dialogue check is a line that tests one of your skills, SPECIAL stats or
 perks, and names its speaker. The map counts such lines per speaker, from the
 dialogue conditions in the game files. A free bed is a bed with no owner. The
@@ -453,8 +473,9 @@ page lists the legs in one "Quests" stage, because it shows stages in
 
 ## Quests
 
-The Quests page lists every quest the Pip-Boy shows: 246 with the DLC and
-mods installed. It groups them by base game, DLC and mod, main quests first. Each
+The Quests page lists every quest the Pip-Boy shows: 245 with the DLC and
+mods installed. It leaves out cut quests the game files still name, such as
+an early "Return To Sender". It groups them by base game, DLC and mod, main quests first. Each
 quest shows where it starts, its objectives and the places each objective
 points to. A map link opens the free map on the quest's marker.
 

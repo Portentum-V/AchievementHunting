@@ -99,7 +99,7 @@
   // hidden: perks you never want offered in the perk picker, for every build.
   let st = Object.assign({ builds: [], active: null, compare: [], colors: {}, hidden: [] }, load());
   // The reference tab shares this key; re-read before writing so neither tab loses the other's fields.
-  const save = () => { const f = load(); for (const k of ["builds", "active", "compare", "colors", "goal", "pl", "hidden"]) f[k] = st[k]; try { localStorage.setItem(LS, JSON.stringify(f)); } catch {} };
+  const save = () => { const f = load(); for (const k of ["builds", "active", "compare", "colors", "goal", "pl", "hidden", "proj"]) f[k] = st[k]; try { localStorage.setItem(LS, JSON.stringify(f)); } catch {} };
   const uid = () => Math.random().toString(36).slice(2, 9);
 
   // A level-plan entry such as "Intense Training (Luck 6 to 7)" or "Action Boy/Girl" names a perk.
@@ -827,22 +827,30 @@
   const newAt = (p, L, b) => (p.level || 1) > 1 && p.level <= L && p.level > L - perkStep(b);
   const newCount = (L, b) => { const hid = new Set(st.hidden || []); return PERKS.filter(p => newAt(p, L, b) && !hid.has(p.name)).length; };
 
+  // Trade the picks of two slots; an empty slot takes the other's pick and leaves it free.
+  function swapPicks(b, a, c) {
+    if (a === c) return;
+    const pa = b.picks[a], pc = b.picks[c];
+    if (pc) b.picks[a] = pc; else delete b.picks[a];
+    if (pa) b.picks[c] = pa; else delete b.picks[c];
+  }
+
   // Your perks: every perk slot in order, with art, description and any unmet requirement.
   function renderPerkGrid(s) {
     const b = s.b;
     const slots = s.rows.filter(r => isPerkLevel(b, r.L));
     const taken = slots.filter(r => b.picks[r.L]).length;
     const it = slots.filter(r => b.picks[r.L]?.perk === "Intense Training").length;
-    $("#perkSum").textContent = `${taken} of ${slots.length} slots taken, ${it} on Intense Training; click a slot to pick its perk`;
+    $("#perkSum").textContent = `${taken} of ${slots.length} slots taken, ${it} on Intense Training; click a slot to pick its perk, or drag a perk onto another slot to swap the two`;
     $("#perkGrid").innerHTML = slots.map(r => {
       const pk = b.picks[r.L];
       const nc = newCount(r.L, b), newTag = nc ? `<span class="newc" title="Perks whose level requirement is first met at this slot">${nc} new</span>` : "";
-      if (!pk) return `<div class="pcard free"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog"><div></div><div><h4>Level ${r.L} <small>free slot: choose a perk</small>${newTag}</h4></div></button></div>`;
+      if (!pk) return `<div class="pcard free" data-dl="${r.L}"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog"><div></div><div><h4>Level ${r.L} <small>free slot: choose a perk</small>${newTag}</h4></div></button></div>`;
       // Intense Training and Tag! need a stat or skill; their selects sit outside the button.
       let extra = "";
       if (pk.perk === "Intense Training") extra = `<label>Stat <select data-act="pickStat" data-l="${r.L}"><option value="">choose</option>${KEYS.map(k => `<option value="${k}" ${k === pk.stat ? "selected" : ""}>${esc(SNAME[k])}</option>`).join("")}</select></label>`;
       if (pk.perk === "Tag!") extra = `<label>Skill <select data-act="pickSkill" data-l="${r.L}"><option value="">choose</option>${SKILLS.map(k => `<option ${k === pk.skill ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label>`;
-      return `<div class="pcard catbar cat-${catOf(pk.perk)} ${r.unmet.length ? "bad" : ""}"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog" aria-label="Level ${r.L}: ${esc(pk.perk)}. Change perk">${picon(pk.perk, 48) || "<div></div>"}<div>
+      return `<div class="pcard catbar cat-${catOf(pk.perk)} ${r.unmet.length ? "bad" : ""}" data-dl="${r.L}" draggable="true" title="Drag onto another slot to swap"><button class="pslot" data-act="slot" data-l="${r.L}" aria-haspopup="dialog" aria-label="Level ${r.L}: ${esc(pk.perk)}. Change perk">${picon(pk.perk, 48) || "<div></div>"}<div>
         <h4>${esc(pk.perk)} ${catChip(pk.perk)} <small>level ${r.L}</small>${newTag}</h4><p>${esc(pdesc(pk.perk))}</p>
         ${r.unmet.length ? `<p class="bad">! ${esc(r.unmet.join(", "))}</p>` : ""}</div></button>
         ${extra ? `<div class="pextra">${extra}</div>` : ""}</div>`;
@@ -913,13 +921,15 @@
       const full = from === null && lv.length >= max
         ? (max === 1 ? `already taken at level ${lv[0]}` : `all ${max} ranks already taken, at levels ${lv.join(", ")}`) : "";
       if (full) miss.push(full);
+      // A perk already in another slot can trade places with this slot's pick instead.
+      const swapL = full ? lv[lv.length - 1] : null;
       // Only skills stand in the way: test whether a different allocation gets there.
       const onlySkills = short.length > 0 && miss.length === short.length;
       const shift = onlySkills && shiftFit(s, p, L, from) ? short : null;
       const at = miss.length ? readyAt(s, p) : L;
       // For the rest, the earliest level moving points would open it, when that beats this build.
       const movedAt = !shift && !full && miss.length && Object.keys(p.req?.skills || {}).length ? shiftAt(s, p, L + perkStep(b)) : null;
-      return { p, chips, miss, had, after, max, from, full, at, shift, movedAt: movedAt && (at === null || movedAt < at) ? movedAt : null };
+      return { p, chips, miss, had, after, max, from, full, swapL, at, shift, movedAt: movedAt && (at === null || movedAt < at) ? movedAt : null };
     });
   }
   function renderPicker(s) {
@@ -934,7 +944,8 @@
     $("#ppCats").innerHTML = CAT_LIST.map(([k, label]) => `<button class="btn catbtn cat-${k}" data-act="ppCat" data-cat="${k}" aria-pressed="${cats.has(k)}">${esc(label)}</button>`).join("")
       + (cats.size ? `<button class="btn" data-act="ppCatAll">All categories</button>` : "");
     let opts = pickOptions(s, L, hidden).filter(o => match(o.p) && (!cats.size || cats.has(catOf(o.p.name))));
-    const can = opts.filter(o => !o.miss.length), moved = opts.filter(o => o.shift), cannot = opts.filter(o => o.miss.length && !o.shift)
+    const can = opts.filter(o => !o.miss.length), moved = opts.filter(o => o.shift), swaps = opts.filter(o => o.swapL !== null && o.p.name !== cur),
+      cannot = opts.filter(o => o.miss.length && !o.shift && o.swapL === null)
       .sort((a, b) => (a.full ? 999 : a.movedAt ?? a.at ?? 99) - (b.full ? 999 : b.movedAt ?? b.at ?? 99) || a.p.name.localeCompare(b.p.name));
     const fresh = opts.filter(o => newAt(o.p, L, s.b)).length;
     $("#ppTitle").textContent = `Level ${L} perk: ${can.length} you can take, ${moved.length} more by moving skill points` + (fresh ? `, ${fresh} new at this level` : "") + (hidden.size ? `, ${hidden.size} hidden` : "");
@@ -944,26 +955,31 @@
       <div class="phlist">${hiddenList.map(n => `<span class="phitem">${picon(n, 20)}${esc(n)} <button class="btn" data-act="ppUnhide" data-perk="${esc(n)}" aria-label="Unhide ${esc(n)}">Unhide</button></span>`).join("")}</div>
       <button class="btn" data-act="ppUnhideAll">Unhide all</button></details>` : "";
     const optButton = o => {
-      const info = INFO[o.p.name] || {}, no = o.miss.length > 0 && !o.shift;
+      const info = INFO[o.p.name] || {}, swap = o.swapL !== null && o.p.name !== cur, no = o.miss.length > 0 && !o.shift && !swap;
+      const swapMiss = swap ? o.miss.filter(m => m !== o.full) : [];
       // The rank this pick would be, counting only earlier picks; later ones are named.
       const rank = [o.max > 1 && !o.full ? `rank ${o.had + 1} of ${o.max}` : "",
         o.after.length && o.had + o.after.length < o.max ? `also at level${o.after.length > 1 ? "s" : ""} ${o.after.join(", ")}` : ""].filter(Boolean).join(", ");
-      const why = o.shift
+      const why = swap
+        ? `<span class="warnt">swap: ${esc(o.p.name)} moves here from level ${o.swapL}, ${cur ? esc(cur) + " goes" : "and level " + o.swapL + " is left free"}${cur ? ` to level ${o.swapL}` : ""}</span>`
+          + (swapMiss.length ? ` <span class="bad">needs ${esc(swapMiss.join(", "))} at level ${L}</span>` : "")
+        : o.shift
         ? `<span class="warnt">move points: ${esc(o.shift.map(x => `${x.k} ${x.have} to ${x.n} (+${x.n - x.have})`).join(", "))}</span>`
         : o.full ? `<span class="bad">${esc(o.full)}</span>`
         : no ? `<span class="bad">needs ${esc(o.miss.join(", "))}${o.at ? `; this build meets it at level ${o.at}` : "; this build never meets it"}</span>`
           + (o.movedAt ? ` <span class="warnt">moving skill points opens it at level ${o.movedAt}</span>` : "") : "";
       const isNew = newAt(o.p, L, s.b);
-      return `<button class="popt catbar cat-${catOf(o.p.name)} ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""} ${isNew ? "newlvl" : ""}" data-act="choose" data-perk="${esc(o.p.name)}">
+      return `<button class="popt catbar cat-${catOf(o.p.name)} ${o.p.name === cur ? "cur" : ""} ${no ? "no" : ""} ${isNew ? "newlvl" : ""}" data-act="${swap ? "swap" : "choose"}" data-perk="${esc(o.p.name)}"${swap ? ` data-from="${o.swapL}"` : ""}>
         ${picon(o.p.name, 48) || `<div class="noicon"></div>`}<div style="min-width:0">
         <div class="ptitle">${esc(o.p.name)} ${catChip(o.p.name)}${isNew ? ` <span class="newc">New at level ${o.p.level}</span>` : ""} <small>${[o.p.name === cur ? "current pick" : "", rank, o.p.dlc].filter(Boolean).map(esc).join(" - ")}</small></div>
         ${info.desc ? `<p class="desc">${esc(info.desc)}</p>` : ""}
         ${o.p.effect && o.p.effect !== info.desc ? `<p class="eff"><b>Effect:</b> ${esc(o.p.effect)}</p>` : ""}
-        <div class="reqs">${o.chips.join("") || `<span class="muted">No requirements</span>`} ${why}${o.from !== null && o.p.name !== cur ? ` <span class="warnt">moves here from level ${o.from}</span>` : ""}</div></div></button>`;
+        <div class="reqs">${o.chips.join("") || `<span class="muted">No requirements</span>`} ${why}${o.from !== null && o.p.name !== cur ? ` <span class="warnt">moves here from level ${o.from}${cur ? `; ${esc(cur)} goes to level ${o.from}` : ""}</span>` : ""}</div></div></button>`;
     };
     $("#ppBody").innerHTML =
       (cur ? `<div><button class="btn" data-act="choose" data-perk="">Clear this slot</button></div>` : "") +
       `<h4>You can take at level ${L} (${can.length})</h4>` + (can.map(card).join("") || `<p class="muted">None${q ? " match the search" : ""}.</p>`) +
+      (swaps.length ? `<h4>Swap with another slot (${swaps.length})</h4><p class="note">These perks sit in another slot already. Pick one to trade places with this slot's pick.</p>` + swaps.map(card).join("") : "") +
       `<h4>Open if you move skill points (${moved.length})</h4>` +
       (moved.length ? `<p class="note">Your skill points as planned fall short, but a different split of the points you earn by level ${L} meets the requirement, and every other perk you picked still meets its own. Pick one and the planner spends the points it needs first, ahead of your priority order; skills you were raising instead get there later.</p>` + moved.map(card).join("")
         : `<p class="muted">None${q ? " match the search" : ""}.</p>`) +
@@ -1213,8 +1229,168 @@
         <ul class="lslots">${planned}</ul>
         ${extra.length ? `<p class="note">Taken, not planned for these slots: ${extra.map(esc).join(", ")}</p>` : ""}
         <p class="note">Traits, implants and other perks: ${others.map(p => esc(p.name)).join(", ") || "none"}. ${(v.booksTaken || []).length} placed skill books taken.</p>
-      </div>`;
+      </div>
+      ${renderProjection(A, v, { L, spNow, skNow, per, has, taken })}`;
+    renderPlaces();
   }
+
+  // ---------- Your game: project ahead ----------
+  // Plan the skill points of the coming level-ups and the books you will read before each one,
+  // starting from the save. Each perk level checks a perk against the projected values, and lists
+  // the perks that first open there. The place check reads each place's locks and terminals from
+  // the map data. st.proj = { n: levels shown, lv: { level: { pts: {skill: n}, books: {skill: n}, perk } } }.
+  const TIERS = [["Very Easy", 0], ["Easy", 25], ["Average", 50], ["Hard", 75], ["Very Hard", 100]];
+  const TIER = Object.fromEntries(TIERS);
+  const tierOf = v => TIERS.filter(([, n]) => v >= n).pop()[0];
+  let projCtx = null;
+  function projRows(v, c) {
+    const P = st.proj ||= { n: 4, lv: {} };
+    const val = Object.fromEntries(SKILLS.map(s => [s, Math.min(100, c.skNow(s) ?? 0)]));
+    const left = Object.fromEntries(SKILLS.map(s => {
+      const read = Math.round(Math.max(0, (v.skillPerm?.[s] || 0) - (v.skilledBonus || 0)) / 3);
+      return [s, Math.max(0, (BOOKS[s] || 0) - read)];
+    }));
+    const rows = [];
+    for (let L = c.L + 1; L <= Math.min(50, c.L + P.n); L++) {
+      const e = P.lv[L] || {}, prev = { ...val };
+      const avail = ptsAt(c.spNow.I, L) + (c.has("Educated") ? 2 : 0);
+      let spent = 0;
+      for (const s of SKILLS) {
+        const n = Math.max(0, Number(e.pts?.[s]) || 0), bk = Math.min(left[s], Math.max(0, Number(e.books?.[s]) || 0));
+        spent += n; left[s] -= bk;
+        val[s] = Math.min(100, val[s] + n + bk * c.per);
+      }
+      rows.push({ L, avail, spent, prev, val: { ...val }, e, left: { ...left } });
+    }
+    return rows;
+  }
+  // Does SPECIAL, the level and these skill values meet a perk? Returns the unmet parts.
+  function perkMiss(p, L, sp, val) {
+    const miss = [];
+    if ((p.level || 1) > L) miss.push(`Level ${p.level}`);
+    for (const [k, n] of Object.entries(p.req?.special || {})) if (sp[k] < n) miss.push(`${SNAME[k]} ${n}`);
+    for (const [k, n] of Object.entries(p.req?.skills || {})) if (val[k] < n) miss.push(`${k} ${n}`);
+    const mx = String(p.req?.other || "").match(/^(\w+) (?:below|less than) (\d+)/i);
+    if (mx && SPEC_LIMIT[mx[1].toLowerCase()] && sp[SPEC_LIMIT[mx[1].toLowerCase()]] >= Number(mx[2])) miss.push(p.req.other);
+    if (mx && mx[1].toLowerCase() === "level" && L >= Number(mx[2])) miss.push(p.req.other);
+    return miss;
+  }
+  function renderProjection(A, v, c) {
+    const b = A.b, P = st.proj ||= { n: 4, lv: {} };
+    const rows = projRows(v, c);
+    projCtx = { v, c, rows };
+    const hid = new Set(st.hidden || []);
+    const takenN = name => c.taken.filter(p => p.name === name).length;
+    // Perks you could still take: ranks left and not hidden.
+    const open = p => !hid.has(p.name) && takenN(p.name) < (p.ranks || 1);
+    let lastLvl = c.L, lastVal = Object.fromEntries(SKILLS.map(s => [s, Math.min(100, c.skNow(s) ?? 0)]));
+    const head = `<thead><tr><th class="num">Lvl</th><th></th>${SKILLS.map(s => `<th class="num" title="${esc(s)}">${esc(SHORT[s])}</th>`).join("")}<th>Perk</th></tr></thead>`;
+    const body = rows.map(r => {
+      const perkL = isPerkLevel(b, r.L);
+      let perkCell = `<td rowspan="3" class="pjperk muted">no perk at this level</td>`;
+      if (perkL) {
+        const want = r.e.perk ?? b.picks[r.L]?.perk ?? "";
+        const p = PERK[want];
+        const miss = p ? perkMiss(p, r.L, c.spNow, r.val) : [];
+        const fresh = PERKS.filter(x => open(x) && !perkMiss(x, r.L, c.spNow, r.val).length && perkMiss(x, lastLvl, c.spNow, lastVal).length).map(x => x.name);
+        const opts = PERKS.filter(x => !hid.has(x.name) || x.name === want).map(x => `<option ${x.name === want ? "selected" : ""}>${esc(x.name)}</option>`).join("");
+        perkCell = `<td rowspan="3" class="pjperk"><select data-pj="perk" data-l="${r.L}" aria-label="Perk at level ${r.L}"><option value="">no perk chosen</option>${opts}</select>
+          ${p ? (miss.length ? `<div class="bad">! needs ${esc(miss.join(", "))}</div>` : `<div class="good">requirements met</div>`) : ""}
+          ${p && takenN(p.name) >= (p.ranks || 1) ? `<div class="bad">! already taken</div>` : ""}
+          ${fresh.length ? `<div class="muted">Opens here: ${esc(fresh.join(", "))}</div>` : ""}</td>`;
+        lastLvl = r.L; lastVal = r.val;
+      }
+      const over = r.spent - r.avail;
+      const ptsLine = over > 0 ? `<span class="bad">${over} over</span>` : over < 0 ? `${-over} left` : `<span class="good">all spent</span>`;
+      const inp = (kind, s, max) => `<td class="num"><input type="number" min="0" max="${max}" step="1" inputmode="numeric" data-pj="${kind}" data-l="${r.L}" data-k="${esc(s)}" value="${r.e[kind]?.[s] || ""}" aria-label="${kind === "pts" ? "Points into" : "Books read for"} ${esc(s)} at level ${r.L}"></td>`;
+      const valCell = s => {
+        const d = r.val[s] - r.prev[s];
+        const tierUp = (s === "Lockpick" || s === "Science") && tierOf(r.val[s]) !== tierOf(r.prev[s]) ? ` title="${s === "Lockpick" ? "Locks" : "Terminals"}: ${tierOf(r.val[s])} from here"` : "";
+        return `<td class="num ${r.val[s] >= 100 ? "max" : ""} ${tierUp ? "tierup" : ""}"${tierUp}>${d ? `<b>${r.val[s]}</b>` : `<span class="muted">${r.val[s]}</span>`}</td>`;
+      };
+      return `<tbody class="pjlv"><tr><td class="num" rowspan="3"><b>${r.L}</b></td><td class="pjlab">points <span class="muted">${r.avail}: ${ptsLine}</span></td>${SKILLS.map(s => inp("pts", s, 100)).join("")}${perkCell}</tr>
+        <tr><td class="pjlab">books</td>${SKILLS.map(s => inp("books", s, (r.e.books?.[s] || 0) + r.left[s])).join("")}</tr>
+        <tr class="pjval"><td class="pjlab">skill after</td>${SKILLS.map(valCell).join("")}</tr></tbody>`;
+    }).join("");
+    const mag = c.has("Comprehension") ? 20 : 10;
+    return `<details class="pj" ${st.projOpen === false ? "" : "open"}><summary><b>Project ahead</b> <span class="muted">plan your next level-ups from the save</span></summary>
+      <p class="note">Type the points you will spend at each level-up and the books you will read before it (+${c.per} each). Values stop at 100. At a perk level, the perk is checked against the skills after that level's points, as the game does. "Opens here" lists perks you first qualify for. When your save reaches a level, its row drops off.</p>
+      <div class="pjbar"><span>Levels ahead</span><button class="btn" data-pj="less" ${P.n <= 1 ? "disabled" : ""} aria-label="Fewer levels">-</button><b>${P.n}</b><button class="btn" data-pj="more" ${P.n >= 20 ? "disabled" : ""} aria-label="More levels">+</button>
+        <button class="btn" data-pj="clear">Clear projection</button></div>
+      <div class="tbl"><table class="pjt">${head}${body}</table></div>
+      <h4 class="pjh">Locks and terminals at a place</h4>
+      <p class="note">Lock and terminal tiers need Lockpick or Science: Very Easy 0, Easy 25, Average 50, Hard 75, Very Hard 100. A Locksmith's Reader or Programmer's Digest adds ${mag} while it lasts.</p>
+      <input type="search" id="pjQ" list="pjPlaceList" placeholder="Type a place, such as REPCONN" value="${esc(st.projQ || "")}" aria-label="Place to check"><datalist id="pjPlaceList"></datalist>
+      <div id="pjPlaces"></div></details>`;
+  }
+  // The map data is large, so it loads the first time the place check needs it.
+  let mapItems = null, mapLoading = false;
+  function loadMapData(done) {
+    if (mapItems) return done();
+    if (mapLoading) return;
+    mapLoading = true;
+    const s = document.createElement("script");
+    s.src = "../map/map-data.js";
+    s.onload = () => {
+      const D = window.FNV_MAP || Object.values(window).find(x => x && Array.isArray(x.items) && Array.isArray(x.maps));
+      mapItems = (D?.items || []).filter(i => i[1] === "locks" || i[1] === "terminals");
+      done();
+    };
+    s.onerror = () => { mapItems = []; done(); };
+    document.head.appendChild(s);
+  }
+  function renderPlaces() {
+    const out = $("#pjPlaces"); if (!out || !projCtx) return;
+    const q = (st.projQ || "").trim().toLowerCase();
+    if (!q) { out.innerHTML = ""; return; }
+    if (!mapItems) { out.innerHTML = `<p class="muted">Loading the map data...</p>`; return loadMapData(renderPlaces); }
+    if (!$("#pjPlaceList").options.length) $("#pjPlaceList").innerHTML = [...new Set(mapItems.map(i => i[5]))].sort().map(n => `<option value="${esc(n)}">`).join("");
+    const { c, rows } = projCtx, mag = c.has("Comprehension") ? 20 : 10;
+    const now = s => Math.min(100, c.skNow(s) ?? 0);
+    const byPlace = {};
+    for (const i of mapItems) if (i[5].toLowerCase().includes(q)) (byPlace[i[5]] ||= {})[i[1]] = i[7];
+    const places = Object.keys(byPlace).sort().slice(0, 15);
+    if (!places.length) { out.innerHTML = `<p class="muted">No place with locks or terminals matches.</p>`; return; }
+    const chips = (note, skill) => [...String(note).matchAll(/(\d+) (Very Easy|Easy|Average|Hard|Very Hard|key only)/g)].map(([, n, tier]) => {
+      if (tier === "key only") return `<span class="req txt">${n} key only</span>`;
+      const need = TIER[tier], have = now(skill);
+      if (have >= need) return `<span class="req ok">${n} ${tier}</span>`;
+      const at = rows.find(r => r.val[skill] >= need)?.L;
+      const hint = [have + mag >= need ? `with the magazine now` : "", at ? `level ${at} by your projection` : ""].filter(Boolean).join("; ");
+      return `<span class="req" title="${esc(skill)} ${need}; you have ${have}">${n} ${tier}: ${esc(skill)} ${need}${hint ? ` (${esc(hint)})` : ""}</span>`;
+    }).join("");
+    out.innerHTML = `<ul class="pjplaces">${places.map(pl => `<li><b>${esc(pl)}</b>
+      ${byPlace[pl].locks ? `<div>Locks: ${chips(byPlace[pl].locks, "Lockpick")}</div>` : ""}
+      ${byPlace[pl].terminals ? `<div>Terminals: ${chips(byPlace[pl].terminals, "Science")}</div>` : ""}</li>`).join("")}</ul>`
+      + (Object.keys(byPlace).length > places.length ? `<p class="muted">${Object.keys(byPlace).length - places.length} more places match; type more of the name.</p>` : "");
+  }
+  // Projection edits redraw only Your game, then put focus back where it went.
+  host.addEventListener("change", e => {
+    const t = e.target, k = t.dataset?.pj; if (!k || k === "q") return;
+    const P = st.proj ||= { n: 4, lv: {} }, L = Number(t.dataset.l);
+    const e2 = P.lv[L] ||= {};
+    if (k === "perk") { if (t.value === (active().picks[L]?.perk || "")) delete e2.perk; else e2.perk = t.value; }
+    if (k === "pts" || k === "books") {
+      const n = Math.max(0, Math.min(100, Math.floor(Number(t.value) || 0)));
+      e2[k] ||= {}; if (n) e2[k][t.dataset.k] = n; else delete e2[k][t.dataset.k];
+    }
+    save();
+    setTimeout(() => {
+      const a = document.activeElement, key = a?.dataset?.pj ? `[data-pj="${a.dataset.pj}"][data-l="${a.dataset.l}"]${a.dataset.k ? `[data-k="${CSS.escape(a.dataset.k)}"]` : ""}` : null;
+      renderLive(render.sims[0]);
+      const el = key && host.querySelector(key); if (el) { el.focus({ preventScroll: true }); el.select?.(); }
+    });
+  });
+  host.addEventListener("click", e => {
+    const t = e.target.closest("button[data-pj]"); if (!t) return;
+    const P = st.proj ||= { n: 4, lv: {} };
+    if (t.dataset.pj === "more") P.n = Math.min(20, P.n + 1);
+    if (t.dataset.pj === "less") P.n = Math.max(1, P.n - 1);
+    if (t.dataset.pj === "clear" && confirm("Clear every projected level?")) P.lv = {};
+    save(); renderLive(render.sims[0]);
+  });
+  host.addEventListener("input", e => { if (e.target.id === "pjQ") { st.projQ = e.target.value; renderPlaces(); } });
+  host.addEventListener("toggle", e => { if (e.target.classList?.contains("pj")) st.projOpen = e.target.open; }, true);
 
   function render() {
     const sims = shown().map(b => simulate(b));
@@ -1263,14 +1439,21 @@
       $("#ppBody").scrollTop = 0;
       return;
     }
+    if (act === "swap") {
+      const L = pickL;
+      swapPicks(b, L, Number(t.dataset.from));
+      closePicker(); keepScroll(() => {});
+      return host.querySelector(`.pslot[data-l="${L}"]`)?.focus({ preventScroll: true });
+    }
     if (act === "choose") {
       const L = pickL;
       const name = t.dataset.perk;
       if (!name) delete b.picks[L];
       else if (b.picks[L]?.perk !== name) {
-        const from = moveFrom(b, name, L);
+        // A perk from a later slot moves here, and this slot's old pick takes its place there.
+        const from = moveFrom(b, name, L), old = b.picks[L];
         b.picks[L] = from !== null ? { ...b.picks[from] } : { perk: name };
-        if (from !== null) delete b.picks[from];
+        if (from !== null) { if (old) b.picks[from] = old; else delete b.picks[from]; }
       }
       closePicker(); keepScroll(() => {});
       return host.querySelector(`.pslot[data-l="${L}"]`)?.focus({ preventScroll: true });
@@ -1325,6 +1508,24 @@
       if (act === "pickSkill") b.picks[t.dataset.l].skill = t.value;
     });
   });
+  // Your perks: drag a perk card onto another slot to swap the two picks.
+  let dragL = null;
+  const dropCard = e => { const c = e.target.closest?.("#perkGrid .pcard[data-dl]"); return c && dragL !== null && Number(c.dataset.dl) !== dragL ? c : null; };
+  host.addEventListener("dragstart", e => {
+    const c = e.target.closest?.("#perkGrid .pcard[draggable]"); if (!c) return;
+    dragL = Number(c.dataset.dl);
+    e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragL));
+    c.classList.add("dragging");
+  });
+  host.addEventListener("dragover", e => { const c = dropCard(e); if (!c) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; c.classList.add("dropto"); });
+  host.addEventListener("dragleave", e => { const c = dropCard(e); if (c && !c.contains(e.relatedTarget)) c.classList.remove("dropto"); });
+  host.addEventListener("drop", e => {
+    const c = dropCard(e); if (!c) return;
+    e.preventDefault();
+    const from = dragL, to = Number(c.dataset.dl); dragL = null;
+    keepScroll(() => swapPicks(active(), from, to));
+  });
+  host.addEventListener("dragend", () => { dragL = null; for (const c of host.querySelectorAll("#perkGrid .dragging, #perkGrid .dropto")) c.classList.remove("dragging", "dropto"); });
   host.addEventListener("pointermove", e => {
     const svg = e.target.closest("#chartTotal svg, #chartSkills svg");
     if (!svg) return;

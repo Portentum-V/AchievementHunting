@@ -637,11 +637,6 @@
   "name": "Crazy, Crazy, Crazy",
   "phase": "hub"
  },
- "quest:0010D229": {
-  "name": "Return To Sender",
-  "phase": "skip",
-  "unsure": true
- },
  "quest:00116504": {
   "name": "Talent Pool",
   "phase": "hub"

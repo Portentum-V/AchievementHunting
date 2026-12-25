@@ -638,7 +638,6 @@ window.FNV_MAP = {
   ["dlc-adwdrywellsreloaded", "questlog", "Redemption Run", 969.1, 474.4, "Dry Wells Villa Housing Complex", "quest:1E00A026", "Side quest; 4 objectives", [], "Dry Wells - Legion Expansion"],
   ["mojave", "questlog", "Render Unto Caesar", 1577.5, 1782.0, "near Boat to Dry Wells", "quest:00129D14", "Main quest; 35 objectives", []],
   ["mojave", "questlog", "Restoring Hope", 1530.6, 1264.6, "near Camp Forlorn Hope", "quest:001214AA", "Side quest; 13 objectives", []],
-  ["mojave", "questlog", "Return To Sender", 1434.9, 918.2, "near Ranger Station Alpha", "quest:0010D229", "Side quest; 24 objectives", []],
   ["mojave", "questlog", "Return to Sender", 1434.9, 918.2, "near Ranger Station Alpha", "quest:0014F3B1", "Side quest; 18 objectives", []],
   ["dlc-nvdlc01villa", "questlog", "Return to the Fountain", 1002.7, 553.2, "near Villa Fountain", "quest:01013C69", "Main quest; 1 objective", []],
   ["mojave", "questlog", "Ring-a-Ding-Ding!", 992.2, 598.8, "The Tops Casino Main Floor (The Strip)", "quest:0011345D", "Main quest; 13 objectives", []],

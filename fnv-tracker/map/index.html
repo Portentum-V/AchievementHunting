@@ -167,6 +167,8 @@
   .sw.loc svg { width: 11px; height: 11px; }
   .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12px; color: var(--muted); margin: 2px 0 4px 24px; }
   .legend span { display: inline-flex; gap: 5px; align-items: center; }
+  .bookf { margin: 2px 0 4px 48px; }
+  .bookf select { font-size: 12.5px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
 
   /* Free map list */
   .q { width: 100%; margin: 12px 0 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); }
@@ -379,7 +381,15 @@
   const achHtml = keys => keys.length ? `<div class="ach">Counts toward: ${keys.map(k => { const a = STEAM_ACH[k]; return `<span class="${a?.unlocked ? "got" : ""}">${a?.unlocked ? "&#10003; " : ""}${esc(a?.name || k)}</span>`; }).join("")}</div>` : "";
   const layersOn = () => opt.free ? opt.layersFree : opt.layersPlan;
   const matchQ = it => !opt.free || !opt.q || (it.name + " " + it.place).toLowerCase().includes(opt.q.toLowerCase());
-  const shownItem = it => onMap(it) && modOn(it) && !!layersOn()[it.layer] && !(opt.hideFound && isFound(it.id)) && matchQ(it);
+  // Each skill book's skill, from its title; Old World Blues recipe copies name the skill.
+  const BOOK_SKILL = { "Big Book of Science": "Science", "Chinese Army: Spec. Ops. Training Manual": "Sneak", "D.C. Journal of Internal Medicine": "Medicine",
+    "Dean's Electronics": "Repair", "Duck and Cover!": "Explosives", "Grognak the Barbarian": "Melee Weapons", "Guns and Bullets": "Guns",
+    "Lying, Congressional Style": "Speech", "Nikola Tesla and You": "Energy Weapons", "Pugilism Illustrated": "Unarmed",
+    "Tales of a Junktown Jerky Vendor": "Barter", "Tumblers Today": "Lockpick", "Wasteland Survival Guide": "Survival" };
+  const bookSkill = name => BOOK_SKILL[name] || (String(name).match(/^Recipes - (.+) Skill Book$/) || [])[1] || "";
+  // The Layers menu's skill filter: only that skill's books show.
+  const bookOk = it => it.layer !== "books" || !opt.bookSkill || bookSkill(it.name) === opt.bookSkill;
+  const shownItem = it => onMap(it) && modOn(it) && !!layersOn()[it.layer] && bookOk(it) && !(opt.hideFound && isFound(it.id)) && matchQ(it);
   let selItem = null;
 
   // Achievement state, as on the playthrough page: Steam unlocks or a manual mark.
@@ -705,7 +715,7 @@
     let group = "";
     $("#pop").innerHTML = LAYERS.filter(l => counts(l.id).n || on[l.id]).map(l => { const c = counts(l.id); const head = l.group !== group ? `<h4>${esc(group = l.group)}</h4>` : "";
       return `${head}<label><input type="checkbox" data-layer="${l.id}" ${on[l.id] ? "checked" : ""}>
-        ${swatch(l)}<span>${esc(l.label)}</span><small>${c.f}/${c.n}</small></label>${l.id === "locations" && on.locations ? legend() : ""}`; }).join("")
+        ${swatch(l)}<span>${esc(l.label)}</span><small>${c.f}/${c.n}</small></label>${l.id === "locations" && on.locations ? legend() : ""}${l.id === "books" && on.books ? bookFilter() : ""}`; }).join("")
       + (Object.keys(MODS).length ? `<h4>Mods</h4>` + Object.entries(MODS).sort((a, b) => b[1] - a[1]).map(([m, n]) => `<label title="Markers ${esc(m)} adds">
         <input type="checkbox" data-mod="${esc(m)}" ${opt.hideMods[m] ? "" : "checked"}><span></span><span>${esc(m)}</span><small>${n}</small></label>`).join("") : "")
       + `<hr><label><input type="checkbox" id="optDoors" ${opt.doors !== false ? "checked" : ""}><span></span><span>Doors into buildings (zoom in)</span><small></small></label>`
@@ -713,6 +723,12 @@
       + `<label><input type="checkbox" id="optHideFound" ${opt.hideFound ? "checked" : ""}><span></span><span>Hide found and discovered</span><small></small></label>`;
   }
 
+  function bookFilter() {
+    const books = ALL.filter(it => it.layer === "books" && onMap(it) && modOn(it));
+    const skills = [...new Set(books.map(it => bookSkill(it.name)).filter(Boolean))].sort();
+    const n = s => { const a = books.filter(it => bookSkill(it.name) === s); return `${a.filter(it => isFound(it.id)).length}/${a.length}`; };
+    return `<div class="bookf"><select id="optBookSkill" aria-label="Skill books to show"><option value="">Every skill</option>${skills.map(s => `<option value="${esc(s)}" ${s === opt.bookSkill ? "selected" : ""}>${esc(s)} (${n(s)})</option>`).join("")}</select></div>`;
+  }
   const swatch = l => l.id === "locations" ? `<span class="sw loc">${symSvg(2)}</span>` : `<span class="sw" style="background:${l.color}">${l.glyph}</span>`;
   const legend = () => `<div class="legend">${Object.entries(TYPES).filter(([t]) => Object.values(PLACE).some(p => p.type === +t)).map(([t, n]) => `<span><span class="sw loc">${symSvg(t)}</span>${esc(n)}</span>`).join("")}</div>`;
   function renderSide() {
@@ -756,7 +772,7 @@
     let html = `<input class="q" id="q" type="search" placeholder="Search names and places" value="${esc(opt.q)}" aria-label="Search">`;
     let group = "";
     for (const L of LAYERS) {
-      const all = ALL.filter(it => it.layer === L.id && onMap(it) && modOn(it));
+      const all = ALL.filter(it => it.layer === L.id && onMap(it) && modOn(it) && bookOk(it));
       if (!all.length) continue;
       const rows = all.filter(it => matchQ(it) && !(opt.hideFound && isFound(it.id)));
       const f = all.filter(it => isFound(it.id)).length;
@@ -803,7 +819,7 @@
     $("#mapSel").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${MAPS.filter(m => m.group === g).map(m => `<option value="${esc(m.id)}" ${m === curMap() ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</optgroup>`).join("");
     if (showMap()) refit = true;
     if (opt.free) {
-      const shown = ALL.filter(it => onMap(it) && modOn(it) && opt.layersFree[it.layer]);
+      const shown = ALL.filter(it => onMap(it) && modOn(it) && opt.layersFree[it.layer] && bookOk(it));
       $("#meta").textContent = `${shown.filter(it => isFound(it.id)).length} of ${shown.length} shown markers found`;
     } else {
       const all = M.flatMap(st => st.steps.filter(s => s.n));
@@ -959,6 +975,7 @@
     else if (ev.target.id === "optHideFound") opt.hideFound = ev.target.checked;
     else if (ev.target.id === "optDoors") opt.doors = ev.target.checked;
     else if (ev.target.id === "optOutlines") opt.outlines = ev.target.checked;
+    else if (ev.target.id === "optBookSkill") opt.bookSkill = ev.target.value;
     else if (ev.target.dataset.mod) { if (ev.target.checked) delete opt.hideMods[ev.target.dataset.mod]; else opt.hideMods[ev.target.dataset.mod] = true; }
     afterSwitch();
   });
