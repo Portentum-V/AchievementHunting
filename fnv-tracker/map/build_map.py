@@ -855,9 +855,13 @@ def main():
         "// Each item: [map, layer, name, x, y, place, id, note, achievement keys, mod?]. Indoors, the outside door.\n"
         "// doors: [x, y, interior name] for each outside door into a building. shapes: the Mojave's building\n"
         "// outlines near those doors, as four corners [x1, y1, ... x4, y4]; the DLC relief maps draw their own.\n"
-        "window.FNV_MAP = {\n types: %s,\n maps: [\n%s\n ],\n items: [\n%s\n ]\n};\n"
+        "// switches: items that start switched off, id -> [enable parent id, opposite flag, own disabled flag];\n"
+        "// live/fnv_live.py reads from your save which of them a script has turned on.\n"
+        "window.FNV_MAP = {\n types: %s,\n maps: [\n%s\n ],\n items: [\n%s\n ],\n switches: %s\n};\n"
         % (json.dumps(MARKER_TYPES), ",\n".join(map_js(m) for m in out_maps),
-           ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in kept)), encoding="utf-8", newline="\n")
+           ",\n".join("  " + json.dumps(r, ensure_ascii=True) for r in kept),
+           json.dumps({k: v for k, v in sorted(playthrough_layers.SWITCHES.items()) if any(r[6] == k for r in kept)})),
+        encoding="utf-8", newline="\n")
     mods = defaultdict(int)
     for r in kept:
         if len(r) > 9:

@@ -5,6 +5,8 @@
 // Each item: [map, layer, name, x, y, place, id, note, achievement keys, mod?]. Indoors, the outside door.
 // doors: [x, y, interior name] for each outside door into a building. shapes: the Mojave's building
 // outlines near those doors, as four corners [x1, y1, ... x4, y4]; the DLC relief maps draw their own.
+// switches: items that start switched off, id -> [enable parent id, opposite flag, own disabled flag];
+// live/fnv_live.py reads from your save which of them a script has turned on.
 window.FNV_MAP = {
  types: {"1": "City", "2": "Settlement", "3": "Encampment", "4": "Natural landmark", "5": "Cave", "6": "Factory", "7": "Monument", "8": "Military", "9": "Office", "10": "Town ruins", "11": "Urban ruins", "12": "Sewer", "13": "Metro", "14": "Vault"},
  maps: [
@@ -2506,8 +2508,8 @@ window.FNV_MAP = {
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1186.0, 372.2, "Sweet Flower Cave", "0200A938", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1066.7, 1515.5, "Two Skies Cave", "0200D30E", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1371.9, 324.3, "White Bird's Cave", "0200C5EC", "", ["a06"]],
-  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 657.8, 1530.8, "near Bighorn Bluff", "0200AB30", "", ["a06"]],
-  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1629.2, 1115.6, "near Burial Mounds", "0200D4D1", "", ["a06"]],
+  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 657.8, 1530.8, "near Bighorn Bluff", "0200AB30", "Starts switched off: a quest or script turns it on", ["a06"]],
+  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1629.2, 1115.6, "near Burial Mounds", "0200D4D1", "Starts switched off: a quest or script turns it on", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1713.7, 1737.9, "near Dead Horses Camp", "0200A3A6", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1709.2, 1721.8, "near Dead Horses Camp", "0200B7E4", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1481.2, 1670.9, "near Eastern Virgin", "0200A3A5", "", ["a06"]],
@@ -2517,7 +2519,7 @@ window.FNV_MAP = {
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1350.3, 177.8, "near Half Mouse Cave", "02010A94", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 816.7, 1143.0, "near Patriarchs' Campground", "020093FD", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 820.4, 1163.4, "near Patriarchs' Campground", "02009400", "", ["a06"]],
-  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 782.2, 1683.9, "near Red Rapids Docks", "0200AB58", "", ["a06"]],
+  ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 782.2, 1683.9, "near Red Rapids Docks", "0200AB58", "Starts switched off: a quest or script turns it on", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1202.6, 324.0, "near Sorrows Camp", "02009C36", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1283.7, 782.8, "near Sorrows Fork Campground", "020093E8", "", ["a06"]],
   ["dlc-nvdlc02zioncanyon", "crafting", "Campfire", 1098.0, 1395.2, "near Stalkers' Camp", "0200F58C", "", ["a06"]],
@@ -2582,7 +2584,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 1072.6, 1863.4, "near Caesar's Legion Safehouse", "001384A4", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1052.2, 1896.2, "near Caesar's Legion Safehouse", "001593C2", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 694.5, 1534.0, "near California Sunset Drive-in", "00172D90", "", ["a06"]],
-  ["mojave", "crafting", "Campfire", 697.1, 1582.5, "near California Sunset Drive-in", "1500F32A", "", ["a06"], "The Living Desert - Main File 2.7.3"],
+  ["mojave", "crafting", "Campfire", 697.1, 1582.5, "near California Sunset Drive-in", "1500F32A", "Starts switched off: a quest or script turns it on", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["mojave", "crafting", "Campfire", 1586.0, 729.3, "near Callville Bay", "2300A493", "", ["a06"], "Mojave Scenery Overhaul"],
   ["mojave", "crafting", "Campfire", 1524.3, 1254.1, "near Camp Forlorn Hope", "00127272", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1535.5, 1273.8, "near Camp Forlorn Hope", "001272FA", "", ["a06"]],
@@ -2594,7 +2596,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 1586.2, 1620.3, "near Cliffside Prospector Camp", "00174844", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1545.6, 1753.0, "near Cottonwood Cove", "0012FCAF", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1562.3, 1817.8, "near Cottonwood Overlook", "00136465", "", ["a06"]],
-  ["mojave", "crafting", "Campfire", 953.8, 1701.9, "near Coyote Den", "1501C260", "", ["a06"], "The Living Desert - Main File 2.7.3"],
+  ["mojave", "crafting", "Campfire", 953.8, 1701.9, "near Coyote Den", "1501C260", "Starts switched off: a quest or script turns it on", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["mojave", "crafting", "Campfire", 1211.4, 987.9, "near Delapidated Shack", "0016314A", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1278.0, 998.4, "near Delapidated Shack", "1C00D854", "", ["a06"], "Trooper's Uncut Merge"],
   ["mojave", "crafting", "Campfire", 1187.6, 558.9, "near Durable Dunn's Sacked Caravan", "00177D53", "", ["a06"]],
@@ -2604,7 +2606,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 1261.6, 395.8, "near Fields' Shack", "00174841", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1475.5, 754.0, "near Fisherman's Pride Shack", "00174842", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 702.1, 337.8, "near Followers Safehouse", "15010E37", "", ["a06"], "The Living Desert - Main File 2.7.3"],
-  ["mojave", "crafting", "Campfire", 694.6, 1161.0, "near Goodsprings", "15023B58", "", ["a06"], "The Living Desert - Main File 2.7.3"],
+  ["mojave", "crafting", "Campfire", 694.6, 1161.0, "near Goodsprings", "15023B58", "Starts switched off: a quest or script turns it on", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["mojave", "crafting", "Campfire", 736.6, 1298.4, "near Goodsprings Source", "000CDB59", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 723.5, 1311.2, "near Goodsprings Source", "000CDB95", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 749.6, 1305.3, "near Goodsprings Source", "000E9B02", "", ["a06"]],
@@ -2635,12 +2637,12 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 1424.4, 273.8, "near Nellis Array", "001095A2", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1491.3, 1399.8, "near Nelson", "00151567", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 729.2, 1664.4, "near Nevada Highway Patrol Station", "230010CB", "", ["a06"], "Mojave Scenery Overhaul"],
-  ["mojave", "crafting", "Campfire", 1163.2, 470.8, "near New Vegas Medical Clinic", "1501EB06", "", ["a06"], "The Living Desert - Main File 2.7.3"],
+  ["mojave", "crafting", "Campfire", 1163.2, 470.8, "near New Vegas Medical Clinic", "1501EB06", "Starts switched off: a quest or script turns it on", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["mojave", "crafting", "Campfire", 920.4, 1834.5, "near Nipton", "001385DF", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 793.6, 1789.5, "near Nipton Road Pit Stop", "00171BD2", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 961.4, 375.6, "near Northern Passage", "000F96FD", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1190.9, 1324.7, "near Novac Watertower Camp", "000CE666", "", ["a06"]],
-  ["mojave", "crafting", "Campfire", 1246.8, 1352.7, "near Novac Watertower Camp", "20004B9F", "", ["a06"], "Functional Post Game Ending"],
+  ["mojave", "crafting", "Campfire", 1246.8, 1352.7, "near Novac Watertower Camp", "20004B9F", "Starts switched off: a quest or script turns it on", ["a06"], "Functional Post Game Ending"],
   ["mojave", "crafting", "Campfire", 1091.0, 1938.7, "near Old Nuclear Test Site", "23008D3C", "", ["a06"], "Mojave Scenery Overhaul"],
   ["mojave", "crafting", "Campfire", 992.9, 1425.6, "near Powder Ganger Camp East", "000F198E", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 914.9, 1254.1, "near Powder Ganger Camp North", "001748B2", "", ["a06"]],
@@ -2649,7 +2651,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 761.6, 1564.2, "near Primm", "00172764", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1252.4, 487.9, "near Raider Camp", "15015BB3", "", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["mojave", "crafting", "Campfire", 1437.0, 913.1, "near Ranger Station Alpha", "001604D9", "", ["a06"]],
-  ["mojave", "crafting", "Campfire", 1513.3, 1133.7, "near Ranger Station Delta", "0013F766", "", ["a06"]],
+  ["mojave", "crafting", "Campfire", 1513.3, 1133.7, "near Ranger Station Delta", "0013F766", "Starts switched off: a quest or script turns it on", ["a06"]],
   ["mojave", "crafting", "Campfire", 1542.7, 1159.2, "near Ranger Station Delta", "001605CC", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 695.9, 584.5, "near Ranger Station Foxtrot", "0017401F", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 644.8, 715.6, "near Red Rock Canyon", "001400A6", "", ["a06"]],
@@ -2691,7 +2693,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Campfire", 905.1, 925.8, "near Whittaker Farmstead", "00103A4D", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1069.8, 1728.0, "near Wolfhorn Ranch", "0013ACDF", "", ["a06"]],
   ["mojave", "crafting", "Campfire", 1251.8, 1579.2, "near Wrecked Highwayman", "001665F6", "", ["a06"]],
-  ["mojave", "crafting", "Campfire", 825.4, 1157.9, "near Yangtze Memorial", "150625ED", "", ["a06"], "The Living Desert - Main File 2.7.3"],
+  ["mojave", "crafting", "Campfire", 825.4, 1157.9, "near Yangtze Memorial", "150625ED", "Starts switched off: a quest or script turns it on", ["a06"], "The Living Desert - Main File 2.7.3"],
   ["dlc-adwdrywellsreloaded", "crafting", "Reloading Bench", 1036.3, 511.8, "Dry Wells Villa Suite Floor 2", "1E019040", "", ["a06"], "Dry Wells - Legion Expansion"],
   ["dlc-adwdrywellsreloaded", "crafting", "Reloading Bench", 1101.2, 224.1, "Dustfall Mine", "1E012508", "", ["a06"], "Dry Wells - Legion Expansion"],
   ["dlc-adwdrywellsreloaded", "crafting", "Reloading Bench", 1154.7, 1632.5, "Hunter's Lodge (Dry Wells Lodge)", "1E013038", "", ["a06"], "Dry Wells - Legion Expansion"],
@@ -2788,6 +2790,7 @@ window.FNV_MAP = {
   ["dlc-allong15", "crafting", "Workbench", 852.3, 510.7, "Fort Westin Armory", "1F004FB1", "", ["a06"], "Long 15 - NCR Expansion"],
   ["dlc-allong15", "crafting", "Workbench", 856.3, 443.7, "Fort Westin Vertibird Repair Shop", "1F005BAE", "", ["a06"], "Long 15 - NCR Expansion"],
   ["dlc-allong15", "crafting", "Workbench", 578.6, 574.7, "Hawaiian King Bungalow A (Hawaiian King Motel)", "1F00FA26", "", ["a06"], "Long 15 - NCR Expansion"],
+  ["dlc-allong15", "crafting", "Workbench", 674.2, 498.5, "Hightower Mansion", "1F00C47E", "Starts switched off: a quest or script turns it on", ["a06"], "Long 15 - NCR Expansion"],
   ["dlc-allong15", "crafting", "Workbench", 894.6, 87.2, "Hollow Hills Cave (Hollow Hills, North)", "1F002A07", "", ["a06"], "Long 15 - NCR Expansion"],
   ["dlc-allong15", "crafting", "Workbench", 422.4, 794.8, "Junkyard Office (Baker Junkyard)", "1F007D06", "", ["a06"], "Long 15 - NCR Expansion"],
   ["dlc-allong15", "crafting", "Workbench", 415.6, 819.3, "Junkyard Radio Station (Baker Junkyard)", "1F007D64", "", ["a06"], "Long 15 - NCR Expansion"],
@@ -2838,6 +2841,7 @@ window.FNV_MAP = {
   ["mojave", "crafting", "Workbench", 1063.1, 530.6, "Gun Runner Headquarters (Gun Runners)", "000F3DDC", "", ["a06"]],
   ["mojave", "crafting", "Workbench", 1063.2, 1521.7, "Harper's Shack", "00154AD5", "", ["a06"]],
   ["mojave", "crafting", "Workbench", 1009.6, 1203.0, "Hidden Valley Bunker L2", "000DA4DA", "", ["a06"]],
+  ["mojave", "crafting", "Workbench", 1016.8, 549.7, "Lucky 38 Floor 22 Suite", "0015E119", "Starts switched off: a quest or script turns it on", ["a06"]],
   ["mojave", "crafting", "Workbench", 1481.2, 1562.2, "Lucky Jim Mine House", "00155009", "", ["a06"]],
   ["mojave", "crafting", "Workbench", 941.3, 1124.8, "Machine Shop (Sloan)", "000E5E49", "", ["a06"]],
   ["mojave", "crafting", "Workbench", 1349.3, 214.5, "Mess Hall & Munitions Storage (Nellis Hangars)", "001056D9", "", ["a06"]],
@@ -3616,5 +3620,6 @@ window.FNV_MAP = {
   ["mojave", "wildwasteland", "Wild Wasteland", 1258.8, 392.2, "Fields' Shack", "wildwasteland:00168951", "Abilene Kid LE BB Gun", []],
   ["mojave", "wildwasteland", "Wild Wasteland", 731.9, 1250.0, "near Goodsprings Cave", "wildwasteland:00179AE5", "Suave Gambler Hat", []],
   ["mojave", "wildwasteland", "Wild Wasteland", 694.7, 1290.4, "near Goodsprings Source", "wildwasteland:00171B39", "Johnny, Prospector, Ashtray, Glass Pitcher", []]
- ]
+ ],
+ switches: {"0013F766": ["0013F765", 0, 0], "0015E119": ["", 0, 1], "0200AB30": ["0200A84F", 0, 0], "0200AB58": ["0200A84F", 0, 0], "0200D4D1": ["0200B4DD", 0, 0], "1500F32A": ["15033328", 0, 0], "1501C260": ["1501C257", 0, 0], "1501EB06": ["15033328", 0, 0], "15023B58": ["15023544", 0, 0], "150625ED": ["1502490B", 0, 0], "1F00C47E": ["", 0, 1], "20004B9F": ["20013764", 0, 0]}
 };

@@ -374,7 +374,10 @@
   const ALL = [
     ...MAPS.flatMap(m => m.markers.map(([name, x, y, approx, type, mod]) => ({ map: m.id, layer: "locations", id: m.id === "mojave" ? "loc:" + name : `loc:${m.id}:${name}`,
       name, x, y, type, mod, place: TYPES[type] || "", note: approx ? "In its own worldspace; the game places it here on its world map" : "" }))),
-    ...(D.items || []).map(([map, layer, name, x, y, place, id, note, ach, mod]) => ({ map, layer, id, name, x, y, place, note, ach: ach || [], mod })).filter(it => LAYER[it.layer] && MAP[it.map]),
+    ...(D.items || []).map(([map, layer, name, x, y, place, id, note, ach, mod]) => ({ map, layer, id, name, x, y, place, note, ach: ach || [], mod })).filter(it => LAYER[it.layer] && MAP[it.map])
+      // An item that starts switched off shows only once your save shows a script turned it on.
+      // Without a save it shows, with its note.
+      .filter(it => !(D.switches?.[it.id] && window.FNV_LIVE?.switchesOn && !window.FNV_LIVE.switchesOn.includes(it.id))),
   ];
   // The mods whose additions the data holds (build_map.py --mo2), with how many markers each adds.
   const MODS = {};

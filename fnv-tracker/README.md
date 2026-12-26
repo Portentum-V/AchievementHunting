@@ -292,6 +292,11 @@ containers that hold it, and whether it drops as random loot. Filter by type,
 kind, DLC and effect, search, and sort by any column. Items with no known
 source, mostly cut content and keys, stay hidden unless you ask for them.
 
+Under the column headings, the Ammo column for weapons and the Slots column
+for apparel each get a filter. It lists only the values the other filters
+leave, so Guns with 9mm Round shows the four 9mm guns. Each item name links
+to the Fallout Wiki through the wiki's search, as the Map page does.
+
 Each item row has an "Add" button, and weapons and apparel have "Equip".
 The Backpack panel lists what you carry, with a quantity, weight and value
 per line, and the totals.
@@ -396,6 +401,14 @@ A marker's card links its name and its location to the Fallout Wiki. The
 link uses the wiki's search, which opens the page whose title matches in
 any case. A marker that names a kind, such as Locks, links only its
 location. Mod additions get no link.
+
+Some workbenches and campfires start switched off, and a quest or script
+turns them on. The Living Desert's campfire near Goodsprings is one: it
+waits on a marker the mod starts disabled. `build_map.py` follows each
+station's enable parent and lists these in `switches` in `map-data.js`.
+`live/fnv_live.py` reads from your save which of them are on. The map then
+shows only those. Without a save, the map shows all of them, each with a
+note.
 
 A dialogue check is a line that tests one of your skills, SPECIAL stats or
 perks, and names its speaker. The map counts such lines per speaker, from the

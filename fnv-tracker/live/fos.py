@@ -224,6 +224,15 @@ class Save:
             return None
         return struct.unpack_from("<I", b, 0)[0], struct.unpack_from("<I", b, 5)[0]
 
+    def enabled(self, fid):
+        """True or False from a reference's form flags (change flag 0x01: a u32, 0x800 disabled),
+        or None when the save has not stored them."""
+        f = self.forms.get(fid)
+        if not f or not f[0][0] & 0x01:
+            return None
+        b = self.form(fid)
+        return not struct.unpack_from("<I", b, 0)[0] & 0x800 if len(b) >= 4 else None
+
     def marker_state(self, fid):
         """A map marker's flags: 0 unknown, 1 on your map, 3 visited (fast travel works)."""
         f = self.forms.get(fid)

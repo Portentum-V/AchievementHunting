@@ -46,6 +46,9 @@
   .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
   .chip b { font-weight: 600; margin-left: 3px; font-variant-numeric: tabular-nums; }
   .chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .frow th { position: static; cursor: default; text-transform: none; letter-spacing: 0; padding: 4px 10px; }
+  .frow select.f { max-width: 170px; font-size: 12px; padding: 3px 6px; }
+  .nm .wiki { font-size: 11px; font-weight: 400; color: var(--accent); margin-left: 4px; }
   select.f { padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 13px; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .meta { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
@@ -271,8 +274,13 @@
   const COLS = {
     common: [["name", "Item"], ["value", "Value", "num"], ["weight", "Weight", "num"]],
     weapon: [["damage", "Dmg", "num", i => i.weapon?.damage], ["crit", "Crit", "num", i => i.weapon?.crit], ["ammo", "Ammo", "", i => i.weapon?.ammo], ["strReq", "Str", "num", i => i.weapon?.strReq], ["skillReq", "Skill", "num", i => i.weapon?.skillReq]],
-    apparel: [["dt", "DT", "num", i => i.apparel?.dt], ["dr", "DR", "num", i => i.apparel?.dr], ["slots", "Slots", "", i => (i.apparel?.slots || []).join(", ")]],
+    apparel: [["dt", "DT", "num", i => i.apparel?.dt], ["dr", "DR", "num", i => i.apparel?.dr], ["slots", "Slots", "", i => (i.apparel?.slots || []).join(", "), i => i.apparel?.slots || []]],
   };
+  // Column filters: each text column (Ammo, Slots) gets a list of the values the other filters
+  // leave. A column whose fifth entry lists several values per item (Slots) matches any of them.
+  const colVals = (c, i) => c[4] ? c[4](i) : [c[3](i)].filter(v => v != null && v !== "");
+  const textCols = () => extraCols().filter(c => c[2] !== "num");
+  st.colf = st.colf || {};
   const extraCols = () => COLS[st.type] || [];
   const val = (i, key) => {
     const c = extraCols().find(c => c[0] === key);
@@ -295,14 +303,21 @@
       `<button class="chip" data-flag="nosource" aria-pressed="${st.nosource}" title="Items no placement, carrier, vendor, container, random loot or quest gives: mostly cut content and keys">Include items with no known source</button>`;
   }
 
+  // Fallout Wiki links, as on the Map page: the wiki's "Go" search opens the page whose title
+  // matches in any case, and falls back to search results when no page has that title.
+  const wiki = q => `https://fallout.fandom.com/index.php?search=${encodeURIComponent(q)}&title=Special%3ASearch&go=Go`;
+
   function render() {
     const q = $("#q").value.trim().toLowerCase();
     const free = new Set(freeSlots());
     if (st.fitSlot && !free.has(st.fitSlot)) st.fitSlot = "";
-    let rows = ITEMS.filter(i => (st.type === "all" || i.type === st.type) && (!st.sub || i.sub === st.sub)
+    const base = ITEMS.filter(i => (st.type === "all" || i.type === st.type) && (!st.sub || i.sub === st.sub)
       && (!st.dlc || (st.dlc === "base" ? !i.dlc : i.dlc === st.dlc))
       && (st.nosource || obtainable(i)) && (!st.special || hasAv(i, SPECIAL)) && (!st.skill || hasAv(i, SKILLS)) && (!st.unique || i.unique)
       && (!st.fits || fits(i, free)) && (!q || text(i).includes(q)));
+    const tcols = textCols();
+    const colOk = (i, skip) => tcols.every(c => c[0] === skip || !st.colf[c[0]] || colVals(c, i).includes(st.colf[c[0]]));
+    let rows = base.filter(i => colOk(i));
     const k = st.sort;
     rows.sort((a, b) => {
       const x = val(a, k), y = val(b, k);
@@ -315,11 +330,19 @@
       : `${rows.length} item${rows.length === 1 ? "" : "s"} fit${rows.length === 1 ? "s" : ""} ${st.fitSlot ? `your empty ${st.fitSlot} slot${shown}. Empty slots` : `your empty slots${shown}`}: ${[...free].join(", ")}.`;
     const cols = [...COLS.common, ...extraCols()];
     const th = c => `<th data-sort="${c[0]}" class="${c[2] || ""}" aria-sort="${st.sort === c[0] ? (st.dir > 0 ? "ascending" : "descending") : "none"}">${c[1]}</th>`;
-    const head = `<thead><tr><th><span class="sr">Backpack</span></th><th></th>${cols.map(th).join("")}<th>Effects</th><th>Where</th></tr></thead>`;
+    // The filter row: a list per text column, of the values left by every other filter.
+    const fsel = c => {
+      const vals = [...new Set(base.filter(i => colOk(i, c[0])).flatMap(i => colVals(c, i)))].sort((a, b) => String(a).localeCompare(String(b)));
+      const cur = st.colf[c[0]] || "";
+      if (cur && !vals.includes(cur)) vals.unshift(cur);
+      return `<select class="f colf" data-colf="${c[0]}" aria-label="Filter by ${esc(c[1])}"><option value="">Any ${esc(c[1].toLowerCase())}</option>${vals.map(v => `<option ${v === cur ? "selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
+    };
+    const frow = tcols.length ? `<tr class="frow"><th></th><th></th>${cols.map(c => `<th>${tcols.includes(c) ? fsel(c) : ""}</th>`).join("")}<th></th><th></th></tr>` : "";
+    const head = `<thead><tr><th><span class="sr">Backpack</span></th><th></th>${cols.map(th).join("")}<th>Effects</th><th>Where</th></tr>${frow}</thead>`;
     const body = rows.slice(0, limit).map(i => `<tr>
         <td class="act">${rowActions(i)}</td>
         <td class="ic">${i.icon ? `<img class="icon" src="${esc(i.icon)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noicon'}))">` : `<div class="noicon"></div>`}</td>
-        <td><div class="nm">${esc(i.name)}</div>${st.type === "all" ? `<span class="tag">${esc(i.type)}</span>` : ""}${i.sub ? `<span class="tag">${esc(i.sub)}</span>` : ""}${i.dlc ? `<span class="tag">${esc(i.dlc)}</span>` : ""}${i.unique ? `<span class="tag u">unique</span>` : ""}</td>
+        <td><div class="nm">${esc(i.name)} <a class="wiki" href="${esc(wiki(i.name))}" target="_blank" rel="noopener" title="Open ${esc(i.name)} on the Fallout Wiki">wiki</a></div>${st.type === "all" ? `<span class="tag">${esc(i.type)}</span>` : ""}${i.sub ? `<span class="tag">${esc(i.sub)}</span>` : ""}${i.dlc ? `<span class="tag">${esc(i.dlc)}</span>` : ""}${i.unique ? `<span class="tag u">unique</span>` : ""}</td>
         <td class="num">${i.value ?? ""}</td><td class="num">${i.weight ?? ""}</td>
         ${extraCols().map(c => `<td class="${c[2] || ""}">${esc(c[3](i) ?? "")}</td>`).join("")}
         <td>${effHtml(i)}</td><td class="where">${whereHtml(i.where) || `<span class="muted">no known source</span>`}</td></tr>`).join("");
@@ -519,8 +542,8 @@
     refresh();
   });
 
-  $("#types").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (!b) return; st.type = b.dataset.type; st.sub = ""; if (!["all", "apparel"].includes(st.type)) st.fits = false; if (!["name", "value", "weight"].includes(st.sort)) st.sort = "name"; limit = 200; save(); renderControls(); render(); });
-  $("#filters").addEventListener("change", e => { if (e.target.id === "subSel") st.sub = e.target.value; if (e.target.id === "dlcSel") st.dlc = e.target.value; if (e.target.id === "fitSel") st.fitSlot = e.target.value; limit = 200; save(); render(); });
+  $("#types").addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (!b) return; st.type = b.dataset.type; st.sub = ""; st.colf = {}; if (!["all", "apparel"].includes(st.type)) st.fits = false; if (!["name", "value", "weight"].includes(st.sort)) st.sort = "name"; limit = 200; save(); renderControls(); render(); });
+  $("#filters").addEventListener("change", e => { if (e.target.id === "subSel") { st.sub = e.target.value; st.colf = {}; } if (e.target.id === "dlcSel") st.dlc = e.target.value; if (e.target.id === "fitSel") st.fitSlot = e.target.value; limit = 200; save(); render(); });
   // Turning "Fits empty slots" on switches the view to Apparel; picking a type other than All or Apparel turns it off.
   $("#filters").addEventListener("click", e => {
     const b = e.target.closest("[data-flag]"); if (!b) return;
@@ -532,6 +555,11 @@
   $("#list").addEventListener("click", e => { const h = e.target.closest("th[data-sort]"); if (!h) return; st.dir = st.sort === h.dataset.sort ? -st.dir : 1; st.sort = h.dataset.sort; save(); render(); });
   $("#q").addEventListener("input", () => { limit = 200; render(); });
   $("#more").addEventListener("click", () => { limit += 400; render(); });
+  $("#list").addEventListener("change", e => {
+    const s = e.target.closest("select[data-colf]"); if (!s) return;
+    st.colf[s.dataset.colf] = s.value; limit = 200; save(); render();
+    $(`#list select[data-colf="${s.dataset.colf}"]`)?.focus();
+  });
   $("#sub").textContent = `${ITEMS.length} items read from the game files${D.generated ? " on " + D.generated : ""}: weapons, apparel, aid, ammo, books, keys and misc items.`;
   renderControls();
   renderPack();

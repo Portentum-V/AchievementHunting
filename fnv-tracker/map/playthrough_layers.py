@@ -113,7 +113,9 @@ def scan(data_dir, present, fields):
                 x, y, _z = struct.unpack_from("<fff", d["DATA"], 0)
                 refs[gid] = dict(base=g(bi.u32(d["NAME"])), cell=cell, world=world, x=x, y=y, disabled=bool(flags & 0x800),
                                  lock=d["XLOC"][0] if "XLOC" in d else None, owner=g(bi.u32(d["XOWN"])) if "XOWN" in d else 0,
-                                 parent=g(bi.u32(d["XESP"])) if "XESP" in d else 0, edid=bi.zstr(d["EDID"]) if "EDID" in d else "")
+                                 parent=g(bi.u32(d["XESP"])) if "XESP" in d else 0, edid=bi.zstr(d["EDID"]) if "EDID" in d else "",
+                                 # XESP's flags byte: bit 0 sets the opposite of the parent's state.
+                                 opposite=bool(d["XESP"][4] & 1) if len(d.get("XESP", b"")) > 4 else False)
     return bases, refs, infos, npc_aidt, quests, cells
 
 
@@ -198,6 +200,11 @@ def challenges(game):
                                never=locked and not unlocked_by.get(key) and not elsewhere.get(key)))
 
 
+# Map items that start switched off: id -> [enable parent id or "", opposite of the parent,
+# disabled on its own]. build_map.py writes it into map-data.js as switches.
+SWITCHES = {}
+
+
 def plural(n, word):
     return "%d %s%s" % (n, word, "s" if n != 1 else "")
 
@@ -219,6 +226,19 @@ def speaker_name(game, where, a, depth=0):
 def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_row, unique_ids):
     bases, refs, infos, npc_aidt, quests, cells = scan(data_dir, present, fields)
     out = []
+
+    def starts_off(rid, depth=0):
+        """True when a reference starts disabled: its own flag, or an enable parent that starts
+        disabled (the opposite flag flips it). A script must turn such a reference on, as The
+        Living Desert does for a Goodsprings campfire that waits on its GStakenOver marker."""
+        r = refs.get(rid)
+        if not r or depth > 8:
+            return False
+        if r["disabled"]:
+            return True
+        if not r["parent"] or r["parent"] not in refs:
+            return False
+        return starts_off(r["parent"], depth + 1) != r["opposite"]
 
     def place_of(rid):
         r = refs[rid]
@@ -264,14 +284,20 @@ def rows(data_dir, present, fields, game, where, maps, cache, ref_spot, actor_ro
     # Crafting stations, one marker each.
     for rid, r in refs.items():
         b = bases.get(r["base"])
-        if not b or b["type"] != "ACTI" or r["disabled"]:
+        if not b or b["type"] != "ACTI":
             continue
         kind = next((v for k, v in CRAFT.items() if b["full"].lower() == k), None)
         if kind:
             pl = place_of(rid)
             if pl:
                 (m, x, y), place = pl
-                out.append([m, "crafting", kind, x, y, place, "%08X" % rid, "", ["a06"] if kind != "Campfire" else ["a06"]])
+                # A station that starts off gets a note; live/fnv_live.py reads from your save
+                # whether a script has turned it on, and the Map page hides it while it is off.
+                note = ""
+                if starts_off(rid):
+                    note = "Starts switched off: a quest or script turns it on"
+                    SWITCHES["%08X" % rid] = ["%08X" % r["parent"] if r["parent"] else "", int(r["opposite"]), int(r["disabled"])]
+                out.append([m, "crafting", kind, x, y, place, "%08X" % rid, note, ["a06"]])
 
     # Merchants: vendor NPCs with a merchant container; services from the NPC's AI data.
     for aref, _cont in game.merchant.items():

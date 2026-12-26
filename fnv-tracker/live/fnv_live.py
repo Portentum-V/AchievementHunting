@@ -208,6 +208,25 @@ def quest_ids():
         return []
 
 
+def switched_on(s):
+    """Ids of the map items that start switched off (map-data.js switches) and that a script has
+    turned on in this save. A reference's own form flags win; else it follows its enable parent,
+    which counts as off until the save stores its flags."""
+    try:
+        t = MAP_DATA.read_text(encoding="utf-8")
+        sw = json.loads(re.search(r"\n switches: (\{.*\})\n", t).group(1))
+    except (OSError, ValueError, AttributeError):
+        return []
+    out = []
+    for i, (parent, opposite, _own) in sw.items():
+        on = s.enabled(int(i, 16))
+        if on is None and parent:
+            on = bool(s.enabled(int(parent, 16))) != bool(opposite)
+        if on:
+            out.append(i)
+    return out
+
+
 def challenge_list():
     """Every challenge from challenges/challenges-data.js (load-order IDs, as the save has them)."""
     try:
@@ -282,6 +301,8 @@ def snapshot(save_path, mo2, data):
         "stats": s.stats,
         # Quest status from the save: started, finished or failed; quests not started are left out.
         "quests": {"quest:%08X" % q: st for q in quest_ids() for st in [s.quest_status(q)] if st},
+        # Map items that start switched off and that a script has turned on (map-data.js switches).
+        "switchesOn": switched_on(s),
         # Map markers by name: 1 on your map, 3 visited. The Map page checks steps' places with it.
         "places": places,
         # Challenge progress: [count, flags] for each challenge the save has touched.
