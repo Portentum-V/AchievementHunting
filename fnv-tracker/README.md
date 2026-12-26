@@ -237,9 +237,18 @@ py -I fnv-tracker/live/fnv_live.py --mo2 D:/Games/MO2
 ```
 
 To follow each new save while you play, add `--watch` and leave it running.
-The printout lists each skill's total, book points and level-up points, then
-your perks by source. A level perk shows the level of the first save that
-has it. Traits, implants, challenge, companion and mod perks show as such.
+The printout lists each skill's total, book points and level-up points, the
+Star bottle caps and your quest counts. `--help` lists every option.
+
+To print your perks by source too, add `--perks`. A level perk shows the
+level of the first save that has it. Traits, implants, challenge, companion
+and mod perks show as such.
+
+To print challenge progress too, add `--challenges`. The list shows each open challenge that
+grants a perk or counts damage, closest to done first, with the count left.
+Locked challenges follow, each with the challenge that unlocks it. The save
+keeps a count and a flags field per challenge: 0x01 unlocked, 0x02 done, and
+0x04 done at least once for a repeating challenge.
 
 It reads the newest save in the MO2 profile and writes `live/live-data.js`,
 which the page reloads every few seconds. Git ignores that file. The save
@@ -382,6 +391,11 @@ its own map. Layers add markers from the game files:
 
 With Skill books on, a menu under it in the Layers menu shows one skill's
 books, with how many you found of each.
+
+A marker's card links its name and its location to the Fallout Wiki. The
+link uses the wiki's search, which opens the page whose title matches in
+any case. A marker that names a kind, such as Locks, links only its
+location. Mod additions get no link.
 
 A dialogue check is a line that tests one of your skills, SPECIAL stats or
 perks, and names its speaker. The map counts such lines per speaker, from the

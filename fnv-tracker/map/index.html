@@ -157,6 +157,7 @@
   .card { position: absolute; z-index: 6; width: 290px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 9px 12px 10px; font-size: 13px; }
   .card b { display: block; padding-right: 22px; }
   .card .k { color: var(--muted); font-size: 12px; }
+  .card .wiki a { color: var(--accent); }
   .card .x { position: absolute; top: 4px; right: 6px; border: 0; background: none; color: var(--muted); font-size: 16px; }
   .card label { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; cursor: pointer; }
   .card input { accent-color: var(--accent); }
@@ -865,13 +866,26 @@
   }
 
   // The card: an item's details and its found box. It follows the item while the map moves.
+  // Fallout Wiki links. The wiki's "Go" search opens the page whose title matches, whatever the
+  // case, and falls back to search results. Markers that name a kind (Locks, Beds) link only their
+  // place; a place "Room (Location)" links its location. Mod additions have no wiki pages.
+  const wiki = q => `https://fallout.fandom.com/index.php?search=${encodeURIComponent(q)}&title=Special%3ASearch&go=Go`;
+  const wikiPlace = p => { const m = String(p || "").match(/\(([^()]+)\)\s*$/); return (m ? m[1] : String(p || "")).replace(/^near /, "").trim(); };
+  function wikiLinks(it, L) {
+    if (it.mod) return "";
+    const links = [];
+    if (it.name && it.name !== L.label && !/^\d+ /.test(it.name)) links.push(it.name);
+    const pl = wikiPlace(it.place);
+    if (pl && !links.includes(pl)) links.push(pl);
+    return links.length ? `<div class="k wiki">Fallout Wiki: ${links.map(q => `<a href="${esc(wiki(q))}" target="_blank" rel="noopener">${esc(q)}</a>`).join(" &middot; ")}</div>` : "";
+  }
   function openCard(id, zoom) {
     const it = BYID.get(id); if (!it) return;
     selItem = id; $("#tip").hidden = true;
     if (zoom) { const w = Math.min(view.w, 260); setView(it.x - w / 2, it.y - w / 2, w, w); }
     const L = LAYER[it.layer];
     $("#card").innerHTML = `<button class="x" data-act="close" aria-label="Close">&times;</button><b>${esc(it.name)}</b>
-      <div class="k">${esc(L.label)}${it.place ? ": " + esc(it.place) : ""}</div>${it.note ? `<div class="k">${esc(it.note)}</div>` : ""}${it.mod ? `<div class="k">${esc(modNote(it))}</div>` : ""}${achHtml(achOf(it))}
+      <div class="k">${esc(L.label)}${it.place ? ": " + esc(it.place) : ""}</div>${it.note ? `<div class="k">${esc(it.note)}</div>` : ""}${it.mod ? `<div class="k">${esc(modNote(it))}</div>` : ""}${wikiLinks(it, L)}${achHtml(achOf(it))}
       ${it.layer === "questlog" ? `<label><input type="checkbox" data-started="${esc(id)}" ${opt.started?.[id] ? "checked" : ""}> Started</label> <label><input type="checkbox" data-failed="${esc(id)}" ${opt.failed?.[id] ? "checked" : ""}> Failed</label> ` : ""}<label><input type="checkbox" data-found="${esc(id)}" ${isFound(id) ? "checked" : ""}> ${L.done[0].toUpperCase() + L.done.slice(1)}</label>`;
     $("#card").hidden = false;
     drawLayers(); scaleMarks(); placeCard();

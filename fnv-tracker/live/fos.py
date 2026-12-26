@@ -25,6 +25,7 @@ Layout, worked out from the user's own saves (FO3SAVEGAME format, form version 2
 - A quest's change form starts with its runtime flags byte: 0x20 once the quest has started,
   0x02 once it is over, and 0x40 with 0x02 when it failed (seen on the user's saves: a started
   quest reads 0x21, a finished one 0x22 or 0x23; the other bits are the quest's own settings).
+- A challenge's change form holds its count and state flags (see Save.challenge).
 """
 import struct
 from pathlib import Path
@@ -207,6 +208,18 @@ class Save:
         if f & 0x02:
             return "finished"
         return "started" if f & 0x20 else None
+
+    def challenge(self, fid):
+        """(count, flags) from a challenge's change form, or None while it is untouched.
+
+        Seen on the user's saves: u32 count, '|', u32 flags, '|'. Flag 0x01: unlocked (set on a
+        challenge that starts locked), 0x02: completed, 0x04: completed at least once (a
+        repeating challenge then restarts its count).
+        """
+        b = self.form(fid)
+        if not b or len(b) < 9:
+            return None
+        return struct.unpack_from("<I", b, 0)[0], struct.unpack_from("<I", b, 5)[0]
 
     def changed(self, fids):
         """The given reference IDs that have a change form (taken, moved or used)."""

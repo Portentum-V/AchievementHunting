@@ -1,15 +1,17 @@
 """Watch Fallout: New Vegas while you play and feed the build planner.
 
     py -I fnv-tracker/live/fnv_live.py [--mo2 D:/Games/MO2] [--profile Default] [--watch]
+                                       [--challenges] [--perks]
 
-By default it reads the newest save once, prints it and exits. --watch keeps running and
-updates on every new save.
+By default it reads the newest save once, prints skills, books and quests, and exits. --watch
+keeps running and updates on every new save. --challenges adds challenge progress and --perks
+adds your perks by source. --help lists every option.
 
 It reads, and never writes, the newest save in the MO2 profile's saves folder: level, XP,
 karma, SPECIAL at creation, implants, tag skills, level-up points and book points per skill,
-perks and traits, misc stats, and the placed skill books that have changed (taken). From
-these it computes each skill's total, the number the Pip-Boy shows without magazines, chems
-and gear.
+perks and traits, misc stats, challenge progress, and the placed skill books that have
+changed (taken). From these it computes each skill's total, the number the Pip-Boy shows
+without magazines, chems and gear.
 
 Perks are grouped by source. A level perk shows the level of the first save that has it, so
 a level-up you never saved at shows under the next saved level.
@@ -17,6 +19,7 @@ a level-up you never saved at shows under the next saved level.
 Each run rewrites live-data.js beside this script (window.FNV_LIVE); the planner page
 reloads it every few seconds. The file holds your character, so .gitignore keeps it out.
 """
+import argparse
 import json
 import re
 import struct
@@ -36,6 +39,7 @@ CACHE = HERE / "perk-cache.json"
 MAP_DATA = HERE.parent / "map" / "map-data.js"
 BUILD_DATA = HERE.parent / "planner" / "build-data.js"
 QUESTS_DATA = HERE.parent / "quests" / "quests-data.js"
+CHAL_DATA = HERE.parent / "challenges" / "challenges-data.js"
 BASE_PLUGINS = {"falloutnv.esm", "deadmoney.esm", "honesthearts.esm", "oldworldblues.esm",
                 "lonesomeroad.esm", "gunrunnersarsenal.esm", "classicpack.esm", "mercenarypack.esm",
                 "tribalpack.esm", "caravanpack.esm"}
@@ -52,12 +56,17 @@ GOV = {"Barter": "C", "Energy Weapons": "P", "Explosives": "P", "Guns": "A", "Lo
 
 
 def args():
-    a, opt = sys.argv[1:], {"--mo2": "D:/Games/MO2", "--profile": "Default", "--data": bp.DEFAULT_DATA}
-    for k in list(opt):
-        if k in a:
-            opt[k] = a[a.index(k) + 1]
-    opt["--watch"] = "--watch" in a
-    return opt
+    ap = argparse.ArgumentParser(
+        prog="fnv_live.py",
+        description="Read your newest Fallout: New Vegas save, print skills, books and quests, "
+                    "and write live-data.js for the planner page.")
+    ap.add_argument("--mo2", default="D:/Games/MO2", help="Mod Organizer 2 folder (default: %(default)s)")
+    ap.add_argument("--profile", default="Default", help="MO2 profile whose saves to read (default: %(default)s)")
+    ap.add_argument("--data", default=bp.DEFAULT_DATA, help="game Data folder (default: %(default)s)")
+    ap.add_argument("--watch", action="store_true", help="keep running and update on every new save")
+    ap.add_argument("--challenges", action="store_true", help="also print challenge progress")
+    ap.add_argument("--perks", action="store_true", help="also print your perks by source")
+    return ap.parse_args()
 
 
 def find_plugin(name, mo2, data):
@@ -164,6 +173,15 @@ def quest_ids():
         return []
 
 
+def challenge_list():
+    """Every challenge from challenges/challenges-data.js (load-order IDs, as the save has them)."""
+    try:
+        t = CHAL_DATA.read_text(encoding="utf-8")
+        return json.loads(t[t.index("["):t.rindex("]") + 1])
+    except (OSError, ValueError):
+        return []
+
+
 def book_refs(layer="books"):
     """[(runtime id, name, place)] for the placed skill books (or another map layer's items)."""
     if not MAP_DATA.exists():
@@ -224,7 +242,42 @@ def snapshot(save_path, mo2, data):
         "stats": s.stats,
         # Quest status from the save: started, finished or failed; quests not started are left out.
         "quests": {"quest:%08X" % q: st for q in quest_ids() for st in [s.quest_status(q)] if st},
+        # Challenge progress: [count, flags] for each challenge the save has touched.
+        "challenges": {c["id"]: list(v) for c in challenge_list() for v in [s.challenge(int(c["id"][5:], 16))] if v},
     }
+
+
+def report_challenges(prog):
+    """The open challenges that grant a perk or count damage, closest to done first, then the
+    locked ones and what unlocks them."""
+    chals = challenge_list()
+    if not chals:
+        return
+    done = sum(1 for c in chals if prog.get(c["id"], [0, 0])[1] & 2)
+    print("\n  challenges: %d of %d done. Open perk and damage challenges, closest first:" % (done, len(chals)))
+    rows, locked = [], []
+    for c in chals:
+        if not (c["perks"] or c["kind"] == "do damage"):
+            continue
+        n, fl = prog.get(c["id"], [0, 0])
+        if fl & 2 and not c["repeats"]:
+            continue
+        # A challenge that starts locked opens when the challenge before it, or a quest, ends.
+        if (c["after"] or c["scripted"] or c["never"]) and not fl & 1:
+            locked.append(c)
+            continue
+        rows.append((n / c["count"] if c["count"] else 0, n, fl, c))
+    print("  %-36s %15s %5s %8s  %s" % ("challenge", "progress", "", "left", "grants"))
+    for pct, n, fl, c in sorted(rows, key=lambda r: -r[0]):
+        name = c["name"] + (" (repeat)" if fl & 4 else "")
+        grants = ", ".join(c["perks"]) or ("%d XP" % c["xp"] if c["xp"] else "")
+        print("  %-36s %15s %4.0f%% %8s  %s" % (name[:36], "{:,}/{:,}".format(n, c["count"]), 100 * pct,
+                                               "{:,}".format(max(0, c["count"] - n)), grants))
+    if locked:
+        print("  locked:")
+        for c in locked:
+            how = "after " + ", ".join(c["after"]) if c["after"] else "never unlocks" if c["never"] else "a quest unlocks it"
+            print("    %-34s %s; grants %s" % (c["name"][:34], how, ", ".join(c["perks"]) or "%d XP" % c["xp"]))
 
 
 def write(snap):
@@ -234,7 +287,7 @@ def write(snap):
     tmp.replace(OUT)
 
 
-def report(snap):
+def report(snap, show):
     sv = snap["save"]
     print("\n%s  %s, level %d, %s (save %d, %s)" % (time.strftime("%H:%M:%S"), sv["name"], sv["level"],
                                                    sv["location"], sv["number"], sv["file"]))
@@ -265,6 +318,10 @@ def report(snap):
     print("\n  star bottle caps: %d of 50 for the Star Cap quest" % len(snap.get("starCapsTaken", [])))
     qs = snap.get("quests", {})
     print("\n  quests: %d started, %d finished, %d failed" % tuple(sum(1 for v in qs.values() if v == k) for k in ("started", "finished", "failed")))
+    if show.challenges:
+        report_challenges(snap.get("challenges", {}))
+    if not show.perks:
+        return
     # Level is the first save that has the perk; traits and mod perks come with the character.
     print("\n  %-10s %5s  %s" % ("source", "level", "perk"))
     for p in snap["perks"]:
@@ -275,9 +332,9 @@ def report(snap):
 
 def main():
     opt = args()
-    mo2 = Path(opt["--mo2"])
-    saves = mo2 / "profiles" / opt["--profile"] / "saves"
-    if opt["--watch"]:
+    mo2 = Path(opt.mo2)
+    saves = mo2 / "profiles" / opt.profile / "saves"
+    if opt.watch:
         print("Watching %s. Ctrl+C stops." % saves)
     last = None
     while True:
@@ -287,13 +344,13 @@ def main():
             # Wait until the game has finished writing the save.
             if key != last and time.time() - fos.stat().st_mtime > 1:
                 try:
-                    snap = snapshot(fos, mo2, opt["--data"])
+                    snap = snapshot(fos, mo2, opt.data)
                     write(snap)
-                    report(snap)
+                    report(snap, opt)
                     last = key
                 except (OSError, ValueError, IndexError) as e:
                     print("  could not read %s yet: %s" % (fos.name, e))
-        if not opt["--watch"]:
+        if not opt.watch:
             if not fos:
                 print("No saves in %s" % saves)
             return
