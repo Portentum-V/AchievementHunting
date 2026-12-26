@@ -9,9 +9,9 @@ adds your perks by source. --help lists every option.
 
 It reads, and never writes, the newest save in the MO2 profile's saves folder: level, XP,
 karma, SPECIAL at creation, implants, tag skills, level-up points and book points per skill,
-perks and traits, misc stats, challenge progress, and the placed skill books that have
-changed (taken). From these it computes each skill's total, the number the Pip-Boy shows
-without magazines, chems and gear.
+perks and traits, misc stats, challenge progress, the map markers you have found, and the
+placed skill books that have changed (taken). From these it computes each skill's total, the
+number the Pip-Boy shows without magazines, chems and gear.
 
 Perks are grouped by source. A level perk shows the level of the first save that has it, so
 a level-up you never saved at shows under the next saved level.
@@ -36,6 +36,7 @@ import build_perks as bp  # noqa: E402
 
 OUT = HERE / "live-data.js"
 CACHE = HERE / "perk-cache.json"
+MARKER_CACHE = HERE / "marker-cache.json"
 MAP_DATA = HERE.parent / "map" / "map-data.js"
 BUILD_DATA = HERE.parent / "planner" / "build-data.js"
 QUESTS_DATA = HERE.parent / "quests" / "quests-data.js"
@@ -75,6 +76,40 @@ def find_plugin(name, mo2, data):
         return f
     f = Path(data) / name
     return f if f.exists() else None
+
+
+def marker_table(save, mo2, data):
+    """{runtime form id: name} for every named map marker in the save's plugins, cached.
+    Map markers are placed references to the MapMarker static (FalloutNV.esm 0x10)."""
+    key = "1|%s" % "|".join(save.plugins)
+    try:
+        c = json.loads(MARKER_CACHE.read_text(encoding="utf-8"))
+        if c.get("key") == key:
+            return {int(k): v for k, v in c["markers"].items()}
+    except (OSError, ValueError):
+        pass
+    out = {}
+    for name in save.plugins:
+        path = find_plugin(name, mo2, data)
+        if not path:
+            continue
+        try:
+            for t, gid, subs in bp.read_records(path, {"WRLD", "REFR"}):
+                if t != "REFR":
+                    continue
+                f = {}
+                for st, sd in subs:
+                    f.setdefault(st, sd)
+                if "FULL" not in f or len(f.get("NAME", b"")) < 4 or struct.unpack_from("<I", f["NAME"])[0] != 0x10:
+                    continue
+                owner, local = gid.split(":")
+                rid = save.runtime_id(owner, int(local, 16))
+                if rid is not None:
+                    out[rid] = bp.zstr(f["FULL"])
+        except (OSError, ValueError) as e:
+            print("  skipped %s: %s" % (name, e))
+    MARKER_CACHE.write_text(json.dumps({"key": key, "markers": {str(k): v for k, v in out.items()}}), encoding="utf-8")
+    return out
 
 
 def perk_table(save, mo2, data):
@@ -205,6 +240,11 @@ def snapshot(save_path, mo2, data):
                       "from": detail, "level": first.get(fid, s.level)})
     perks.sort(key=lambda p: (SOURCE_ORDER.index(p["source"]), p["level"], p["name"] or p["edid"]))
     skilled = sum(1 for p in perks if p["edid"].lower().endswith("traitskilled"))  # NVDLC03TraitSkilled
+    places = {}
+    for fid, nm in marker_table(s, mo2, data).items():
+        v = s.marker_state(fid)
+        if v > places.get(nm, 0):
+            places[nm] = v
     books = book_refs()
     taken = set(s.changed([b[0] for b in books]))
     caps = book_refs("starcaps")
@@ -242,6 +282,8 @@ def snapshot(save_path, mo2, data):
         "stats": s.stats,
         # Quest status from the save: started, finished or failed; quests not started are left out.
         "quests": {"quest:%08X" % q: st for q in quest_ids() for st in [s.quest_status(q)] if st},
+        # Map markers by name: 1 on your map, 3 visited. The Map page checks steps' places with it.
+        "places": places,
         # Challenge progress: [count, flags] for each challenge the save has touched.
         "challenges": {c["id"]: list(v) for c in challenge_list() for v in [s.challenge(int(c["id"][5:], 16))] if v},
     }

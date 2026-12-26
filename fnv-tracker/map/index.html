@@ -207,6 +207,14 @@
   ul.steps.drop-end { box-shadow: 0 2px 0 var(--accent); }
   .lock { color: var(--muted); font-weight: 400; font-size: 11.5px; }
   .moved { color: var(--accent-2); font-size: 11.5px; }
+  .needs { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .needs .ok { color: var(--ok); }
+  .needs .late, .needs .short { color: var(--warn); font-weight: 600; }
+  .needs .opt { color: var(--accent); }
+  .places button.seen { border-color: var(--ok); }
+  .latebar { border: 1px solid var(--warn); color: var(--warn); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; font-size: 13px; }
+  .latebar .btn { margin-left: 6px; }
+  .fixbar { border: 1px solid var(--ok); color: var(--ok); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; font-size: 13px; }
   .ebar { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
 </style>
 </head>
@@ -439,7 +447,8 @@
         const books = (raw?.items || []).map(id => BYID.get(id)).filter(it => it && it.layer === "books" && it.map === MOJ.id);
         for (const b of books) PLACE["book:" + b.id] ||= { name: b.name, label: `${b.name} (${b.place})`, x: b.x, y: b.y, approx: false, type: 0, book: b.id };
         const at = books.length ? books.map(b => "book:" + b.id) : s.at.filter(p => PLACE[p]);
-        return { ...s, key, done, failed, at, home: si, quest: raw?.quest || null };
+        return { ...s, key, done, failed, at, home: si, quest: raw?.quest || null, places: s.at,
+          items: raw?.items || [], needs: raw?.needs || null };
       });
       return { si, name, note: st.note, run: st.run, steps, fixed: !!st.fixed, generated: !!st.generated };
     });
@@ -466,6 +475,7 @@
     }
     let n = 0;
     for (const st of stages) for (const s of st.steps) { s.si = st.si; s.n = s.at.length ? ++n : null; }
+    checkNeeds(stages.flatMap(st => st.steps));
     // Show next N: the next N map steps not done, plus the last one before them, where you stand.
     win = null;
     if (opt.hops > 0) {
@@ -474,6 +484,89 @@
       if (first >= 0) win = new Set([...(first > 0 ? [all[first - 1]] : []), ...all.slice(first).filter(s => !s.done).slice(0, opt.hops)].map(s => s.key));
     }
     return stages;
+  }
+  // Prerequisites. A step's needs (guide.js; route_plan.py writes them for quest steps) name
+  // quests to finish first, places to reach first, skills and a level. Skill, SPECIAL, level and
+  // lock or terminal checks in a step's text count too, as checks: the text may offer them as
+  // alternatives. Each one is checked against your save (live/fnv_live.py) and your step order.
+  const LIVE = window.FNV_LIVE || null;
+  const QNAME = new Map((window.FNV_QUESTS || []).map(q => [q.id, q.name]));
+  const SKILLS = ["Barter", "Energy Weapons", "Explosives", "Guns", "Lockpick", "Medicine", "Melee Weapons", "Repair",
+    "Science", "Sneak", "Speech", "Survival", "Unarmed"];
+  const SPECIAL = { Strength: "S", Perception: "P", Endurance: "E", Charisma: "C", Intelligence: "I", Agility: "A", Luck: "L" };
+  const TIER = { "very easy": 0, easy: 25, average: 50, hard: 75, "very hard": 100 };
+  const STAT_RE = new RegExp(`(?<![+\\-\\d])\\b(?:(${[...SKILLS, ...Object.keys(SPECIAL)].join("|")}) (\\d{1,3})|(\\d{1,3}) (${[...SKILLS, ...Object.keys(SPECIAL)].join("|")}))\\b`, "g");
+  const TIER_RE = /\b(very easy|very hard|easy|average|hard) (lock|terminal|safe)s?\b/gi;
+  // Only wording that states a requirement: "reach level 30", "level 15+", "(20+)".
+  const LEVEL_RE = /\breach level (\d{1,2})\b|\blevel (\d{1,2})\+|\((\d{1,2})\+\)/gi;
+  function statNow(name) {
+    if (!LIVE) return null;
+    if (SPECIAL[name]) { const k = SPECIAL[name]; return (LIVE.creation?.[k] || 0) + (LIVE.implants?.[k] || 0); }
+    return LIVE.skillTotal?.[name] ?? null;
+  }
+  function textChecks(text) {
+    const out = new Map();
+    for (const m of text.matchAll(STAT_RE)) { const name = m[1] || m[4], v = +(m[2] || m[3]); if (v <= 100) out.set(name, Math.max(out.get(name) || 0, v)); }
+    for (const m of text.matchAll(TIER_RE)) {
+      const sk = m[2].toLowerCase() === "terminal" ? "Science" : "Lockpick", v = TIER[m[1].toLowerCase()];
+      if (v) out.set(sk, Math.max(out.get(sk) || 0, v));
+    }
+    let lvl = 0;
+    for (const m of text.matchAll(LEVEL_RE)) lvl = Math.max(lvl, +(m[1] || m[2] || m[3]));
+    return { stats: out, level: lvl };
+  }
+  function checkNeeds(flat) {
+    const finish = new Map(), qdone = new Set(), first = new Map();
+    flat.forEach((s, i) => {
+      s.pos = i;
+      for (const q of new Set([s.quest, ...s.items.filter(x => String(x).startsWith("quest:"))].filter(Boolean))) {
+        finish.set(q, s);
+        if (s.done && s.items.includes(q)) qdone.add(q);
+      }
+      for (const p of s.places) if (!first.has(p)) first.set(p, s);
+    });
+    for (const [q, st] of Object.entries(SAVEQ)) if (st === "finished") qdone.add(q);
+    // A quest no step carries by id (a story quest) ends at the last step that names it.
+    for (const q of new Set(flat.flatMap(s => s.needs?.quests || []))) {
+      const name = QNAME.get(q);
+      if (finish.has(q) || !name || name.length < 6) continue;
+      for (const s of flat) if (s.text.includes(name)) finish.set(q, s);
+    }
+    const stepName = s => s.n ? `step ${s.n}` : "a later step";
+    for (const s of flat) {
+      s.req = [];
+      s.late = false;
+      s.lateAfter = null;
+      const blocked = f => { s.late = true; if (!s.lateAfter || f.pos > s.lateAfter.pos) s.lateAfter = f; };
+      if (s.done) continue;
+      const nd = s.needs || {};
+      for (const q of nd.quests || []) {
+        const name = QNAME.get(q) || q, f = finish.get(q);
+        if (qdone.has(q)) s.req.push({ cls: "ok", text: `${name}: done` });
+        else if (f && f.pos > s.pos) { blocked(f); s.req.push({ cls: "late", text: `${name}: finishes at ${stepName(f)}, after this one` }); }
+        else s.req.push({ cls: "open", text: `${name}: not finished yet${f ? ` (${stepName(f)})` : ""}` });
+      }
+      for (const p of nd.places || []) {
+        const v = LIVE?.places?.[p] || 0, f = first.get(p), label = placeLabel(p);
+        if (v >= 3) s.req.push({ cls: "ok", text: `${label}: visited` });
+        else if (f && f.pos > s.pos) { blocked(f); s.req.push({ cls: "late", text: `${label}: first reached at ${stepName(f)}, after this one` }); }
+        else s.req.push({ cls: "open", text: `${label}: ${v ? "on your map, not visited yet" : "not found yet"}` });
+      }
+      const stat = (name, v, must) => {
+        const now = statNow(name);
+        s.req.push({ cls: now == null ? "open" : now >= v ? "ok" : must ? "short" : "opt", text: `${name} ${v}${now == null ? "" : ` (you ${now})`}`, check: !must });
+      };
+      for (const [name, v] of Object.entries(nd.skills || {})) stat(name, v, true);
+      const tc = textChecks(s.text);
+      for (const [name, v] of tc.stats) if (!(name in (nd.skills || {}))) stat(name, v, false);
+      const lvl = Math.max(nd.level || 0, tc.level), now = LIVE?.save?.level;
+      if (lvl > 1) s.req.push({ cls: now == null ? "open" : now >= lvl ? "ok" : nd.level ? "short" : "opt", text: `Level ${lvl}${now == null ? "" : ` (you ${now})`}`, check: !nd.level });
+    }
+  }
+  function needsHtml(s) {
+    if (!s.req?.length) return "";
+    const part = (list, head) => list.length ? `<span class="needs">${head} ${list.map(r => `<span class="${r.cls}">${esc(r.text)}</span>`).join(" &middot; ")}</span>` : "";
+    return part(s.req.filter(r => !r.check), "Needs:") + part(s.req.filter(r => r.check), "Checks:");
   }
   const isEdited = () => !!opt.order[curPlan().id];
   // Export writes the plan's step order (stage name -> step keys, the same shape opt.order keeps)
@@ -743,6 +836,10 @@
     if (opt.edit) html += `<div class="ebar">${isEdited() ? "Your order is in use." : "The plan's own order."} <button class="btn" data-act="reset" ${isEdited() ? "" : "disabled"}>Reset order</button>
       <button class="btn" data-act="export" title="Download this plan's order, with its ticks, as a JSON file">Export</button>
       <button class="btn" data-act="import" title="Load an order from a file Export made">Import</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>`;
+    const late = M.flatMap(st => st.steps.filter(s => s.late));
+    if (late.length) html += `<div class="latebar" role="status">${late.length === 1 ? "1 step comes before what it needs" : `${late.length} steps come before what they need`}: ${late.map(s => s.n ? `step ${s.n}` : esc(s.text.slice(0, 40))).join(", ")}.
+      <button class="btn" data-act="fixorder" title="Move as few steps as it can so each comes after what it needs">Fix order</button></div>`;
+    if (fixMsg) { html += `<div class="fixbar" role="status">${esc(fixMsg)}</div>`; fixMsg = ""; }
     for (const st of M) {
       if (!stageShown(st)) continue;
       if (st.save) { html += `<div class="hub"><b>${esc(st.name)}</b>${st.note ? ` - ${esc(st.note)}` : ""}</div>`; continue; }
@@ -760,7 +857,7 @@
           <li class="${s.done ? "done" : ""}${s === selStep || (selPlace && s.at.includes(selPlace)) ? " sel" : ""}${canMove ? " mv" : ""}" data-key="${esc(s.key)}" ${canMove ? `draggable="true"` : ""}>
             <span class="n">${s.n ?? ""}</span>
             <input type="checkbox" data-step="${esc(s.key)}" ${s.done ? "checked" : ""} aria-label="Done">
-            <span><span class="t">${esc(s.text)}</span>${s.failed ? ` <span class="moved">(quest failed)</span>` : ""}${s.home !== st.si && !M[s.home].generated ? ` <span class="moved">(moved from ${esc(M[s.home].name)})</span>` : ""}${s.at.length ? `<span class="places">${s.at.map(p => `<button data-goto="${esc(p)}" data-skey="${esc(s.key)}">${esc(placeLabel(p))}${PLACE[p].approx ? " (own worldspace)" : ""}</button>`).join("")}</span>` : ""}</span>
+            <span><span class="t">${esc(s.text)}</span>${needsHtml(s)}${s.failed ? ` <span class="moved">(quest failed)</span>` : ""}${s.home !== st.si && !M[s.home].generated ? ` <span class="moved">(moved from ${esc(M[s.home].name)})</span>` : ""}${s.at.length ? `<span class="places">${s.at.map(p => `<button data-goto="${esc(p)}" data-skey="${esc(s.key)}"${LIVE?.places?.[p] >= 3 ? ` class="seen" title="Visited on your save"` : ""}>${LIVE?.places?.[p] >= 3 ? "&#10003; " : ""}${esc(placeLabel(p))}${PLACE[p].approx ? " (own worldspace)" : ""}</button>`).join("")}</span>` : ""}</span>
             ${canMove ? `<span class="mvb"><button data-mv="-1" data-mkey="${esc(s.key)}" title="Move up" aria-label="Move up" ${i === 0 && mi <= 0 ? "disabled" : ""}>&#9650;</button><button data-mv="1" data-mkey="${esc(s.key)}" title="Move down" aria-label="Move down" ${i === shown.length - 1 && mi === movable.length - 1 ? "disabled" : ""}>&#9660;</button><button data-send="next" data-mkey="${esc(s.key)}" title="Send to the start of the next stage" aria-label="Send to the next stage">&raquo;</button><button data-send="end" data-mkey="${esc(s.key)}" title="Send to the end of the route" aria-label="Send to the end of the route">&#8650;</button></span>` : ""}
           </li>`).join("")}</ul></div>`;
     }
@@ -997,6 +1094,53 @@
 
   // ---------- Route editing ----------
   // The saved order lists every movable stage's step keys; fixed stages never appear in it.
+  // Fix order: take the first late step and try two moves on a copy of the order, the late step to
+  // just after what it waits for, or that step to just before the late steps waiting for it. Keep
+  // the move that leaves fewer late steps (on a tie, the late step moves). The second move is not
+  // tried for a quest's last step when the quest has earlier steps, which would land after it.
+  let fixMsg = "";
+  function fixOrder() {
+    const stages = M.filter(st => !st.fixed);
+    const flat = () => M.flatMap(st => st.steps);
+    const lateCount = () => { checkNeeds(flat()); return flat().filter(s => s.late).length; };
+    const where = s => stages.find(st => st.steps.includes(s));
+    const snap = () => stages.map(st => st.steps.slice());
+    const restore = sn => stages.forEach((st, i) => { st.steps = sn[i]; });
+    const moved = new Set(), skip = new Set();
+    let before = lateCount(), start = before;
+    for (let n = 0; n < 400 && before; n++) {
+      const s = flat().find(x => x.late && !skip.has(x.key));
+      if (!s) break;
+      const b = s.lateAfter, from = where(s), to = b && where(b);
+      if (!from || !to) { skip.add(s.key); continue; }
+      const base = snap(), tries = [];
+      // A: the late step goes just after what it waits for.
+      from.steps.splice(from.steps.indexOf(s), 1);
+      to.steps.splice(to.steps.indexOf(b) + 1, 0, s);
+      tries.push({ order: snap(), late: lateCount(), keys: [s.key] });
+      restore(base);
+      // B: what it waits for goes just before the first late step waiting for it.
+      checkNeeds(flat());
+      const sameQuest = b.quest && flat().some(x => x !== b && x.quest === b.quest);
+      const waiting = flat().filter(x => x.late && x.lateAfter === b);
+      if (!sameQuest && waiting.length > 1) {
+        const first = waiting[0], fs = where(first);
+        to.steps.splice(to.steps.indexOf(b), 1);
+        fs.steps.splice(fs.steps.indexOf(first), 0, b);
+        tries.push({ order: snap(), late: lateCount(), keys: [b.key] });
+        restore(base);
+      }
+      const best = tries.reduce((a, c) => c.late < a.late ? c : a);
+      if (best.late >= before) { lateCount(); skip.add(s.key); continue; }
+      restore(best.order);
+      best.keys.forEach(k => moved.add(k));
+      before = lateCount();
+    }
+    const left = flat().filter(s => s.late).length;
+    fixMsg = moved.size ? `Moved ${moved.size} step${moved.size > 1 ? "s" : ""}; ${start - left} of ${start} fixed.${left ? ` ${left} could not be fixed by a move; check them by hand.` : ""}`
+      : "No single move fixes these steps; check them by hand.";
+    if (moved.size) saveOrder(); else keepScroll(() => render(false));
+  }
   function saveOrder() {
     opt.order[curPlan().id] = Object.fromEntries(M.filter(st => !st.fixed).map(st => [st.name, st.steps.map(s => s.key)]));
     saveOpt(); keepScroll(() => render(false));
@@ -1077,6 +1221,7 @@
     if (sd) { sendStep(sd.dataset.mkey, sd.dataset.send); return; }
     if (ev.target.closest("[data-act=export]")) { exportOrder(); return; }
     if (ev.target.closest("[data-act=import]")) { $("#importFile").click(); return; }
+    if (ev.target.closest("[data-act=fixorder]")) { fixOrder(); return; }
     if (ev.target.closest("[data-act=reset]")) { delete opt.order[curPlan().id]; saveOpt(); keepScroll(() => render(false)); return; }
     if (ev.target.closest("[data-act=undo]")) {
       const u = drawUndo.pop(); if (!u) return;

@@ -45,7 +45,8 @@ dist/
 # GameHub's queue of games to add. It reflects your library, so it stays local.
 tracker_queue.json
 
-# The live watcher's copy of your character, and its perk-name cache
+# The live watcher's copy of your character, and its perk-name and map-marker caches
 fnv-tracker/live/live-data.js
 fnv-tracker/live/live-data.tmp
 fnv-tracker/live/perk-cache.json
+fnv-tracker/live/marker-cache.json

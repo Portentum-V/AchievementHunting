@@ -479,6 +479,52 @@ py -I fnv-tracker/map/route_plan.py [exported route .json] [--keep 20]
   These come from objective text and game knowledge, not a read wiki page;
   `unsure: true` marks a guess, mostly for mod quests.
 - A quest your newest save shows finished or failed gets no legs.
+- A step can carry prerequisites in `needs`. Hand-written steps set it in
+  `guide.js`. A quest's first leg gets the quest's `after` list from
+  `map/quest-plan.json`, plus that entry's own `needs`:
+  - `quests`: quest IDs to finish first. The script keeps the step after
+    each quest's last step.
+  - `places`: map markers to reach first. The script keeps the step after
+    the first step at each place.
+  - `skills` and `level`: these do not move steps. The Map page checks them
+    against your save.
+
+  A story step with `needs` moves like a leg. A final pass moves any step
+  that still sits before what it needs to just after it. The script warns
+  when a step needs a quest that a locked stage finishes, such as Benny's
+  step before the hub save.
+
+### Prerequisites on the Map page
+
+Under a step, the page shows two lines:
+
+- Needs lists the step's prerequisites. A quest reads done or not finished.
+  A place reads visited, on your map, or not found. A skill or level shows
+  your value.
+- Checks lists the skill, SPECIAL, lock, terminal and level checks the
+  step's text names. Text such as "Hard lock" reads as Lockpick 75. The text
+  may offer these as alternatives, so a short value shows in orange, not
+  red.
+
+The page checks your own order too. When a step comes before a quest it
+needs, or before the first step at a place it needs, the page marks it red.
+A bar above the list names each such step. Its Fix order button moves as
+few steps as it can, one late step at a time. It tries two moves and keeps
+the one that leaves fewer late steps:
+
+- the late step goes just after what it waits for;
+- what it waits for goes just before the late steps waiting for it. The button
+  never moves a quest step this way when that quest has other steps.
+
+A quest your save shows finished
+never counts as late. A place button gets a tick once your save shows you
+have visited it.
+
+Your save's places come from `live/fnv_live.py`. Each map marker's change
+form ends with a flags byte: 1 means on your map, 3 means visited. On the
+user's save, 97 markers read visited, matching the game's own "Locations
+Discovered" count. The script caches marker names from the game files in
+`live/marker-cache.json`, which git ignores.
 
 The Map page uses the plan's order until you edit it. To take up a new
 order after an edit, click Reset order. Your ticks stay. The Playthrough

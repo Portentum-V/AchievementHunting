@@ -6,7 +6,8 @@ skill book where the route already passes.
 Inputs, all read only except guide.js:
 - guide.js (read with node), map-data.js and quests/quests-data.js (FNV_QUESTS, FNV_QUEST_SPOTS).
 - quest-plan.json beside this script: per quest, its phase (hub, dlc, branch, failure, auto,
-  skip), branch, prerequisites and a tip. Quests it does not list count as hub quests.
+  skip), branch, prerequisites (after: quests to finish first; needs: places, skills, level)
+  and a tip. Quests it does not list count as hub quests.
 - live/live-data.js when present (live/fnv_live.py): quests your newest save shows finished or
   failed get no legs.
 - Optional: a route the Map page's Export wrote. Its order is the starting point, and its ticks
@@ -17,14 +18,20 @@ pixels share a leg. Consecutive objectives that read alike ("Upgrade Ranger Stat
 "... Bravo") are open at once, so their legs may go in any order. Legs keep the quest's order.
 
 Placing: the first --keep steps (default 20) and every ticked step stay where they are, and so do
-story steps (anything not a loose book). Loose books and quest legs then go, one at a time, where
-they add the least travel; a place you have already been costs FAST_TRAVEL, the fast-travel hop.
+story steps (anything not a loose book), except a story step with needs. Story steps with needs,
+loose books and quest legs then go, one at a time, where they add the least travel; a place you have already been costs FAST_TRAVEL, the fast-travel hop.
 A few passes then move each one again to its best spot. DLC and mod legs, which the Mojave map
 cannot place, follow the step that enters their worldspace.
 
 Writes into guide.js, between the GENERATED markers of the maxbuild plan: a "Quests" stage that
 holds every leg and new book step, the plan's default order (the Map page uses it until you edit
 the order yourself; Reset order returns to it), and each branch's quests. --dry prints only.
+
+Prerequisites (needs): a step's needs hold quests (ids to finish first), places (map markers to
+reach first), skills ({name: value}) and level. The planner keeps a step after the last step of
+each quest it needs and after the first step at each place it needs. Skills and level do not move
+steps: the Map page checks them against your save. A quest's first leg gets the quest's after
+list and its needs from quest-plan.json, so the Map page can check your own order too.
 """
 import json
 import math
@@ -291,6 +298,12 @@ def main():
                  "group": next((src for pre, src in MAP_SRC if (leg["map"] or "").startswith(pre)),
                                q["src"] if not leg["map"] and q["src"] in entry_key else None),
                  "placeless": not any(lg["map"] for lg in legs)}
+            if li == 0:
+                nd = dict(info.get("needs", {}))
+                if info.get("after"):
+                    nd["quests"] = list(info["after"])
+                if nd:
+                    s["needs"] = nd
             if li == n - 1:
                 s["items"] = [q["id"]]
             new_steps[k] = s
@@ -318,6 +331,10 @@ def main():
     movable_old = [k for i, k in enumerate(seq) if not steps[k]["done"] and is_loose_book(steps[k])
                    and (i >= keep or GATED.search(steps[k]["text"]))]
     movable_old_set = set(movable_old)
+    # A story step with needs moves too, within the bounds its needs set.
+    movable_needs = [k for i, k in enumerate(seq) if i >= keep and not steps[k]["done"] and steps[k].get("needs")
+                     and k not in movable_old_set]
+    movable_old_set |= set(movable_needs)
     route = [k for k in seq if k not in movable_old_set]
     start = keep - sum(1 for k in seq[:keep] if k in set(movable_old))
     # Insertion may only go after the first unticked step past the kept prefix.
@@ -395,7 +412,17 @@ def main():
                 # Legs in the same worldspace follow each other, in the order they were placed.
                 last = max((i for i, x in enumerate(rt) if x != k and allsteps[x].get("group") == g), default=-1)
                 lo = max(lo, last + 1)
-        if s.get("kind") == "book" or k in movable_old_set:
+        # Needs: after the last step of each quest, and after the first step at each place.
+        nd = s.get("needs") or {}
+        for pre in nd.get("quests", []):
+            for o in legs_of.get(pre, []) + ([hand[pre]] if pre in hand else []):
+                if o != k and o in idx:
+                    lo = max(lo, idx[o] + 1)
+        for pl in nd.get("places", []):
+            first = next((i for i, x in enumerate(rt) if x != k and pl in allsteps[x].get("at", [])), None)
+            if first is not None:
+                lo = max(lo, first + 1)
+        if (s.get("kind") == "book" or k in movable_old_set) and k not in movable_needs:
             # The last step that stays in the book stage closes it. A gated book goes after it.
             end = max((i for i, x in enumerate(rt) if stage_of.get(x) == BOOK_STAGE and x in steps and x not in movable_old_set), default=None)
             if end is not None and GATED.search(s["text"]):
@@ -436,9 +463,10 @@ def main():
     to_place = []
     # Entry steps first, then quest legs in quest order, then books.
     to_place += [k for k, s in new_steps.items() if s.get("kind") == "entry"]
+    to_place += movable_needs
     for q in quests:
         to_place += legs_of.get(q["id"], [])
-    to_place += movable_old + [k for k, s in new_steps.items() if s.get("kind") == "book"]
+    to_place += [k for k in movable_old if k not in movable_needs] + [k for k, s in new_steps.items() if s.get("kind") == "book"]
     for k in to_place:
         route.insert(best_spot(route, k), k)
     movable = set(to_place) - {k for k, s in new_steps.items() if s.get("kind") == "entry"}
@@ -454,6 +482,45 @@ def main():
             moved += j != i
         if not moved:
             break
+    # The passes skip steps with no Mojave place, so a step can still sit before a step it needs
+    # that was placed after it. Each such step moves to just after what it needs.
+    def need_lo(rt, k):
+        """The first index k may take for its prerequisites alone: the quest's earlier legs, the
+        hand-written step that starts it, the quests and places it needs, and its DLC's entry."""
+        s, idx = allsteps[k], {x: i for i, x in enumerate(rt)}
+        before = [hand.get(s.get("quest")), entry_key.get(s.get("src")), entry_key.get(s.get("group"))]
+        if s.get("kind") == "leg":
+            before += [o for o in legs_of[s["quest"]] if allsteps[o]["rank"] < s["rank"]]
+            for pre in qplan.get(s["quest"], {}).get("after", []):
+                before += legs_of.get(pre, []) + [hand.get(pre)]
+        nd = s.get("needs") or {}
+        for pre in nd.get("quests", []):
+            before += legs_of.get(pre, []) + [hand.get(pre)]
+        lo = max([idx[o] + 1 for o in before if o and o != k and o in idx], default=0)
+        for pl in nd.get("places", []):
+            first = next((i for i, x in enumerate(rt) if x != k and pl in allsteps[x].get("at", [])), None)
+            if first is not None:
+                lo = max(lo, first + 1)
+        return lo
+
+    for _ in range(len(route)):
+        late = next((k for i, k in enumerate(route) if k in movable and need_lo(route, k) > i), None)
+        if late is None:
+            break
+        route.remove(late)
+        route.insert(need_lo(route, late), late)
+
+    # A step that needs a quest finished in a locked stage (such as the last step before the hub
+    # save) cannot be placed after it: say so, so quest-plan.json can move it to a branch.
+    for k in route:
+        s = allsteps[k]
+        pres = list((s.get("needs") or {}).get("quests", []))
+        if s.get("kind") == "leg":
+            pres += qplan.get(s["quest"], {}).get("after", [])
+        for pre in pres:
+            h = hand.get(pre)
+            if h and steps.get(h, {}).get("home") in fixed and not legs_of.get(pre):
+                print("warning: %s needs %s, which a locked stage finishes (%s)" % (k.split("|", 1)[1][:60], pre, h.split("|", 1)[1][:50]))
 
     # ---- legs of one quest that ended up next to each other become one step; then number them
     merged = []
@@ -546,6 +613,8 @@ def write_guide(new_steps, order, branch_quests, quest_by_id):
             o["items"] = s["items"]
         if s.get("quest"):
             o["quest"] = s["quest"]
+        if s.get("needs"):
+            o["needs"] = s["needs"]
         lines.append("          " + js(o) + ",")
     stage = ("        %s\n        { title: %s, generated: true, note: \"Every quest the route has not finished, split into legs by area, and the skill books no other step names. The plan's order spreads them along the route; the Map page draws each leg where its objectives point.\", steps: [\n%s\n          ] },\n        %s\n"
              % (BEGIN, js(QUEST_STAGE), "\n".join(lines), END))

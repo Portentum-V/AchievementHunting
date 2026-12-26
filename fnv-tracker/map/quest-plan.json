@@ -1,5 +1,5 @@
 {
- "_about": "Per quest: phase (hub: before the hub save; branch: after it, in one branch; skip: no route step), branch, after (quests to finish first) and tip. Classified from the objective text and game knowledge; unsure: true marks a guess, mostly mod quests. map/route_plan.py reads it.",
+ "_about": "Per quest: phase (hub: before the hub save; branch: after it, in one branch; skip: no route step), branch, after (quests to finish first), needs (optional: places to reach first, skills, level) and tip. Classified from the objective text and game knowledge; unsure: true marks a guess, mostly mod quests. map/route_plan.py reads it.",
  "quest:00104C1C": {
   "name": "Ain't That a Kick in the Head",
   "phase": "hub"
@@ -219,9 +219,7 @@
  "quest:00145F88": {
   "name": "Big Winner: The Tops",
   "phase": "hub",
-  "after": [
-   "quest:0011345D"
-  ]
+  "tip": "Win 7,500 chips at the Tops for the High Roller suite key; the quest ends when you enter the suite"
  },
  "quest:0015DA16": {
   "name": "Heartache by the Number",
@@ -500,9 +498,10 @@
  },
  "quest:001268BD": {
   "name": "I Hear You Knocking",
-  "phase": "hub",
+  "phase": "branch",
+  "branch": "legion",
   "after": [
-   "quest:0011345D"
+   "quest:00129D14"
   ],
   "tip": "Careful: Take the firing mechanism from the Boomers' workshop unseen, or Boomer reputation drops"
  },

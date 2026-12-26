@@ -26,6 +26,9 @@ Layout, worked out from the user's own saves (FO3SAVEGAME format, form version 2
   0x02 once it is over, and 0x40 with 0x02 when it failed (seen on the user's saves: a started
   quest reads 0x21, a finished one 0x22 or 0x23; the other bits are the quest's own settings).
 - A challenge's change form holds its count and state flags (see Save.challenge).
+- A map marker's change form (change flag 0x80000000) ends with its marker flags byte and '|':
+  bit 0x01 once the marker is on your map, 0x02 once you have been there and can fast travel.
+  On the user's save 94 markers read 3, close to the game's "Locations Discovered" count of 97.
 """
 import struct
 from pathlib import Path
@@ -220,6 +223,14 @@ class Save:
         if not b or len(b) < 9:
             return None
         return struct.unpack_from("<I", b, 0)[0], struct.unpack_from("<I", b, 5)[0]
+
+    def marker_state(self, fid):
+        """A map marker's flags: 0 unknown, 1 on your map, 3 visited (fast travel works)."""
+        f = self.forms.get(fid)
+        if not f or not f[0][0] & 0x80000000:
+            return 0
+        b = self.form(fid)
+        return b[-2] & 3 if len(b) >= 2 and b[-1] == 0x7C else 0
 
     def changed(self, fids):
         """The given reference IDs that have a change form (taken, moved or used)."""
